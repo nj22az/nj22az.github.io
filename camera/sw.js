@@ -1,5 +1,5 @@
 // Atomic, verified offline bundle. Regenerate with node tools/build-camera-offline.mjs.
-const BUILD='83f690d8a237f9e1a0fb3a9f6e470835f4158f9b9361429f2ad812544cb92dfb';
+const BUILD='9fa9fd1275ff8c494f6fae9ea71ca9cc8a2a8fbe5bfff0fdf4dc0101cee7f58b';
 const CACHE='pocket-camera-'+BUILD.slice(0,20),META='/camera/offline.json';
 const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 let manifest;

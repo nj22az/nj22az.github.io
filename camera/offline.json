@@ -1,6 +1,6 @@
 {
   "version": "20261113picks1",
-  "bytes": 47054097,
+  "bytes": 47054153,
   "files": [
     {
       "url": "/camera/album.js",
@@ -9,8 +9,8 @@
     },
     {
       "url": "/camera/app.js",
-      "sha256": "7106406cb9c2e4ccba8f3709d67c96b079bbf9c074f751b8dd36691ceb292448",
-      "bytes": 174503
+      "sha256": "358169cf7854d99c9eca6b7ce632d0f409cee77dd7655f7833c3d09b7e007f7c",
+      "bytes": 174559
     },
     {
       "url": "/camera/assets/memory-card-back.png",
