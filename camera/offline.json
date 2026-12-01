@@ -1,6 +1,6 @@
 {
   "version": "20261113picks1",
-  "bytes": 47053783,
+  "bytes": 47054097,
   "files": [
     {
       "url": "/camera/album.js",
@@ -279,8 +279,8 @@
     },
     {
       "url": "/camera/looks-gl.js",
-      "sha256": "1d30e2fe21de80241729b973aab322489f2bcb0f781121e8591aa45d70489128",
-      "bytes": 121140
+      "sha256": "e05c182f8d8ab4f18707f8ae7eaeb15e73010761462fb4c7f52a208639b9f99b",
+      "bytes": 121454
     },
     {
       "url": "/camera/makeup-guide.js",

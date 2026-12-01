@@ -76,7 +76,7 @@ try{
   assert.ok(await page.evaluate(()=>!!window.pocketCamera.state.edit.recipe.makeup.face),'a face is placed');
   assert.equal(await page.textContent('#funSummary'),'Off');
   await placeEyes(page);original=await sourceHash(page);base=await render(page);
-  assert.equal(await page.locator('#funTiles .fun-tile').count(),13,'None and the twelve brows of the avatar creator');
+  assert.equal(await page.locator('#funTiles .fun-tile').count(),14,'None and every brow of the avatar creator, including Strong');
  });
 
  await check('evil brows are drawn on the brow line, sharp and dark, and nothing outside the face changes',async()=>{
