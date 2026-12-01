@@ -1,6 +1,6 @@
 {
   "version": "20261113picks1",
-  "bytes": 47053437,
+  "bytes": 47053783,
   "files": [
     {
       "url": "/camera/album.js",
@@ -64,8 +64,8 @@
     },
     {
       "url": "/camera/camera-ui.css",
-      "sha256": "a0f3cfca5cb0aaea321c47c1dd3522aabe2651933b21e647f27c884efe223146",
-      "bytes": 42101
+      "sha256": "e13511b824ae3382d204a399124676a016c847be63478395fd4a4989ed84dc12",
+      "bytes": 42444
     },
     {
       "url": "/camera/camera.css",
@@ -259,8 +259,8 @@
     },
     {
       "url": "/camera/index.html",
-      "sha256": "f1403277a64a6a40aeed922a4cdfef49deeaa60249462c86d46ffa4d2a0fc6aa",
-      "bytes": 74169
+      "sha256": "a9562e5a527c6c0c5a46733478f634055bae50fa36a1790595d13656e04382c8",
+      "bytes": 74172
     },
     {
       "url": "/camera/lettering.js",
