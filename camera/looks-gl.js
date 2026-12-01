@@ -22,7 +22,10 @@ import {normaliseFaces} from './face-pack.js?v=20261104ui1';
 // Camera-only original Looks. They build on World's shared sampling helpers, without adding World Looks. The five after
 // Adventure Ink came with the owner's "Yes add" (29 October 2026): an instant print, an 80s camcorder tape, comic
 // dots, a blueprint and night vision.
-export const LOOKS=Object.freeze({...WORLD_LOOKS,
+// Vy's drawing stays in the town, for playing as her (25 November 2026). It is not one of the camera's
+// published Looks: it has no symbol here, and the More kind would otherwise offer it beside the 43 this camera ships.
+const worldLooks=Object.fromEntries(Object.entries(WORLD_LOOKS).filter(([id])=>id!=='vy'));
+export const LOOKS=Object.freeze({...worldLooks,
  adventureInk:Object.freeze({label:'Adventure Ink',short:'Adventure',hint:'Bright cel colours and clean manga-inspired ink.'}),
  instant:Object.freeze({label:'Instant film',short:'Instant',hint:'An instant print: a soft matte fade, warm light, a leak of light in the corner.'}),
  camcorder:Object.freeze({label:'VHS camcorder',short:'VHS',hint:'A home video tape of the 80s: colours that bleed, soft lines, a wobble at the foot.'}),

@@ -1,6 +1,6 @@
 {
   "version": "20261113picks1",
-  "bytes": 46408582,
+  "bytes": 47054153,
   "files": [
     {
       "url": "/camera/album.js",
@@ -9,8 +9,8 @@
     },
     {
       "url": "/camera/app.js",
-      "sha256": "7106406cb9c2e4ccba8f3709d67c96b079bbf9c074f751b8dd36691ceb292448",
-      "bytes": 174503
+      "sha256": "358169cf7854d99c9eca6b7ce632d0f409cee77dd7655f7833c3d09b7e007f7c",
+      "bytes": 174559
     },
     {
       "url": "/camera/assets/memory-card-back.png",
@@ -44,12 +44,12 @@
     },
     {
       "url": "/camera/camera-black.css",
-      "sha256": "b98ff6935c4eb4e045066f804da94b578c013afa7c42796149386e9667bc7bbb",
+      "sha256": "5cca6ceef73e5b8c641f7aa6008ead4c86d93c2134ae760197564f2071608dcf",
       "bytes": 6924
     },
     {
       "url": "/camera/camera-brand.css",
-      "sha256": "d85e01af116e28c885fc7b81bf050a705a2161aa55c61b6590ae8f13d66d47b5",
+      "sha256": "aee03ff413fbcf571df15d2fde21203f7bd707993316e0d38e1498281e07c1c5",
       "bytes": 5757
     },
     {
@@ -64,17 +64,17 @@
     },
     {
       "url": "/camera/camera-ui.css",
-      "sha256": "3baddece2c034249c4f3481fab750b8649318e7a09936adf95c45ca1ae1fc67f",
-      "bytes": 41742
+      "sha256": "e13511b824ae3382d204a399124676a016c847be63478395fd4a4989ed84dc12",
+      "bytes": 42444
     },
     {
       "url": "/camera/camera.css",
-      "sha256": "21e6e771160554792ce76ae38e39d2e79ec10f75eed881374b73f53dcfb6afac",
-      "bytes": 53335
+      "sha256": "dedf9d5581b4bc96e74fb2c3724b697587c2337c5eb8ab487f667fd0b6445c32",
+      "bytes": 53205
     },
     {
       "url": "/camera/card-games.css",
-      "sha256": "e63d539e1cda8b46fa73024a1fe64da5b4b0eb4278e32885196054930cf60017",
+      "sha256": "3214c6b330669cef8b24eeae174d372d6c0bec5e8f450fea810837bfe1eea6c0",
       "bytes": 2037
     },
     {
@@ -134,8 +134,8 @@
     },
     {
       "url": "/camera/face-stamps.js",
-      "sha256": "b30b07ebf0072e8efa46ff5b9e1b704e68bd9141e2dc21044e9778651eb69a77",
-      "bytes": 20377
+      "sha256": "41a717beead592ad14c5f48c5872cd4552f58ba88bca8bc883f231ab6ffbb2af",
+      "bytes": 20402
     },
     {
       "url": "/camera/fonts/baloo2.woff2",
@@ -219,7 +219,7 @@
     },
     {
       "url": "/camera/game-room-refresh.css",
-      "sha256": "21f747557f4e49bc9f22467dce79c73492c8fc9ffea9d3b3c58048381e1600bc",
+      "sha256": "07587f1608d006992a686012b46f91b5fb3a6709ff77e633c8a22895f7d6e682",
       "bytes": 9396
     },
     {
@@ -259,8 +259,8 @@
     },
     {
       "url": "/camera/index.html",
-      "sha256": "e2267ba5cd88dce60f13ebe1bdec944c92870a08336a839529ff339ed8e2c7b7",
-      "bytes": 74179
+      "sha256": "a9562e5a527c6c0c5a46733478f634055bae50fa36a1790595d13656e04382c8",
+      "bytes": 74172
     },
     {
       "url": "/camera/lettering.js",
@@ -279,8 +279,8 @@
     },
     {
       "url": "/camera/looks-gl.js",
-      "sha256": "1d30e2fe21de80241729b973aab322489f2bcb0f781121e8591aa45d70489128",
-      "bytes": 121140
+      "sha256": "e05c182f8d8ab4f18707f8ae7eaeb15e73010761462fb4c7f52a208639b9f99b",
+      "bytes": 121454
     },
     {
       "url": "/camera/makeup-guide.js",
@@ -3579,8 +3579,53 @@
     },
     {
       "url": "/johansson-town/src/avatars/face.js",
-      "sha256": "a7e295f80153466733273c2e322960e670b972144de952753d475429426fc7ef",
-      "bytes": 67615
+      "sha256": "ba09b10631a8f0c8fb9b55b0315cf3533722585d82978003867aed86d98b25b7",
+      "bytes": 76365
+    },
+    {
+      "url": "/johansson-town/src/avatars/head-profile.js",
+      "sha256": "5c2746aa89fcd77524b30abcb0d05e1e2145c1949fc640db452fffc6208651d8",
+      "bytes": 5911
+    },
+    {
+      "url": "/johansson-town/src/avatars/sculpts/broad-head.js",
+      "sha256": "674215d0cd48980857f4326b612abc3bbf6f369851a4c5d6ca362c9879a33a49",
+      "bytes": 78606
+    },
+    {
+      "url": "/johansson-town/src/avatars/sculpts/burly-head.js",
+      "sha256": "129a5c06cee20b5899872c10617955c070f2cc2d380e9df3efca397cf4c4383b",
+      "bytes": 78602
+    },
+    {
+      "url": "/johansson-town/src/avatars/sculpts/child-head.js",
+      "sha256": "733baf1e93fcba918d4c42054fd15d1bda2e19a9004ba22442d5128c2f7cfe61",
+      "bytes": 78239
+    },
+    {
+      "url": "/johansson-town/src/avatars/sculpts/gentle-head.js",
+      "sha256": "975dbdd4fe35c48e3b120258b835988d5f89c33127bebda6e152433e4c6f668b",
+      "bytes": 78243
+    },
+    {
+      "url": "/johansson-town/src/avatars/sculpts/kindly-head.js",
+      "sha256": "fa29a2d58273e2d4d86d177c9e0852cc581ac816760471841cbc584335c48a09",
+      "bytes": 78613
+    },
+    {
+      "url": "/johansson-town/src/avatars/sculpts/lean-head.js",
+      "sha256": "748d28d93801f76ca1c2e7b7b4f47be1b65e8b6947acab693ad6ebb6700a48fe",
+      "bytes": 78242
+    },
+    {
+      "url": "/johansson-town/src/avatars/sculpts/rugged-head.js",
+      "sha256": "baca8111024157c627e9b083ffd16ac9a8ec339ca3ae4af9d59ae6539d673133",
+      "bytes": 78244
+    },
+    {
+      "url": "/johansson-town/src/avatars/sculpts/serene-head.js",
+      "sha256": "dabe7cbcb29d8b0536f22b902bfd05f8439c09caccc9f29d2cd3a11f275ef7d5",
+      "bytes": 78602
     },
     {
       "url": "/johansson-town/src/render/illustration-modules.js",
@@ -3589,8 +3634,8 @@
     },
     {
       "url": "/johansson-town/src/render/looks.js",
-      "sha256": "78f7a9c2c8f291d23f59fee6b5842dc0ed6c547c5af1867722cd8459d43a615a",
-      "bytes": 29954
+      "sha256": "4d1b1b44608ba64e83392719404abb43e9e2c23d84a9ab6b3c5d3e5fd0ae2e3a",
+      "bytes": 32513
     },
     {
       "url": "/johansson-town/src/render/print-media-shaders.js",

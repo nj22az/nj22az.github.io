@@ -49,6 +49,13 @@
 .door-cards{background:#e6b868;color:#8b3e38;font-size:1.0625rem;font-weight:800;letter-spacing:-.1em}
 .welcome-album>span:last-child{flex:1;min-width:0;display:grid;gap:3px}
 .welcome-album strong{font-size:.9375rem;line-height:1.2}.welcome-album small{font-size:.8125rem;line-height:1.3;color:var(--label-3)}
+/* DejaVu Sans wraps "Your album" and "Game Room" onto two lines at 375 points when the
+   label is 15px. A step smaller, each stays on one line with room for a wider glyph. */
+@media(max-width:400px){.welcome-album{gap:6px;padding:8px 6px}.welcome-album strong{font-size:.8125rem;white-space:nowrap}.welcome-album small{font-size:.75rem;white-space:nowrap}}
+/* Same tab fit as camera.css, on this sheet so a page that still holds the picks1 camera.css gets it. */
+.sticker-sets{gap:clamp(2px,.5vw,6px);padding:0 4px}
+.sticker-sets button{flex:0 1 auto;min-width:max-content;padding:0 clamp(4px,1.2vw,12px);font-size:clamp(11.5px,2.95vw,13px)}
+@media (max-width:340px){.sticker-sets button{flex:none}}
 /* Full labels in a scrollable settings view, rather than seven undersized icons. */
 .camera .settings{inset:0;left:0;top:0;transform:none;width:100%;max-width:none;border-radius:0;display:flex;flex-direction:column;gap:0;padding:20px 24px;background:var(--bg);box-shadow:none;overflow:auto;animation:none;backdrop-filter:none;-webkit-backdrop-filter:none;touch-action:pan-y}
 .settings-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
