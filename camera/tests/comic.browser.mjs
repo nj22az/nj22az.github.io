@@ -106,9 +106,12 @@ try{
   // For you is first and says its name (13 November 2026), so on a 390 phone the row is a little wider than the
   // screen and scrolls, as it always did on a 320 one; the open kind is brought into view.
   assert.deepEqual(r.kinds,['picks','photo','pop','games','80s','drawn','comic','painted','print','riso']);assert.equal(r.tops,1,'one row');assert.equal(r.open,'picks','the Looks open on For you');assert.ok(r.openVisible,'For you is in view');assert.ok(r.overflow<=90,`at most a kind or two out of sight on a 390 phone (overflow ${r.overflow})`);
-  await page.setViewportSize({width:320,height:700});await page.click('#lookGroups button[data-group="riso"]');await page.waitForTimeout(150);
+  await page.setViewportSize({width:320,height:700});await page.click('#lookGroups button[data-group="riso"]');
+  await page.waitForFunction(()=>{const row=document.getElementById('lookGroups'),b=[...row.children].find(el=>el.dataset.group==='riso');if(!b)return false;const rr=row.getBoundingClientRect(),br=b.getBoundingClientRect();return br.left>=rr.left-1&&br.right<=rr.right+1;});
   r=await row();assert.equal(r.tops,1,'still one row');assert.ok(r.overflow>0,'the row scrolls on a 320 phone');assert.equal(r.open,'riso');assert.ok(r.openVisible,'the open kind is in view');
-  await page.click('#lookGroups button[data-group="photo"]');await page.waitForTimeout(150);r=await row();assert.equal(r.open,'photo');assert.ok(r.openVisible,'scrolled back to the first');
+  await page.click('#lookGroups button[data-group="photo"]');
+  await page.waitForFunction(()=>{const row=document.getElementById('lookGroups'),b=[...row.children].find(el=>el.dataset.group==='photo');if(!b)return false;const rr=row.getBoundingClientRect(),br=b.getBoundingClientRect();return br.left>=rr.left-1&&br.right<=rr.right+1;});
+  r=await row();assert.equal(r.open,'photo');assert.ok(r.openVisible,'scrolled back to the first');
   if(shots){await page.setViewportSize({width:390,height:844});await page.click('#lookGroups button[data-group="comic"]');await page.waitForTimeout(200);await page.screenshot({path:join(shots,'comic-kinds.png')});}
  });
  assert.deepEqual(errors,[],'no page errors');
