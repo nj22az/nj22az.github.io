@@ -1,6 +1,6 @@
 {
   "version": "20261113picks1",
-  "bytes": 47053412,
+  "bytes": 47053437,
   "files": [
     {
       "url": "/camera/album.js",
@@ -134,8 +134,8 @@
     },
     {
       "url": "/camera/face-stamps.js",
-      "sha256": "b30b07ebf0072e8efa46ff5b9e1b704e68bd9141e2dc21044e9778651eb69a77",
-      "bytes": 20377
+      "sha256": "41a717beead592ad14c5f48c5872cd4552f58ba88bca8bc883f231ab6ffbb2af",
+      "bytes": 20402
     },
     {
       "url": "/camera/fonts/baloo2.woff2",

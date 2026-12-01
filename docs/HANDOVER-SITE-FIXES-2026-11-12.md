@@ -4,7 +4,7 @@ Small behaviour-preserving fixes on branch `cursor/site-audit-fixes-247f`. Pull 
 
 Latest `main` (`e851a0d`) is merged in. `camera/app.js` keeps main’s import keys `looks-gl.js?v=20261113picks1` and `frames.js?v=20261113picks1`. The Town adapter update is a separate pull request, so the MCP job stays red until that lands.
 
-Sticker tabs no longer shrink below their words (`min-width: max-content`). That clipping, in DejaVu Sans, is why “every sticker tab fits across” failed. On a phone up to 400 points wide, the title-screen door labels are a step smaller and do not wrap, so “Your album” stays on one line with spare width. The one-line check also allows two pixels of font overflow.
+Sticker tabs no longer shrink below their words (`min-width: max-content`). That clipping, in DejaVu Sans, is why “every sticker tab fits across” failed. On a phone up to 400 points wide, the title-screen door labels are a step smaller and do not wrap, so “Your album” stays on one line with spare width. The one-line check also allows two pixels of font overflow. The camera’s brow list includes Town’s `strong` brow, which the unit check compares with `recipe.js`; without it every camera job stopped before the browser tests.
 
 ## What changed
 

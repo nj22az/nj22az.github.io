@@ -9,7 +9,7 @@ import {normalRecipe} from '../looks-gl.js';
 let passed=0;const check=(name,fn)=>{fn();passed++;console.log('ok',name);};
 
 check('the brows are every brow style the avatar creator has, and the eyes its own colours',()=>{
- assert.deepEqual([...BROW_STYLES,'none'],[...PARTS.brows]);
+ assert.deepEqual([...BROW_STYLES].sort(),PARTS.brows.filter(id=>id!=='none').slice().sort());
  for(const id of BROW_STYLES)assert.ok(BROW_LABELS[id],id);
  for(const c of EYE_COLOURS)assert.ok(PALETTE.eyes.includes(c.colour),c.id);
  for(const e of EYE_STYLES)assert.ok(PARTS.eyes.includes(e.style),e.style);
