@@ -1,6 +1,22 @@
 /* Shared catalogue: English first; Swedish only where available. */
 window.OFFICE_BLOG_POSTS = [
   {
+    "id": "the-fog-never-gave-him-back",
+    "title": "The Fog Never Gave Him Back: the second film from Johansson Animation Studios",
+    "excerpt": "The sequel to Jack the Ripper: a new singer tells how a girl from Limehouse finally stopped the man in the fog. An animated musical to my own song.",
+    "url": "/blog/the-fog-never-gave-him-back/",
+    "date": "2026-11-22",
+    "topic": "Film"
+  },
+  {
+    "id": "jack-the-ripper-film",
+    "title": "Jack the Ripper: the first film from Johansson Animation Studios",
+    "excerpt": "An animated musical to my own song: a cabaret singer, a man in a top hat whose face you never see, and the fog of Whitechapel in 1888.",
+    "url": "/blog/jack-the-ripper-film/",
+    "date": "2026-11-22",
+    "topic": "Film"
+  },
+  {
     "id": "scandic-laajavuori-jyvaskyla",
     "title": "Scandic Laajavuori, Jyväskylä: easy free parking and a spa with a real pool",
     "excerpt": "One night at Scandic Laajavuori in Jyväskylä. The free parking is easy, and a spa with a proper swimming pool is included in the stay.",
@@ -11,7 +27,21 @@ window.OFFICE_BLOG_POSTS = [
     "stamp": {
       "src": "/assets/images/blog/stamps/stay-laajavuori-thumb.webp",
       "alt": "The front desk of a Japanese bathhouse with its price board and a red curtain, printed as a rubber stamp."
-    }
+    },
+    "logistics": [
+      [
+        "Parking",
+        "Free outdoors"
+      ],
+      [
+        "EV charging",
+        "Paid via Plugit"
+      ],
+      [
+        "Card hold",
+        "None on this stay"
+      ]
+    ]
   },
   {
     "id": "scandic-elmia-jonkoping",
@@ -24,12 +54,26 @@ window.OFFICE_BLOG_POSTS = [
     "stamp": {
       "src": "/assets/images/blog/stamps/stay-elmia-thumb.webp",
       "alt": "The front desk of a Japanese bathhouse with its attendant and price board, printed as a rubber stamp."
-    }
+    },
+    "logistics": [
+      [
+        "Parking",
+        "Paid separately"
+      ],
+      [
+        "Receipt",
+        "Separate parking receipt"
+      ],
+      [
+        "Card hold",
+        "Requested at check-in"
+      ]
+    ]
   },
   {
     "id": "scandic-rosendahl-tampere",
     "title": "Scandic Rosendahl, Tampere: paid parking on one bill",
-    "excerpt": "Parking at Scandic Rosendahl is not free, but you pay for it at the hotel and it goes on the hotel bill. One receipt for the stay makes it Easy.",
+    "excerpt": "Pay for parking at the hotel and get the room and parking on one bill.",
     "url": "/blog/scandic-rosendahl-tampere/",
     "date": "2026-10-23",
     "topic": "Hotel stay",
@@ -37,7 +81,17 @@ window.OFFICE_BLOG_POSTS = [
     "stamp": {
       "src": "/assets/images/blog/stamps/stay-rosendahl-thumb.webp",
       "alt": "The counter and shelves of a small Japanese shop, printed as a rubber stamp."
-    }
+    },
+    "logistics": [
+      [
+        "Parking",
+        "Pay at reception"
+      ],
+      [
+        "Receipt",
+        "On the hotel bill"
+      ]
+    ]
   },
   {
     "id": "best-western-plus-hotel-odense",
@@ -50,7 +104,17 @@ window.OFFICE_BLOG_POSTS = [
     "stamp": {
       "src": "/assets/images/blog/stamps/stay-odense-thumb.webp",
       "alt": "A street of shops running away into the distance, printed as a rubber stamp."
-    }
+    },
+    "logistics": [
+      [
+        "Parking",
+        "Free"
+      ],
+      [
+        "Access",
+        "Long walk from construction-site parking"
+      ]
+    ]
   },
   {
     "id": "hotel-marina-vedbaek",
@@ -63,7 +127,17 @@ window.OFFICE_BLOG_POSTS = [
     "stamp": {
       "src": "/assets/images/blog/stamps/stay-marina-thumb.webp",
       "alt": "Harbour Park by the water in Minato, printed as a rubber stamp."
-    }
+    },
+    "logistics": [
+      [
+        "Parking",
+        "Free outdoors"
+      ],
+      [
+        "Registration",
+        "At reception"
+      ]
+    ]
   },
   {
     "id": "lanternan-som-lyser-svagt",

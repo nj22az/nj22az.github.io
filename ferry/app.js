@@ -16,7 +16,7 @@ import { surface as surfaceOf, createLook, createSky, createSea, light, day } fr
 
 const $ = (s, el = document) => el.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const view = $('#view'), statusLine = $('#status'), panel = $('#panel'), toggle = $('#panel-toggle'), bar = $('#bar'), readout = $('#what'), card = $('#card');
+const view = $('#view'), statusLine = $('#status'), panel = $('#panel'), toggle = $('#panel-toggle'), bar = $('#bar'), readout = $('#what'), card = $('#card'), computer = $('#computer'), screenFrame = $('#computer-screen');
 /** Her systems (systems.js): the component register, shown in the panel's second list and on the model. Null until read. */
 let systems = null;
 /** The deck plan on foot (map.js), when the arrangement is beside the model (data/plans.json). */
@@ -55,7 +55,9 @@ async function loadDocument(url) {
 const LINEAR = Float32Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
 
 function geometryOf(rec, doc) {
-  const { buffer, base, header: { bounds } } = doc, n = rec.vertices;
+  // Fine work (engraved lettering, a dial's scale and needle) is kept in a box of its own, `rec.box`: over her whole bounds
+  // one step along her length is 1.9 mm, as wide as the upright of a 7 mm letter (README, The file format).
+  const { buffer, base, header } = doc, bounds = rec.box || header.bounds, n = rec.vertices;
   const q = new Uint16Array(buffer, base + rec.pos, n * 3), pos = new Float32Array(n * 3);
   for (let a = 0; a < 3; a++) { const lo = bounds.min[a], k = (bounds.max[a] - lo) / 65535; for (let i = a; i < pos.length; i += 3) pos[i] = lo + q[i] * k; }
   const g = new THREE.BufferGeometry();
@@ -226,6 +228,8 @@ function build(doc, atlases) {
     const box = new THREE.Box3();
     const moving = new Map();
     for (const rec of g.meshes) {
+      // Her maker's marks lie in her plating and are never drawn (blender/makers_mark.py): not aboard, not in the X-ray, not with her decks apart.
+      if (header.materials[rec.material].hidden) continue;
       const mesh = new THREE.Mesh(geometryOf(rec, doc), materials[rec.material]);
       // Glass and painted markings are drawn after the solid things they lie on, and throw no shadow of their own.
       const clear = header.materials[rec.material].transparent;
@@ -262,22 +266,34 @@ function turnAbout(out, pivot, angle) {
  * Put every moving part where its input says. The kinds of motion are the file's (README: `movers`). The shadows are
  * drawn again with it, unless told to wait (a door on its way: they are drawn once it has come to rest).
  */
+/** A mover's `map` read at its input's value: a table of [input, value] pairs with straight lengths between them. */
+function mapped(table, v) {
+  if (v <= table[0][0]) return table[0][1];
+  for (let i = 1; i < table.length; i++) {
+    const [a, fa] = table[i - 1], [b, fb] = table[i];
+    if (v <= b) return b > a ? fa + (fb - fa) * (v - a) / (b - a) : fb;
+  }
+  return table[table.length - 1][1];
+}
 function moveParts(shadows = true) {
   for (const { def, node } of movers) {
     const input = inputs.get(def.input);
-    const angle = THREE.MathUtils.degToRad(input ? input.value : 0) * (def.ratio ?? 1);
+    // What a mover answers to is its input's value, or that value read through the mover's own `map`: so one control works
+    // several things in their order (the stern ramp: its cleats let go first, then the leaf turns, its flaps fold out on the way down).
+    const value = def.map ? mapped(def.map, input ? input.value : 0) : input ? input.value : 0;
+    const angle = THREE.MathUtils.degToRad(value) * (def.ratio ?? 1);
     AXIS.fromArray(def.axis).normalize();
     PIVOT.fromArray(def.pivot);
     if (def.kind === 'turn') turnAbout(node.matrix, PIVOT, angle);
     else if (def.kind === 'slide') {
       // The part runs along the axis, as far as the input says (a sliding door: its input is in centimetres).
-      const run = (input ? input.value : 0) * (def.ratio ?? 1);
+      const run = value * (def.ratio ?? 1);
       node.matrix.makeTranslation(AXIS.x * run, AXIS.y * run, AXIS.z * run);
     }
     else if (def.kind === 'stretch') {
       // The part grows along the axis from its pivot, by the input times `ratio` of its own length: a blind's film drawn out of
       // its cassette, the coffee rising in its jug.
-      const k = (input ? input.value : 0) * (def.ratio ?? 1), x = AXIS.x, y = AXIS.y, z = AXIS.z;
+      const k = value * (def.ratio ?? 1), x = AXIS.x, y = AXIS.y, z = AXIS.z;
       TURN.set(1 + k * x * x, k * x * y, k * x * z, 0, k * y * x, 1 + k * y * y, k * y * z, 0, k * z * x, k * z * y, 1 + k * z * z, 0, 0, 0, 0, 1);
       node.matrix.makeTranslation(PIVOT.x, PIVOT.y, PIVOT.z).multiply(TURN).multiply(SHIFT.makeTranslation(-PIVOT.x, -PIVOT.y, -PIVOT.z));
     }
@@ -285,7 +301,7 @@ function moveParts(shadows = true) {
       // The part is there only while its input is over `over` (a lamp's lit glass), or with `when: "off"` only while it is not
       // (the film that darkens a display turned down).
       node.matrix.identity();
-      node.visible = ((input ? input.value : 0) > (def.over ?? 0)) === (def.when !== 'off');
+      node.visible = (value > (def.over ?? 0)) === (def.when !== 'off');
     }
     else if (def.kind === 'carry') {
       // The part keeps its heading and goes with a point that turns about the pivot.
@@ -314,6 +330,7 @@ function moveParts(shadows = true) {
     const carrier = def.on && movers.find(m => m.def.id === def.on);
     if (carrier) node.matrix.premultiply(carrier.node.matrix);
   }
+  indexCarried();                                                // (what moves and carries is stood on where it now lies)
   if (shadows) renderer.shadowMap.needsUpdate = true;
   redraw();
 }
@@ -329,6 +346,60 @@ function setInput(id, value) {
   moveParts();
 }
 const cap = text => text ? text[0].toUpperCase() + text.slice(1) : '';
+
+// ---------- the chief engineer's computer ----------
+/**
+ * The maintenance program on the computer's display (yard/design/maintenance-computer.md). The owner, 12 November 2026: "It needs
+ * to have an ui, we are not going to a website we are still on the chisum , accessing the maintenance program is on the computer";
+ * "We can have full screen but needs a clear button to leave and go back to the chisum". The program (Maintenance Desk, in its own
+ * folder beside her) is drawn in a frame inside this page: the address does not change, she is not unloaded, and whoever walked to
+ * the computer stands where they stood when they come back. It is opened by a tap on what the file says `opens: "maintenance"`,
+ * or from a fitting's card ("Maintenance"), then at that fitting.
+ */
+const PROGRAM = new URL('../maintenance-demo/', location.href).pathname;
+let computerFrom = null;                                         // what had the keys before, to give them back
+function openComputer(id = '') {
+  if (!computer) return false;
+  const item = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(id) ? id : '';
+  if (!screenFrame.dataset.on) {                                 // the program is started the first time one sits down, and left running
+    screenFrame.src = `${PROGRAM}?vessel=chisum${item ? '#detail/v-' + item : '#overview'}`;
+    screenFrame.dataset.on = '1';
+  } else if (item) screenFrame.contentWindow.postMessage({ app: 'chisum', type: 'open-item', id: item }, location.origin);
+  held.clear();
+  computerFrom = document.activeElement;
+  computer.hidden = false;
+  $('#computer-back').focus();
+  readout.textContent = 'Chief engineer\u2019s computer: the maintenance program';
+  return true;
+}
+function closeComputer() {
+  if (!computer || computer.hidden) return;
+  computer.hidden = true;
+  if (computerFrom && computerFrom.focus) computerFrom.focus();
+  computerFrom = null;
+  redraw();
+}
+/** "Show on board", asked from the program: it is put away and she takes one to the thing, by its card where the register has it. */
+function showOnBoard(d) {
+  const id = String(d.id || '');
+  closeComputer();
+  if (walk) leaveWalk();
+  if (systems && systems.comps.has(id)) { systems.showComponent(id); return; }
+  if (Array.isArray(d.at) && d.at.length === 3 && d.at.every(Number.isFinite)) {
+    if (systems) systems.hideCard();
+    flyTo(new THREE.Vector3(d.at[0], d.at[1] + 0.6, d.at[2]), eyeDir(), 9, 420);
+    readout.textContent = String(d.name || id).slice(0, 120);
+  }
+}
+if (computer) {
+  $('#computer-back').addEventListener('click', closeComputer);
+  // Only the program in the frame is listened to, and only from this site.
+  addEventListener('message', ev => {
+    if (ev.origin !== location.origin || ev.source !== screenFrame.contentWindow || !ev.data || ev.data.app !== 'maintenance-desk') return;
+    if (ev.data.type === 'show-on-board') showOnBoard(ev.data);
+    else if (ev.data.type === 'leave') closeComputer();
+  });
+}
 /**
  * The rail and the desk (index.html says what each is for). `showFn` puts one function's keys on the desk: by its icon, where a
  * second press puts them away again, or because the part itself was tapped on the model (`toggle` false: they stay).
@@ -389,7 +460,7 @@ function setXray(on) {
       const sw = el('i'); sw.style.background = '#' + r.colour.toString(16).padStart(6, '0');
       ul.append(el('li', {}, sw, el('span', {}, r.name), el('small', {}, `${r.metres} m`)));
     }
-    legend.append(el('h2', {}, 'X-ray: what runs through her'), ul, el('p', {}, 'Only what her register holds so far: the bridge and what feeds it. Tap a fitting to see what it is; pick a board or a circuit under Systems to see it alone.'));
+    legend.append(el('h2', {}, 'X-ray: what runs through her'), ul, el('p', {}, 'Only what her register holds so far: the bridge and what feeds it, and the stern ramp with its feed from where the switchboard and the generating sets are to stand. Tap a fitting to see what it is; pick a board or a circuit under Systems to see it alone.'));
   }
   legend.hidden = !xray;
   // through a ghost of her the sea and the sky only dazzle: she stands on a dark ground while it is on
@@ -421,7 +492,26 @@ function showInput(it) {
 function orderInput(id, to, held = false) {
   const it = inputs.get(id);
   if (!it || !it.keys) return;
-  it.order = THREE.MathUtils.clamp(to, it.def.min, it.def.max);
+  const want = THREE.MathUtils.clamp(to, it.def.min, it.def.max);
+  // What needs another thing first is not moved until one of those is on (`needs`: a lifeboat's davits are not turned out
+  // while the guard chains stand at the deck's edge, in her keel's way). Refused where the order is given, and it says why.
+  if (want !== it.value && it.def.needs && !it.def.needs.some(isOn)) {
+    it.order = it.value; it.held = true;
+    readout.textContent = `${it.def.name}: ${it.def.without || 'not ready'}`;
+    showInput(it);
+    return;
+  }
+  // What carries somebody is not moved under them (the lowered ramp). It is refused here, where the order is given: so it
+  // holds whatever else aboard is moving by itself at that moment (anything that moves has the ramp's floor indexed anew, and
+  // an order already taken reads there as "under way": the floor was dropped before workOrders could refuse, and the ramp
+  // rose under the walker), and for whoever asked for less motion, where an order is carried out at once below.
+  if (want !== it.value && movers.some(m => m.def.carries && m.def.input === id) && riding()) {
+    it.order = it.value; it.held = true;
+    readout.textContent = `${it.def.name}: somebody stands on it. It is not moved`;
+    showInput(it);
+    return;
+  }
+  it.order = want;
   it.held = held;
   readout.textContent = said(it.def, Math.round(it.order));
   if (still.matches && it.value !== it.order) { it.value = it.order; moveParts(); }
@@ -431,11 +521,23 @@ function workOrders(dt) {
   let moved = false, under = false;
   for (const it of inputs.values()) {
     if (!it.keys || it.value === it.order) continue;
+    if (movers.some(m => m.def.carries && m.def.input === it.def.id) && riding()) {
+      // somebody stands on it: it stays where it is, and says why
+      it.order = it.value; it.held = true;
+      readout.textContent = `${it.def.name}: somebody stands on it. It is not moved`;
+      showInput(it);
+      continue;
+    }
     const step = it.rate * dt;
     it.value = it.order > it.value ? Math.min(it.order, it.value + step) : Math.max(it.order, it.value - step);
     showInput(it);
     moved = true;
     if (it.value !== it.order) under = true;
+    // arrived: a lever that gave the order springs back to its middle
+    else for (const lever of inputs.values()) {
+      const home = lever.def.home ?? 0;
+      if (lever.def.drives && lever.def.drives.input === it.def.id && lever.at !== home) { lever.way = lever.at > home ? -1 : 1; lever.at = home; lever.want = lever.def.steps[home].v; }
+    }
   }
   if (moved) moveParts(!under);
 }
@@ -443,6 +545,8 @@ function workOrders(dt) {
 function isOn(id) {
   const it = id && inputs.get(id);
   if (!it) return false;
+  // (what fills and empties may say between which values it is on, `level.on` and `level.off`: the oil is warm enough for the cooler's fan from 45 degrees until it is back at 40)
+  if (it.def.level && it.def.level.on !== undefined) return !!it.on;
   return it.def.steps ? it.at !== 0 : it.def.auto ? it.value > it.def.min + (it.def.max - it.def.min) * 0.5 : it.value !== 0;
 }
 /**
@@ -457,8 +561,28 @@ function tapFitting(id, point) {
     if (d < near) { best = it; near = d; }
   }
   if (!best) return false;
-  best.open = !best.open;
-  readout.textContent = `${best.def.name}: ${best.open ? best.def.above || 'open' : best.def.rest || 'shut'}`;
+  tapInput(best);
+  return true;
+}
+/**
+ * A thing worked by a tap is turned on, or off again, and says so. While what it names `unless` is on it stays as it is and says
+ * why (`refused`: a pump is not started while the emergency stop is pressed); turned on, it is not turned off while what it names
+ * `stays` is on (`stuck`). Turned on, what it `trips` goes off with it and
+ * what it `holds` is stopped where it is (the ramp's emergency stop: both pumps, and the ramp).
+ */
+function tapInput(it) {
+  const d = it.def;
+  if (d.opens === 'maintenance') { openComputer(); return true; }
+  if (!it.open && d.unless && isOn(d.unless)) { readout.textContent = `${d.name}: ${d.refused || 'not now'}`; return false; }
+  // Worked, it stays so while what it names `stays` is on (the guard chains are not raised while the boat is turned out), and says why (`stuck`).
+  if (it.open && d.stays && isOn(d.stays)) { readout.textContent = `${d.name}: ${d.stuck || 'not now'}`; return false; }
+  it.open = !it.open;
+  if (it.open) {
+    for (const id of d.trips || []) { const t = inputs.get(id); if (t) t.open = false; }
+    const held = d.holds && inputs.get(d.holds);
+    if (held && held.keys) orderInput(d.holds, held.value, held.value !== held.def.min && !held.stops.some(st => st.v === held.value));
+  }
+  readout.textContent = `${d.name}: ${it.open ? d.above || 'open' : d.rest || 'shut'}`;
   return true;
 }
 /**
@@ -472,12 +596,17 @@ function workAuto(dt) {
     if (def.level) {
       // What fills and empties (the coffee in its jug): it rises while what fills it is on, and falls while what drains it is worked.
       let v = it.value;
-      if (isOn(def.level.fill)) v = Math.min(def.max, v + def.level.rate * dt);
+      // (`fill` may be several things, any of which fills it: either pump; with `fall` it sinks by itself while none of them is on: pressure)
+      if ([].concat(def.level.fill || []).some(isOn)) v = Math.min(def.max, v + def.level.rate * dt);
+      else if (def.level.fall) v = Math.max(def.min, v - def.level.fall * dt);
       if (isOn(def.level.drain)) v = Math.max(def.min, v - def.level.drainRate * dt);
+      if (def.level.on !== undefined) { if (v >= def.level.on) it.on = true; else if (v <= (def.level.off ?? def.level.on)) it.on = false; }
       if (v !== it.value) { it.value = v; moved = under = true; }
       continue;
     }
     if (!def.auto) continue;
+    // A push button that is held for a moment and comes out by itself (`spring`, seconds: the lamp test at the ramp's control stand).
+    if (def.spring && it.open) { it.held = (it.held || 0) + dt; if (it.held >= def.spring) { it.open = false; it.held = 0; } }
     if (def.run) {
       // What runs while it is on: a wiper sweeps to its limit and back once in `period` seconds; a clear-view screen spins at
       // `rate` degrees a second. It is on by a tap, or (`with`) while its own switch is turned on. Turned off, it goes on to
@@ -521,7 +650,32 @@ function stepInput(id) {
   it.at += it.way;
   it.want = it.def.steps[it.at].v;
   readout.textContent = `${it.def.name}: ${it.def.steps[it.at].say}`;
+  if (it.def.drives) drive(it);
   return it.def.steps[it.at];
+}
+/**
+ * A lever that works another thing (`drives`: the two levers at the stern ramp's control stand, which give the ramp its orders).
+ * Each of its positions says what it orders: `to` a place for the thing to go to, or `order`: `min` brings it home, `next` runs it
+ * on to its next stop, `hold` stops it where it is. It does nothing while what it names `unless` is on (the emergency stop), nor
+ * unless one of what it `needs` is on (a pump runs), nor while the thing is not `within` what the position asks (the ramp is not
+ * lowered with its cleats locked, the cleats are not locked with the ramp down): it springs back and says why. It springs back to
+ * its middle when the thing has arrived, and the next tap takes it the other way (workOrders).
+ */
+function drive(it) {
+  const d = it.def.drives, target = inputs.get(d.input), step = it.def.steps[it.at], home = it.def.home ?? 0;
+  if (!target || !target.keys) return;
+  const back = why => { it.way = it.at > home ? 1 : -1; it.at = home; it.want = it.def.steps[home].v; readout.textContent = `${it.def.name}: ${why}`; };
+  if (step.order !== 'hold') {
+    if (d.unless && isOn(d.unless)) return back(d.stopped || 'not now');
+    if (d.needs && !d.needs.some(isOn)) return back(d.without || 'not ready');
+    if (step.within && (target.value < step.within[0] || target.value > step.within[1])) return back(step.refused || 'not now');
+  }
+  const stops = target.stops;
+  if (typeof step.to === 'number') orderInput(d.input, step.to);
+  else if (step.order === 'min') orderInput(d.input, target.def.min);
+  else if (step.order === 'next') orderInput(d.input, (stops.find(st => st.v > target.value + 1e-6) || stops[stops.length - 1]).v);
+  else orderInput(d.input, target.value, target.value !== target.def.min && !stops.some(st => st.v === target.value));
+  readout.textContent = `${it.def.name}: ${step.say}`;
 }
 function workSteps(dt) {
   let moved = false, under = false;
@@ -804,7 +958,7 @@ function identify(clientX, clientY) {
   // A door answers a tap: it opens, or shuts again.
   for (let n = hit.object.parent; n; n = n.parent) {
     const mover = movers.find(m => m.node === n), it = mover && inputs.get(mover.def.input);
-    if (it && it.def.auto) { it.open = !it.open; select(null); readout.textContent = `${it.def.name}: ${it.open ? it.def.above || 'open' : it.def.rest || 'shut'}`; return; }
+    if (it && it.def.auto) { tapInput(it); select(null); return; }
   }
   keysFor(hit.object);
   // The deck the thing belongs to: its parent, or its parent's parent when it is a moving part.
@@ -854,7 +1008,7 @@ function nameOnFoot(clientX, clientY) {
   // What is worked by a tap answers one from within reach: it opens, or shuts again.
   if (hit && hit.distance < 3) for (let n = hit.object.parent; n; n = n.parent) {
     const mover = movers.find(m => m.node === n), it = mover && inputs.get(mover.def.input);
-    if (it && it.def.auto === 'tap') { it.open = !it.open; readout.textContent = `${it.def.name}: ${it.open ? it.def.above || 'open' : it.def.rest || 'shut'}`; return; }
+    if (it && it.def.auto === 'tap') { tapInput(it); return; }
   }
   if (hit && hit.distance < 8) keysFor(hit.object);
   if (!systems) return;
@@ -976,6 +1130,53 @@ const RING = [[0, 0], ...Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.
 const CELL = 0.5;
 const surface = () => ({ tris: [], deck: [], map: new Map() });
 const floors = surface(), heads = surface(), walls = surface();
+/**
+ * What moves and yet carries (a mover the file marks `carries`: the stern ramp and its end flaps). The owner, 12 November 2026:
+ * "I want to be able to walk out on the ramp , and look at the sea and the ship". Once such a part has come to rest its floors
+ * are stood on like any other, where it then lies; while it moves it carries nobody, and it is not moved while somebody stands
+ * on it (workOrders). Indexed anew each time it comes to rest somewhere else.
+ */
+let carried = surface(), carriedKey = '';
+function indexCarried() {
+  const list = movers.filter(m => m.def.carries);
+  if (!list.length) return;
+  const under = list.some(m => { const it = inputs.get(m.def.input); return it && it.keys && it.value !== it.order; });
+  const key = under ? 'under way' : list.map(m => m.node.matrix.elements.map(v => v.toFixed(4)).join(',')).join('|');
+  if (key === carriedKey) return;
+  carriedKey = key;
+  const S = surface();
+  if (!under) {
+    const p = new Float64Array(9), V = new THREE.Vector3();
+    for (const m of list) {
+      const di = Math.max(0, decks.findIndex(d => d.node === m.node.parent));
+      for (const o of m.node.children) {
+        if (!o.isMesh || o.material.transparent) continue;
+        const pos = o.geometry.attributes.position.array, ix = o.geometry.index.array;
+        for (let i = 0; i < ix.length; i += 3) {
+          for (let k = 0; k < 3; k++) { const j = ix[i + k] * 3; V.set(pos[j], pos[j + 1], pos[j + 2]).applyMatrix4(m.node.matrix); p[k * 3] = V.x; p[k * 3 + 1] = V.y; p[k * 3 + 2] = V.z; }
+          const ux = p[3] - p[0], uy = p[4] - p[1], uz = p[5] - p[2], vx = p[6] - p[0], vy = p[7] - p[1], vz = p[8] - p[2];
+          const ny = uz * vx - ux * vz, len = Math.hypot(uy * vz - uz * vy, ny, ux * vy - uy * vx);
+          if (len < 1e-9 || ny / len < 0.6) continue;             // what faces up, and is no steeper than a floor
+          const n = S.tris.length / 9;
+          for (let k = 0; k < 9; k++) S.tris.push(p[k]);
+          S.deck.push(di);
+          const x0 = Math.floor(Math.min(p[0], p[3], p[6]) / CELL), x1 = Math.floor(Math.max(p[0], p[3], p[6]) / CELL);
+          const z0 = Math.floor(Math.min(p[2], p[5], p[8]) / CELL), z1 = Math.floor(Math.max(p[2], p[5], p[8]) / CELL);
+          for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) {
+            const cell = cx * 4096 + cz;
+            let at = S.map.get(cell);
+            if (!at) S.map.set(cell, at = []);
+            at.push(n);
+          }
+        }
+      }
+    }
+  }
+  S.tris = Float32Array.from(S.tris); S.deck = Uint8Array.from(S.deck);
+  carried = S;
+}
+/** Whether the walker stands on something that moves (the lowered ramp): it is then not moved. */
+const riding = () => !!walk && carried.tris.length > 0 && levelAt(carried, walk.pos.x, walk.pos.z, walk.floor + 0.06, walk.floor - 0.06, false) !== null;
 /** Where a door of the drawing hangs: there one may go through the wall it hangs in (findDoors). */
 let doorways = [];
 /** Every way through a wall, the drawing's doors and her own: which way it lies (0 across x, 2 across z), its middle along the wall, where the wall stands, its floor. */
@@ -1135,7 +1336,12 @@ function levelAt(S, x, z, top, bottom, lowest) {
   return best;
 }
 /** The highest floor under (x, z) that is no higher than `top` and no lower than `bottom`; null when there is none. */
-const floorAt = (x, z, top, bottom) => levelAt(floors, x, z, top, bottom, false);
+const floorAt = (x, z, top, bottom) => {
+  const fixed = levelAt(floors, x, z, top, bottom, false);
+  if (!carried.tris.length) return fixed;
+  const moving = levelAt(carried, x, z, top, bottom, false);                  // (the stern ramp, where it now lies)
+  return fixed === null ? moving : moving === null ? fixed : Math.max(fixed, moving);
+};
 /** The headroom over a floor at y under (x, z): up to the lowest deckhead, beam or pipe over it; Infinity under the sky. */
 function headroom(x, z, y) {
   const over = levelAt(heads, x, z, y + 4, y + OVER, true);
@@ -1542,6 +1748,7 @@ const typing = e => /^(INPUT|SELECT|TEXTAREA|BUTTON|SUMMARY|A)$/.test(e.target.t
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   // While the whole plan is open the keys are its own: Esc or M puts it away, and nobody walks under it.
+  if (computer && !computer.hidden) { held.clear(); if (e.code === 'Escape') { closeComputer(); e.preventDefault(); } return; }
   if (map && map.isOpen()) { held.clear(); if (e.code === 'Escape' || (e.code === 'KeyM' && !typing(e))) { map.close(); e.preventDefault(); } return; }
   if (walk) {
     if (e.code === 'Escape') { leaveWalk(); return; }
@@ -1727,7 +1934,7 @@ async function start() {
       if (!res.ok) throw new Error(String(res.status));
       systems = createSystems({
         data: await res.json(), decks: () => decks, list: $('#systems'), card, readout, flyTo, eyeDir, redraw, accent,
-        walking: () => !!walk, onChange: () => requestAnimationFrame(placeCard),
+        walking: () => !!walk, onChange: () => requestAnimationFrame(placeCard), onMaintain: id => openComputer(id),
       });
     } catch (err) { console.error(err); $('#systems').append(el('p', { className: 'lede muted' }, 'Her systems could not be read.')); }
   } else $('#tab-systems').hidden = true;
@@ -1752,8 +1959,10 @@ async function start() {
   measure(); applyLens();
   home(0);
   requestAnimationFrame(frame);
-  // For checks and pictures: the same moves the controls make.
-  window.__ferry = {
+  // For checks and pictures: the same moves the controls make. They are handed out only to a browser that a program is driving
+  // (the page checks, the picture tools) or when asked for by name (?hooks): a visitor's page gives no one a way to her model
+  // (the owner, 12 November 2026: "one shouldnt be able to download the 3d models, its just a demo").
+  const hooks = {
     setExplode, setCut, setInput, setXray, home, select, showDeck: (id, on) => showDeck(decks.find(d => d.id === id), on), setPanel, identify,
     lookFrom, focusAt, enterWalk, leaveWalk, hopDeck, floorAt, showTab, nameOnFoot, get systems() { return systems; },
     zoomWalk, setWalkZoom, get walkZoom() { return zoomShown(); }, zoomLimits: [ZOOM_MIN, ZOOM_MAX],
@@ -1777,12 +1986,19 @@ async function start() {
     /** For checks: her particulars, as the file says them (half her length turns metres from the transom into z). */
     ship: doc.header.ship,
     step: id => stepInput(id),
+    /** For checks: an order as the bar's keys give it (the ramp to so many degrees, at its own speed). */
+    order: (id, to) => orderInput(id, to),
+    /** For checks: the chief engineer's computer (the maintenance program on its display), opened at an item or as it was left; and put away. */
+    openComputer, closeComputer, get computerOpen() { return !!computer && !computer.hidden; },
+    /** For checks: a tap on a thing that a tap works, with all that follows from it (what it trips, what it holds, what refuses it). */
+    tap: id => { const it = inputs.get(id); return it && it.def.auto ? tapInput(it) : false; },
     control: id => { const it = inputs.get(id); return it && { value: it.value, want: it.want, at: it.at, steps: it.def.steps, fitting: it.def.fitting }; },
     movers: () => movers.map(m => ({ id: m.def.id, input: m.def.input, matrix: m.node.matrix.toArray(), shown: m.node.visible })),
     get spaces() { return decks.flatMap(d => d.spaces.map(sp => ({ deck: d.id, id: sp.id, name: sp.name, min: sp.min, max: sp.max, stand: sp.stand || null }))); },
     look: { renderer, scene, sun, floor, camera, controls, get materials() { return materials; }, fitSun, redraw, draw, drawing, lite, drawnBy },
     get state() { return { ...state, walk: walk && { x: walk.pos.x, y: walk.pos.y, z: walk.pos.z, eye: walk.eye, yaw: walk.yaw, pitch: walk.pitch, room: readout.textContent, climbing: !!walk.climb, ladder: climbBtn.hidden ? null : climbBtn.textContent }, floors: floors.tris.length / 9, heads: heads.tris.length / 9, walls: walls.tris.length / 9, doorways: doorways.length, inputs: Object.fromEntries([...inputs].map(([id, it]) => [id, it.value])), decks: decks.map(d => ({ id: d.id, shown: d.node.visible, spaces: d.spaces.length })), moving: !!(move || explodeMove) }; },
   };
+  if (navigator.webdriver || /[?&]hooks\b/.test(location.search)) window.__ferry = hooks;
 }
 start().catch(err => {
   console.error(err);

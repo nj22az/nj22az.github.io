@@ -39,6 +39,14 @@ header.title a { pointer-events: auto; color: var(--muted); font-size: 13px; tex
 header.title a:hover { color: var(--accent); }
 header.title h1 { margin: 4px 0 2px; font-size: clamp(20px, 3vw, 28px); letter-spacing: -0.01em; }
 header.title p { margin: 0; color: var(--muted); font-size: 14px; }
+.boarding { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+header.title .boarding a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-weight: 650;
+}
+header.title .boarding a:hover { border-color: var(--accent); color: var(--accent); }
+header.title .boarding a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header.title .boarding-note { width: fit-content; padding: 4px 8px; border-radius: 6px; background: var(--panel); font-size: 12.5px; }
 
 #status { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 48px)); margin: 0; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.45; }
 body.ready #status { display: none; }
@@ -252,6 +260,20 @@ body.walking header.title h1, body.walking header.title a { color: #fff; text-sh
   body.walking #panel ~ #bar { bottom: calc(12px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) { #panel { transition: none; } }
+
+/* The chief engineer's computer (design record: yard/design/maintenance-computer.md). The owner, 12 November 2026: "we are not
+   going to a website we are still on the chisum , accessing the maintenance program is on the computer"; "We can have full
+   screen but needs a clear button to leave and go back to the chisum". The program fills the display inside this page; the
+   bar over it is the ship's, and its one button goes back to her. */
+#computer { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: #101416; }
+#computer[hidden] { display: none; }
+#computer > header { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); padding-left: max(12px, env(safe-area-inset-left)); background: #101416; color: #e8eced; }
+#computer-back { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px 0 16px; border: 2px solid #fff; border-radius: 10px; background: #fff; color: #101416; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#computer-back:focus-visible { outline: 4px solid #ffd43d; outline-offset: 2px; }
+#computer-back svg { width: 22px; height: 22px; }
+#computer-name { margin: 0; font-size: 14px; opacity: .85; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#computer-screen { flex: 1 1 auto; width: 100%; min-height: 0; border: 0; background: #f2f2f2; }
+#card .maintain { display: inline-flex; align-items: center; min-height: 38px; margin-top: 10px; padding: 0 14px; border: 1px solid var(--accent); border-radius: 8px; background: transparent; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 </style>
 <script type="importmap">{ "imports": { "three": "/motor-90l/vendor/three.module.min.js" } }</script>
 </head>
@@ -261,9 +283,15 @@ body.walking header.title h1, body.walking header.title a { color: #fff; text-sh
 <header class="title">
   <a href="/">← The Office of Nils Johansson</a>
   <h1>Chisum</h1>
+  <nav id="boarding" class="boarding orbit-only" aria-label="Boarding shortcuts">
+    <a href="?aboard=bridge" data-boarding="bridge" data-room="room:bridge:wheelhouse">Go to the bridge</a>
+    <a href="?aboard=ramp" data-boarding="ramp" data-room="room:main:stern-ramp" aria-describedby="boarding-note">Go to the stern ramp</a>
+  </nav>
+  <p id="boarding-note" class="boarding-note orbit-only">You can lower and raise the stern ramp.</p>
   <div id="help" hidden>
   <p class="orbit-only">A 125 m ro-ro freight ferry, taken apart deck by deck. Drag to turn her, scroll or pinch to zoom, double-click to look closer, tap a room or a fitting to name it, or walk aboard.</p>
   <p id="hint" class="walk-only"><span class="keys">W A S D or the arrow keys to walk, drag to look round, click a fitting to see what it is, Shift to go faster, the wheel or + and - to zoom (0 for the normal view), F at a ladder, Q and E for the deck below and above, 1 to 5 for a deck, M for the deck plan, Esc to leave.</span><span class="touch">Left thumb to walk, drag anywhere else to look round, two fingers to zoom in and out, tap a fitting to see what it is, tap the plan for the whole deck. At a ladder a button takes it.</span></p>
+  <p class="rights">© 2026 Johansson Animation Studios. A demonstration: the model is not for download or reuse.</p>
   </div>
 </header>
 
@@ -280,6 +308,13 @@ body.walking header.title h1, body.walking header.title a { color: #fff; text-sh
 </aside>
 <button type="button" id="panel-toggle" class="ico" style="--i: var(--i-list)" title="Rooms and systems" aria-expanded="true" aria-controls="panel">Rooms and systems</button>
 <aside id="card" aria-label="What this fitting is" aria-live="polite" hidden></aside>
+<section id="computer" aria-label="The chief engineer's computer" hidden>
+  <header>
+    <button type="button" id="computer-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5 M11 6l-6 6 6 6"/></svg>Back to the Chisum</button>
+    <p id="computer-name">Chief engineer's computer · Maintenance Desk, a Johansson Co program</p>
+  </header>
+  <iframe id="computer-screen" title="Maintenance Desk: the ship's maintenance program"></iframe>
+</section>
 
 <aside id="legend" aria-label="What the X-ray shows" hidden></aside>
 <div id="map" class="walk-only"></div>
@@ -351,6 +386,44 @@ body.walking header.title h1, body.walking header.title a { color: #fff; text-sh
 </div>
 
 <script type="module" src="./app.js"></script>
+<script>
+(() => {
+  const boarding = document.getElementById('boarding');
+  const walk = document.getElementById('walk');
+  const travel = document.getElementById('travel');
+  const initial = new URLSearchParams(location.search).get('aboard');
+  let destination = [...boarding.querySelectorAll('[data-boarding]')].find(link => link.dataset.boarding === initial);
+
+  // Use the viewer's own Walk aboard and Go to controls once it has built the ship.
+  function board() {
+    if (!destination || !document.body.classList.contains('ready')) return;
+    const link = destination;
+    destination = null;
+    if (walk.getAttribute('aria-pressed') !== 'true') walk.click();
+    travel.value = link.dataset.room;
+    if (!travel.value) {
+      document.getElementById('what').textContent = 'This boarding location is unavailable.';
+      return;
+    }
+    travel.dispatchEvent(new Event('change', { bubbles: true }));
+    if (link.dataset.boarding === 'ramp') document.querySelector('#rail [data-open="stern-ramp"][aria-expanded="false"]')?.click();
+  }
+
+  const ready = new MutationObserver(() => {
+    if (!document.body.classList.contains('ready')) return;
+    ready.disconnect();
+    board();
+  });
+  ready.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  boarding.addEventListener('click', event => {
+    const link = event.target.closest('a[data-boarding]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    destination = link;
+    board();
+  });
+})();
+</script>
 <script src="./offline-files.js"></script>
 <script src="./offline.js"></script>
 </body>

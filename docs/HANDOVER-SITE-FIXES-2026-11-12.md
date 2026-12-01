@@ -1,8 +1,10 @@
 # Site fixes — sitemap, redirects, heading, README — 12 November 2026
 
-Small behaviour-preserving fixes on branch `cursor/site-audit-fixes-247f`. Pull request: https://github.com/nj22az/nj22az.github.io/pull/427. Not merged. Nothing under `ferry/` was edited.
+Small behaviour-preserving fixes on branch `cursor/site-audit-fixes-247f`. Pull request: https://github.com/nj22az/nj22az.github.io/pull/427. Not merged.
 
-`main` at `5af4da0` (pull request #428) is merged into this branch. The books stay works in progress, StepWise stays inside Maintenance Desk rather than as its own project, the filter counts are computed (6, 2, 2, 2), and the homepage still has no Shopify price script. The no-script list keeps #428’s wording and this branch’s `/johansson-world/` addresses.
+Latest `main` (`e851a0d`) is merged in. `camera/app.js` keeps main’s import keys `looks-gl.js?v=20261113picks1` and `frames.js?v=20261113picks1`. The Town adapter update is a separate pull request, so the MCP job stays red until that lands.
+
+Sticker tabs no longer shrink below their words (`min-width: max-content`). That clipping, in DejaVu Sans, is why “every sticker tab fits across” failed. On a phone up to 400 points wide, the title-screen door labels are a step smaller and do not wrap, so “Your album” stays on one line with spare width. The one-line check also allows two pixels of font overflow.
 
 ## What changed
 

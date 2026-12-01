@@ -18,6 +18,7 @@ const INK = { power: 0xe58a00, net: 0x2f7de1, pipe: 0x0a9c94 };
  * electrical wiring". A cable is coloured by the supply it comes from, since that is what tells one what dies with what.
  */
 const XRAY = [
+  ['power', '440 V and 690 V three-phase power', 0xff3b3b],
   ['main', '230 V from the main supply', 0xffd23f],
   ['emergency', '230 V from the emergency switchboard', 0xff7a3d],
   ['transitional', '230 V that the batteries carry (navigation lights)', 0xff5fd2],
@@ -26,7 +27,7 @@ const XRAY = [
   ['pipe', 'Pipes', 0xc3ccd0],
 ];
 
-export function createSystems({ data, decks, list, card, readout, flyTo, eyeDir, redraw, accent, walking, onChange }) {
+export function createSystems({ data, decks, list, card, readout, flyTo, eyeDir, redraw, accent, walking, onChange, onMaintain }) {
   const comps = new Map(data.components.map(c => [c.id, c]));
   const boards = new Map(data.boards.map(b => [b.id, b]));
   const nets = new Map(data.nets.map(n => [n.id, n]));
@@ -140,13 +141,21 @@ export function createSystems({ data, decks, list, card, readout, flyTo, eyeDir,
     card.replaceChildren(...[close, el('p', { className: 'tag' }, where), el('h3', {}, c.name), el('p', {}, c.what),
       c.hid ? el('p', { className: 'muted' }, `Not seen: ${c.hid}.`) : null, rows.childNodes.length ? rows : null,
       c.note ? el('p', { className: 'muted' }, c.note) : null,
-      c.w ? el('p', { className: 'muted small' }, c.basis === 'town' ? "The power figure is the Minato Maru's planning figure." : 'The power figure is typical for equipment of the kind, not a maker\'s.') : null].filter(Boolean));
+      c.w ? el('p', { className: 'muted small' }, c.basis === 'town' ? "The power figure is the Minato Maru's planning figure." : 'The power figure is typical for equipment of the kind, not a maker\'s.') : null,
+      maintain(c)].filter(Boolean));
     card.hidden = false;
     readout.textContent = `${c.name} · ${c.id}`;
     redraw(); onChange && onChange();
     return c;
   }
   const boardIdOf = compId => data.boards.find(b => b.comp === compId)?.id;
+  /** Its jobs and records are in the maintenance program, on the chief engineer's computer: the card opens it there, at this fitting. */
+  function maintain(c) {
+    if (!onMaintain) return null;
+    const b = el('button', { type: 'button', className: 'maintain' }, 'Maintenance');
+    b.addEventListener('click', () => onMaintain(c.id));
+    return b;
+  }
   function hideCard() { card.hidden = true; card.replaceChildren(); state.component = null; onChange && onChange(); }
 
   // ---------- a board, a circuit, a net, a pipe, a subsystem ----------
@@ -201,6 +210,7 @@ export function createSystems({ data, decks, list, card, readout, flyTo, eyeDir,
     const b = boards.get(bid) || data.elsewhere.find(x => x.id === bid);
     if (!b) return 'main';
     if (b.kind === 'DC') return 'dc';
+    if (b.volts >= 400) return 'power';
     const from = (b.fedBy && (b.fedBy.board || '')) || b.id;
     if (/^TSB/.test(from) || /^TSB/.test(b.id)) return 'transitional';
     if (/^ESB/.test(from) || /^ESB/.test(b.id)) return 'emergency';
@@ -215,7 +225,7 @@ export function createSystems({ data, decks, list, card, readout, flyTo, eyeDir,
       for (const c of b.circuits) g[k].push(...Object.values(c.paths));
     }
     for (const c of data.outside) g[supplyOf(c.board)].push(...Object.values(c.paths));
-    for (const n of data.nets) g.signal.push(...n.paths);
+    for (const n of data.nets) g[n.kind === 'power' ? 'power' : 'signal'].push(...n.paths);
     for (const p of data.pipes) g.pipe.push(p.path);
     return g;
   }

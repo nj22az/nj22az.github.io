@@ -132,7 +132,7 @@
       localStorage.setItem(THEME_KEY, selectedTheme.id);
     }
     var themeColor = $('meta[name="theme-color"]');
-    if (themeColor) themeColor.setAttribute("content", selectedTheme.browserColor);
+    if (themeColor && !document.body.classList.contains("journal-site")) themeColor.setAttribute("content", selectedTheme.browserColor);
     updateThemeControls(selectedTheme);
   }
 
@@ -151,7 +151,8 @@
     });
   }
 
-  applyTheme(getTheme());
+  var studioPage = document.body.classList.contains("studio-page");
+  if (!studioPage) applyTheme(getTheme());
 
   /* ── Navigation — theme-aware hamburger + overlay ── */
 
@@ -166,6 +167,13 @@
     };
   }
 
+  function currentNavLocation(href) {
+    var path = location.pathname.replace(/index\.html$/, "");
+    if (path === href) return ' aria-current="page"';
+    if (href === "/blog/" && (path.startsWith("/blog/") || path.startsWith("/hotels/"))) return ' aria-current="location"';
+    return "";
+  }
+
   function buildNav() {
     var nav = $("#site-nav");
     if (!nav) return;
@@ -173,22 +181,35 @@
     nav.setAttribute("aria-label", "Primary navigation");
 
     var isHome = (location.pathname === "/" || location.pathname === "/index.html");
-    var compactOffice = isHome || document.body.classList.contains("world-pages");
-    var navLinks = CONFIG.navigation.filter(function (item) { return item.id !== "home"; }).map(function (item) {
-      var link = navLink(item, isHome);
-      return '<a class="nav-link" href="' + link.href + '"' + link.attrs + '>' + item.label + '</a>';
-    }).join("");
+    var family = document.body.classList.contains("site-family");
+    var compactOffice = family || isHome || document.body.classList.contains("world-pages");
+    var journalArticle = location.pathname.startsWith("/blog/");
+    if (!nav.hasAttribute("data-static-nav")) {
+      var compactLinks = { projects: ["Tools &amp; Learning", "Tools", "tools"], studio: ["Animation Studio", "Studio", "studio"], blog: ["Field Notes", "Field Notes", "article"] };
+      var navLinks = CONFIG.navigation.filter(function (item) {
+        return family ? compactLinks[item.id] : item.id !== "home" && !(journalArticle && item.id === "hotels");
+      }).map(function (item) {
+        var link = navLink(item, isHome);
+        if (family) {
+          var labels = compactLinks[item.id];
+          return '<a href="' + link.href + '" aria-label="' + labels[0] + '"' + currentNavLocation(link.href) + '<img src="/assets/vendor/site-icons/' +
+            labels[2] + '.svg" alt="" width="18" height="18"><span>' + labels[1] + '</span></a>';
+        }
+        return '<a class="nav-link" href="' + link.href + '"' + link.attrs + (journalArticle ? currentNavLocation(link.href) : '') + '>' + item.label + '</a>';
+      }).join("");
 
-    nav.innerHTML =
-      '<div class="nav-inner">' +
-        '<a href="/" class="nav-brand logo-seal">' + CONFIG.navLogo(34) + '</a>' +
-        '<div class="nav-links">' + navLinks + '</div>' +
-        '<div class="nav-actions">' +
-          '<button id="nav-hamburger" class="nav-hamburger" aria-label="' + (compactOffice ? "More options" : "Open menu") + '" aria-expanded="false" aria-controls="menu-overlay">' +
-            (compactOffice ? '<span>More</span>' : icon("menu")) +
-          '</button>' +
-        '</div>' +
-      '</div>';
+      var brand = family ? '<span class="site-wordmark">The Office of<strong>Nils Johansson</strong></span>' : CONFIG.navLogo(34);
+      nav.innerHTML =
+        '<div class="nav-inner">' +
+          '<a href="/" class="nav-brand logo-seal">' + brand + '</a>' +
+          '<div class="nav-links' + (family ? ' site-shortcuts' : '') + '">' + navLinks + '</div>' +
+          '<div class="nav-actions">' +
+            '<button id="nav-hamburger" class="nav-hamburger" aria-label="' + (compactOffice ? "More options" : "Open menu") + '" aria-expanded="false" aria-controls="menu-overlay">' +
+              (compactOffice ? '<span>More</span>' : icon("menu")) +
+            '</button>' +
+          '</div>' +
+        '</div>';
+    }
 
     // Full-screen overlay menu
     var overlay = document.createElement("div");
@@ -197,7 +218,7 @@
     overlay.setAttribute("aria-hidden", "true");
 
     var menuRows = CONFIG.navigation.filter(function (n) {
-      return !compactOffice || !["home", "projects", "world", "blog", "hotels", "linux-port", "course"].includes(n.id);
+      return (!journalArticle || n.id !== "hotels") && (!compactOffice || !["home", "projects", "studio", "blog", "hotels", "linux-port", "course"].includes(n.id));
     }).map(function (n) {
       var link = navLink(n, isHome);
       var iconName = navIcons[n.id] || "arrow";
@@ -245,7 +266,7 @@
       '</div>';
 
     document.body.appendChild(overlay);
-    if (lockedTheme) overlay.querySelector('.menu-theme').hidden = true;
+    if (lockedTheme || studioPage) overlay.querySelector('.menu-theme').hidden = true;
 
     // Backdrop for click-outside-to-close
     var backdrop = document.createElement("div");
@@ -270,8 +291,8 @@
         overlay.setAttribute("aria-hidden", "true");
         backdrop.classList.remove("open");
         document.body.classList.remove("menu-open");
-        hamburger.innerHTML = isHome ? "<span>More</span>" : icon("menu");
-        hamburger.setAttribute("aria-label", isHome ? "More options" : "Open menu");
+        hamburger.innerHTML = compactOffice ? "<span>More</span>" : icon("menu");
+        hamburger.setAttribute("aria-label", compactOffice ? "More options" : "Open menu");
         hamburger.setAttribute("aria-expanded", "false");
         closeThemeSwitcher();
       } else {
@@ -279,8 +300,8 @@
         overlay.setAttribute("aria-hidden", "false");
         backdrop.classList.add("open");
         document.body.classList.add("menu-open");
-        hamburger.innerHTML = isHome ? "<span>Close</span>" : icon("close");
-        hamburger.setAttribute("aria-label", isHome ? "Close more options" : "Close menu");
+        hamburger.innerHTML = compactOffice ? "<span>Close</span>" : icon("close");
+        hamburger.setAttribute("aria-label", compactOffice ? "Close more options" : "Close menu");
         hamburger.setAttribute("aria-expanded", "true");
       }
     }
@@ -289,20 +310,20 @@
       overlay.setAttribute("aria-hidden", "true");
       backdrop.classList.remove("open");
       document.body.classList.remove("menu-open");
-      hamburger.innerHTML = isHome ? "<span>More</span>" : icon("menu");
-      hamburger.setAttribute("aria-label", isHome ? "More options" : "Open menu");
+      hamburger.innerHTML = compactOffice ? "<span>More</span>" : icon("menu");
+      hamburger.setAttribute("aria-label", compactOffice ? "More options" : "Open menu");
       hamburger.setAttribute("aria-expanded", "false");
       closeThemeSwitcher();
     }
 
     hamburger.addEventListener("click", toggleMenu);
-    if (isHome) hamburger.addEventListener("keydown", function (event) {
+    if (compactOffice) hamburger.addEventListener("keydown", function (event) {
       if (overlay.classList.contains("open") && ((event.key === "Tab" && !event.shiftKey) || event.key === "ArrowDown")) {
         event.preventDefault();overlay.querySelector(".menu-row")?.focus();
       }
     });
     backdrop.addEventListener("click", closeMenu);
-    if (isHome) nav.querySelector(".nav-links")?.addEventListener("click", function (event) { if (event.target.closest("a")) closeMenu(); });
+    if (compactOffice) nav.querySelector(".nav-links")?.addEventListener("click", function (event) { if (event.target.closest("a")) closeMenu(); });
 
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && overlay.classList.contains("open")) {
@@ -326,7 +347,8 @@
       });
     });
 
-    updateThemeControls(THEMES.find(function (theme) { return theme.id === getTheme(); }) || THEMES[0]);
+    hamburger.hidden = false;
+    if (!studioPage) updateThemeControls(THEMES.find(function (theme) { return theme.id === getTheme(); }) || THEMES[0]);
 
     window.addEventListener("scroll", function () {
       nav.classList.toggle("scrolled", window.scrollY > 20);
@@ -337,7 +359,43 @@
 
   function buildFooter() {
     var footer = $("#site-footer");
-    if (!footer) return;
+    if (!footer || footer.hasAttribute("data-static-footer")) return;
+
+    if (document.body.classList.contains("site-family")) {
+      var groups = [
+        { title: "Office", links: [
+          ["About Nils Johansson", "/#about"],
+          ["Locations", "/#locations"],
+          ["LinkedIn", CONFIG.author.social.linkedin],
+          ["GitHub", CONFIG.author.social.github]
+        ] },
+        { title: "Explore", links: [
+          ["Tools &amp; Learning", "/#projects"],
+          ["Animation Studio", "/animation-studio/"],
+          ["Field Notes", "/blog/"]
+        ] },
+        { title: "Resources", links: [
+          ["Hotel finder", "/hotels/"],
+          ["Digital downloads", "/animation-studio/#digital-downloads"],
+          ["Shop", CONFIG.author.social.store],
+          ["Rights &amp; credits", "https://github.com/nj22az/nj22az.github.io/blob/main/README.md#ownership-and-reuse"]
+        ] }
+      ];
+      var top = document.querySelector("main[id]");
+      footer.innerHTML =
+        '<div class="office-footer-inner">' +
+          '<a class="office-footer-brand" href="/">The Office of<br><strong>Nils Johansson</strong></a>' +
+          '<nav class="office-footer-nav" aria-label="Footer navigation">' + groups.map(function (group) {
+            return '<div><p>' + group.title + '</p><ul>' + group.links.map(function (entry) {
+              return '<li><a href="' + entry[1] + '"' + currentNavLocation(entry[1]) + '>' + entry[0] + '</a></li>';
+            }).join("") + '</ul></div>';
+          }).join("") + '</nav>' +
+          '<div class="office-footer-bottom"><span>' + CONFIG.site.copyright + '</span>' +
+            (top ? '<a href="#' + top.id + '">Back to top <span aria-hidden="true">&uarr;</span></a>' : '') +
+          '</div>' +
+        '</div>';
+      return;
+    }
 
     var socialLinks = Object.keys(CONFIG.author.social).map(function (key) {
       var label = key.charAt(0).toUpperCase() + key.slice(1);
@@ -372,7 +430,7 @@
       var target = document.querySelector(link.getAttribute("href"));
       if (target) {
         e.preventDefault();
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
         history.pushState(null, "", link.getAttribute("href"));
       }
     });

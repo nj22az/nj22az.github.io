@@ -2,7 +2,7 @@
 Her bare steel above the tank top, built from the general arrangement (ga.py, revision D): every deck's plating with the
 wells cut in it and the beams under it, the walls of every space with its doorways and windows, the side casings on the
 main deck, the fixed ramp to the upper deck, the cargo lift's platform, the house in its four tiers, the helicopter deck,
-the two funnels, the stern ramp on its hydraulic cylinders, the pilot doors, the engine room platform, the stair trunk's
+the two funnels, the pilot doors, the engine room platform, the stair trunk's
 landings, and the rails of the open decks.
 
 It is the ship before her outfit: steel walls in primer inside and white outside, door openings without doors, windows
@@ -23,8 +23,8 @@ measures"; JSY-STD-403). The rules this file is built on:
      and the bulwark beside it.
   9. What follows her side follows her lines: a wall across the vehicle deck ends on the topsides' own straight section
      (lines.topside_x), and the forecastle deck rises with lines.deck_y at the frames.
- 10. What moves is clear of what it passes: the stern ramp lies 20 mm abaft the transom's plating, a pilot door's leaf
-     4 mm off its frame.
+ 10. What moves is clear of what it passes: a pilot door's leaf 4 mm off its frame (the stern ramp, which lies 20 mm abaft
+     the transom's plating, is stern_gear.py's).
 zfight.py holds the whole ship to it after every build.
 
 Drawn in the ship's axes (lines.py): x to port, y up from the waterline, z forward from amidships.
@@ -754,7 +754,16 @@ WING = BP.WING + 0.06          # the outer face of the bridge wings' bulwarks: t
 # The outlines of the house's upper decks, (x, yard): each is the roof of the tier under it, and caps its walls.
 E = T / 2
 OFFICERS_OUTLINE = [(HR + E, H0 - E), (HR + E, REC - E), (HH + E, REC - E), (HH + E, H1 + E), (-HH - E, H1 + E), (-HH - E, REC - E), (-HR - E, REC - E), (-HR - E, H0 - E)]
+# The bridge deck is carried forward of the house's front under the wheelhouse's forward bay (bridge_place.py: the bay
+# stands a metre forward of the wings' fronts, half of it beyond the house's face) and BAY_GALLERY beyond the bay all
+# round, as a gallery from which the bay's glass is washed and its wipers reached: its edge follows the bay's. A door in
+# each wing's forward wall opens onto it.
+BAY_GALLERY = BP.GALLERY           # wide enough that the leaf of each wing's forward door swings clear of the rail (bridge_place.py)
+_R2 = 2 ** 0.5
+BAY_FRONT = (BP.BAY_XO + BAY_GALLERY * (_R2 - 1), BP.yard(BP.BAY_OUT + BAY_GALLERY))        # the gallery's forward corner, to port: (x, yard)
+BAY_LINE = BAY_FRONT[0] + BAY_FRONT[1]                                                     # along its canted edge, to port, x + yard is this
 BRIDGE_OUTLINE = [(HH + E, OFF - E), (HH + E, 99.995), (WING, 99.995), (WING, 103.505), (HH + E, 103.505), (HH + E, H1 + E),
+                  (BAY_LINE - H1 - E, H1 + E), BAY_FRONT, (-BAY_FRONT[0], BAY_FRONT[1]), (-BAY_LINE + H1 + E, H1 + E),
                   (-HH - E, H1 + E), (-HH - E, 103.505), (-WING, 103.505), (-WING, 99.995), (-HH - E, 99.995), (-HH - E, OFF - E)]
 TOP_OUTLINE = [(3.10, 94.0 - E), (3.10, 100.0), (-3.10, 100.0), (-3.10, 94.0 - E)]
 
@@ -891,7 +900,10 @@ def open_deck_rails():
     rails('bridge', 'Bridge deck, rails', [(-lx[0] + i, OFF + i), (lx[0] - i, OFF + i)], y)
     for sgn in (1, -1):
         rails('bridge', 'Bridge deck, rails', [(sgn * (lx[1] + i), OFF + i), (sgn * (HH - i), OFF + i), (sgn * (HH - i), 99.9)], y)
-    rails('bridge', 'Bridge deck, rails', [(HH - i, 103.6), (HH - i, H1 - i), (-HH + i, H1 - i), (-HH + i, 103.6)], y)
+    # (the ledge's rail goes out round the gallery under the wheelhouse's bay, 8 cm inside its edge)
+    gx, gy = BAY_FRONT[0] - i * (_R2 - 1), BAY_FRONT[1] - i
+    kx = BAY_LINE - i * _R2 - (H1 - i)
+    rails('bridge', 'Bridge deck, rails', [(HH - i, 103.6), (HH - i, H1 - i), (kx, H1 - i), (gx, gy), (-gx, gy), (-kx, H1 - i), (-HH + i, H1 - i), (-HH + i, 103.6)], y)
     # ---- the house top: round its after end from one side of the ladder's head to the other, to the compass deck's own rail
     y = S.COMPASS_DECK
     l = next(l for l in S.LADDERS if l['id'] == 'ladder-house-top')
@@ -1107,35 +1119,15 @@ def helideck():
 # =====================================================================================================================
 # The stern ramp, the pilot doors, the funnels, the wheelhouse's after wall
 # =====================================================================================================================
-# The stern ramp, its two hydraulic cylinders and the lights of the after end are specified in spec.py (STERN_DOOR,
-# STERN_RAMP, STERN_LIGHTS), where the yard's drawing of the after end reads them too. The model's z of a place given there
-# as metres inside the transom:
-STERN_RAMP = dict(S.STERN_RAMP)
-_IN = lambda inside: -L.HALF + inside
-STERN_RAMP['hinge3'] = (0.0, S.STERN_RAMP['hinge'][0], _IN(S.STERN_RAMP['hinge'][1]))
-STERN_RAMP['trunnion3'] = (S.STERN_RAMP['trunnion'][0], _IN(S.STERN_RAMP['trunnion'][1]))
-STERN_RAMP['pin3'] = (S.STERN_RAMP['pin'][0], _IN(S.STERN_RAMP['pin'][1]))
+# The stern ramp and everything that works it are built by stern_gear.py from stern_place.py (drawing JS3-304). Here: the
+# pilot doors, the lights of the after end (spec.STERN_LIGHTS), the funnels.
 PILOT = dict(S.PILOT_DOOR, open=100, leaf=0.03, frame=0.06, lap=0.07)
 
 
 def motion():
-    """What of her steel can be worked on the page: the stern ramp, by a control in the bar as the rudder is, and the two
-    pilot doors, each by a tap. The ramp turns on its hinges; each cylinder swings on its trunnion to follow its pin on the
-    ramp, and its rod runs out as far as the pin has gone (the page's `aim`, as the steering gear's rams are worked)."""
-    R = STERN_RAMP
-    # On the page's desk: Raise, Stop, Lower. Lowering, it stops by itself level with the main deck (90 degrees); Lower again
-    # takes it on to a low quay. Two degrees a second is the yard's figure for the page: three quarters of a minute to the
-    # quay. A real ramp of this size takes a minute or two (recalled, not read).
-    inputs = [dict(id=R['id'], name='Stern ramp', min=0, max=R['lowered'], step=1, unit='°', below='raised', above='lowered', rest='raised',
-                   keys=['Raise', 'Stop', 'Lower'], stops=[dict(v=90, say='level'), dict(v=R['lowered'], say='low quay')], rate=2)]
-    # about the athwartships axis through its hinges; its head goes aft and down
-    movers = [dict(id=R['id'], kind='turn', input=R['id'], axis=[1, 0, 0], pivot=list(R['hinge3']), ratio=-1.0)]
-    for sgn, tag in ((1, 'p'), (-1, 's')):
-        x = sgn * R['ram_x']
-        ram = dict(kind='aim', input=R['id'], axis=[1, 0, 0], pivot=list(R['hinge3']), ratio=-1.0,
-                   anchor=[x, R['trunnion3'][0], R['trunnion3'][1]], pin=[x, R['pin3'][0], R['pin3'][1]])
-        movers.append(dict(ram, id=f"{R['id']}-ram-{tag}"))
-        movers.append(dict(ram, id=f"{R['id']}-ram-{tag}-rod", extend=True))
+    """What of her steel can be worked on the page: the two pilot doors and the chains across the six liferafts' gaps, each by a
+    tap. (The stern ramp: stern_gear.py.)"""
+    inputs, movers = [], []
     # The pilot doors: each leaf turns inboard on its two hinges, on its forward edge. Shut at sea: a tap opens one, on
     # foot from within reach; nobody opens a door in her side by walking past it.
     (a, b), (y0, y1) = PILOT['yard'], PILOT['y']
@@ -1144,68 +1136,76 @@ def motion():
         inputs.append(dict(id=f'pilot-door-{tag}', name=f'Pilot door, {label}', min=0, max=PILOT['open'], step=1, unit='°', below='', above='open', rest='shut',
                            auto='tap', at=[sgn * (L.half_breadth(Z((a + b) / 2)) - 0.3), y0, Z((a + b) / 2)], normal=[sgn, 0, 0], reach=2.6))
         movers.append(dict(id=f'pilot-door-{tag}', kind='turn', input=f'pilot-door-{tag}', axis=[0, 1, 0], pivot=[hx, 0.0, hz], ratio=-1.0 * sgn))
+    # The chains across the liferafts' gaps (raft_chains): a tap lets both of a gap's chains go, a tap rigs them again.
+    import guard_place as GP
+    for sgn, tag, label in ((1, 'p', 'port'), (-1, 's', 'starboard')):
+        for n, v in enumerate(ga.LIFERAFTS):
+            gid = f'raft-chains-{n + 1}-{tag}'
+            inputs.append(dict(id=gid, name=f'Liferaft {n + 1}, {label}: guard chains', min=0, max=1, step=1, unit='', below='', above='let go', rest='rigged',
+                               auto='tap', at=[sgn * (L.upper_breadth(Z(v)) - GP.RAFT['rail_in']), S.BOAT_DECK + 0.45, Z(v)], reach=GP.RAFT_REACH))
+            movers.append(dict(id=f'{gid}-rigged', kind='show', input=gid, axis=[0, 1, 0], pivot=[0, 0, 0], ratio=1.0, when='off'))
+            movers.append(dict(id=f'{gid}-let-go', kind='show', input=gid, axis=[0, 1, 0], pivot=[0, 0, 0], ratio=1.0))
     return inputs, movers
 
 
-def stern_ramp():
-    """The stern ramp, drawn raised: it is the stern door, and it lowers (motion). A box girder 11 m long and 0.42 m deep
-    that lies against the transom from outside: its roadway looks forward into the main deck; its outer skin, which looks
-    aft and is the weathertight door's face to the sea, is plated smooth over the girders inside it, and carries her name
-    and port whole (hull_markings.py). It turns on a hinge line at the sill, so placed that its roadway lies level with
-    the main deck when it is down. Two hydraulic cylinders work it, each from a pedestal on the main deck to a lug that
-    stands in through the door's opening."""
-    R = STERN_RAMP
-    ramp = part('main', 'Stern ramp', 'Topside paint', mover=R['id'])
-    road = part('main', 'Stern ramp, roadway', 'Deck paint', mover=R['id'])
-    lugs = part('main', 'Stern ramp, hinge lugs', 'Machinery paint')
-    z0 = -L.HALF
-    h = R['half']
-    y0, y1 = S.MAIN_DECK + R['foot'], S.MAIN_DECK + R['foot'] + R['length']
-    za, zb = z0 + R['thick'][0], z0 + R['thick'][1]
-    ramp.block((-h, y0, za), (h, y1, zb), tint(srgb(S.HULL), 1.0), 0.03)
-    # a rubbing bar down each side of its outer skin and one across its head: what meets the quay's fender first
-    for x in (-h + 0.25, h - 0.37):
-        ramp.box((x, y0 + 0.6, za - 0.05), (x + 0.12, y1 - 0.35, za + 0.01), tint(srgb(S.HULL), 0.9))
-    ramp.box((-h + 0.25, y1 - 0.35, za - 0.05), (h - 0.25, y1 - 0.23, za + 0.01), tint(srgb(S.HULL), 0.9))
-    road.box((-h + 0.05, y0 + 0.05, zb), (h - 0.05, y1 - 0.05, zb + 0.01), tint(GREEN, 0.95))
-    k = 1
-    while y0 + 0.4 * k < y1 - 0.3:                                               # the non-slip bars across its roadway
-        yy = y0 + 0.4 * k
-        k += 1
-        road.box((-h + 0.2, yy - 0.02, zb + 0.01), (h - 0.2, yy + 0.02, zb + 0.022), tint(GREEN, 0.8))
-    # its hinges, one each side at the sill: an arm on the ramp's side, a lug on the transom beside it (which stays when
-    # the ramp lowers), and the pin through both on the hinge line
-    hy, hz = R['hinge3'][1], R['hinge3'][2]
-    for sgn in (1, -1):
-        xa, xb, xc = sgn * (h - 0.005), sgn * (h + 0.05), sgn * (h + 0.06)
-        ramp.box((min(xa, xb), hy - 0.04, hz - 0.055), (max(xa, xb), hy + 0.32, hz + 0.012), tint(srgb(S.HULL), 0.9))      # (its corner turns 42 mm from the line: clear of the transom, 45 mm off)
-        lugs.box((min(xc, xc + sgn * R['lug']), hy - 0.19, z0 - 0.10), (max(xc, xc + sgn * R['lug']), hy + 0.10, z0), DARK)
-        lugs.tube((sgn * (h - 0.01), hy, hz), (sgn * (h + 0.07 + R['lug']), hy, hz), 0.03, colour=STEEL, sides=12)
-    # ---- its two hydraulic cylinders
-    (ty, tz), (py, pz) = R['trunnion3'], R['pin3']
-    length = hypot(py - ty, pz - tz)
-    along = lambda d: (ty + (py - ty) * d / length, tz + (pz - tz) * d / length)           # a point d metres from the trunnion toward the pin
-    for sgn, tag, label in ((1, 'p', 'port'), (-1, 's', 'starboard')):
-        x = sgn * R['ram_x']
-        # the lug on the ramp's roadway that the rod is pinned to: it goes with the ramp, and stands in through the opening
-        lug = part('main', 'Stern ramp, cylinder lugs', 'Machinery paint', mover=R['id'])
-        lug.box((x - 0.09, py - 0.14, zb + 0.01), (x + 0.09, py + 0.14, pz + 0.10), DARK)
-        # the pedestal on the main deck that carries the trunnion: a column on a foot plate, stayed aft and forward, painted to be seen
-        ped = part('main', 'Stern ramp, cylinder pedestals', 'Machinery paint')
-        fw, fl, c = R['footplate'][0] / 2, R['footplate'][1] / 2, R['column'] / 2
-        ped.box((x - fw, S.MAIN_DECK, tz - fl), (x + fw, S.MAIN_DECK + 0.03, tz + fl), DARK)
-        ped.box((x - c, S.MAIN_DECK + 0.03, tz - c), (x + c, ty + R['column_over'], tz + c), YELLOW)
-        for way in (-1, 1):                                                       # a stay each way, from the foot plate to the column's head
-            ped.tube((x, S.MAIN_DECK + 0.03, tz + way * 0.40), (x, ty - 0.5, tz + way * 0.10), 0.04, colour=YELLOW, sides=8)
-        # the cylinder: its barrel on the trunnion, and the rod that runs out of it to the lug
-        barrel = part('main', f'Stern ramp cylinder, {label}', 'Machinery paint', smooth=True, angle=40, mover=f"{R['id']}-ram-{tag}")
-        rod = part('main', f'Stern ramp cylinder rod, {label}', 'Shaft steel', smooth=True, angle=40, mover=f"{R['id']}-ram-{tag}-rod")
-        (ay, az), (by, bz) = along(0.0), along(R['barrel'])
-        barrel.tube((x, ay, az), (x, by, bz), R['barrel_d'] / 2, colour=LIGHT, sides=16)
-        (cy, cz), (dy, dz) = along(R['barrel'] - 0.03), along(R['barrel'] + 0.10)
-        barrel.tube((x, cy, cz), (x, dy, dz), R['barrel_d'] / 2 + 0.03, colour=DARK, sides=16)                  # its gland
-        (ey, ez), (fy, fz) = along(R['rod_from']), along(length)
-        rod.tube((x, ey, ez), (x, fy, fz), R['rod_d'] / 2, colour=STEEL, sides=12)
+def raft_chains():
+    """The chains across each liferaft's gap in the boat deck's rail (guard_place.py has their numbers and the reason for each;
+    JS4-413 sheet 2). The owner, 13 November 2026, asked whether the liferafts' gaps should have chains too: "Yes, add them".
+
+    At each of the six gaps: the rail's middle and bottom courses carried across in 8 mm chain, under the canister (which is
+    itself the guard where the top course would be), from an eye on the after post to a slip hook in an eye on the forward
+    one. A chain there stands in the raft's way when it is rolled over the side, so each lets go at a pull: a tap lets both
+    go, and they hang from the after post and lie along the deck under where they ran; a tap rigs them again. Two sets of
+    parts, shown one or the other (the file's `show`): a chain cannot be drawn slack and taut by turning it."""
+    import guard_place as GP
+    import fittings_liferaft as LR
+    from fittings_mooring import chain
+    from mathutils import Vector
+    R = GP.RAFT
+    bad = GP.wrong_rafts()
+    if (R['r'], R['high'], R['slope'], R['long']) != (LR.R, LR.CY, LR.SLOPE, LR.LEN):
+        bad.append('guard_place.py does not have the canister as fittings_liferaft.py builds it')
+    for o in S.OUTFIT:
+        if o['kind'] == 'liferaft' and abs(abs(o['x']) - (L.upper_breadth(Z(o['yard'])) - R['centre_in'])) > 0.011:
+            bad.append(f"{o['id']} does not stand {R['centre_in']} m inboard of the deck's edge, as guard_place.py has it")
+    if bad:
+        raise SystemExit('the liferafts\' chains are not built: ' + '; '.join(bad))
+    y0, GALV = S.BOAT_DECK, srgb(0xa7adaf)
+    up = lambda yd: L.upper_breadth(Z(yd)) - R['rail_in']
+    UPV = Vector((0.0, 1.0, 0.0))
+    eyes = part('boat', 'Liferaft gaps, chain eyes', 'Galvanised steel', smooth=True, angle=40)
+    for sgn, side in ((1, 'p'), (-1, 's')):
+        for n, v in enumerate(ga.LIFERAFTS):
+            tag = f'raft-chains-{n + 1}-{side}'
+            a, b = v - R['gap'], v + R['gap']
+            Pa, Pb = Vector((sgn * up(a), y0, Z(a))), Vector((sgn * up(b), y0, Z(b)))
+            along = (Pb - Pa).normalized()
+            across = along.cross(UPV).normalized()                                # level, square to the chain
+            out = across if across.x * sgn > 0 else -across                       # toward her side
+            rig = part('boat', f'Liferaft gap {n + 1} {side}, guard chains', 'Chain', mover=f'{tag}-rigged')
+            hook = part('boat', f'Liferaft gap {n + 1} {side}, slip hooks', 'Galvanised steel', smooth=True, angle=40, mover=f'{tag}-rigged')
+            gone = part('boat', f'Liferaft gap {n + 1} {side}, guard chains let go', 'Chain', mover=f'{tag}-let-go')
+            for k, h in enumerate(GP.RAFT_COURSES):
+                up_h = UPV * h
+                ea, eb = Pa + along * (R['post'] + 0.012) + up_h, Pb - along * (R['post'] + 0.012) + up_h
+                for e in (ea, eb):                                                # an eye on each post, on the gap's side
+                    eyes.ring(tuple(e), tuple(across), 0.014, 0.004, GALV, n=10, m=5)
+                A, B = Pa + along * (R['post'] + 0.030) + up_h, Pb - along * (R['post'] + 0.080) + up_h
+                path = [tuple(A + (B - A) * t - UPV * (GP.RAFT_SAG * 4 * t * (1 - t))) for t in (j / 8 for j in range(9))]
+                chain(rig, path, GP.CHAIN, GALV, phase=0.012, stud=False, n_end=3, sides=5, across=tuple(across))
+                # the slip hook: a shank from the chain's last link, its jaw round through the post's eye, a ring over the jaw's tip
+                hook.rod([tuple(B), tuple(eb - along * 0.022 + UPV * 0.004), tuple(eb + UPV * 0.012), tuple(eb + along * 0.010 + UPV * 0.002), tuple(eb - UPV * 0.012),
+                          tuple(eb - along * 0.024 - UPV * 0.010)], 0.0035, GALV)
+                hook.ring(tuple(eb - along * 0.034 - UPV * 0.003), tuple(along), 0.012, 0.003, GALV, n=10, m=5)
+                # let go: it hangs from the after post's eye and lies along the deck under where it ran (the lower one a
+                # little nearer her side, so that the two do not lie in one another), on the edge of the cradle's pads
+                rest = (B - A).length - h - 0.06
+                side_off = out * (0.035 * k)
+                lie = [A, A + along * 0.035 - UPV * (h * 0.55), A + along * 0.09 - UPV * (h - GP.RAFT_LIE) + side_off]
+                steps = max(3, int(rest / 0.18))
+                for j in range(1, steps + 1):
+                    lie.append(A + along * (0.09 + rest * j / steps) - UPV * (h - GP.RAFT_LIE) + side_off + out * (0.010 * (1 if j % 2 else -1)))
+                chain(gone, [tuple(q) for q in lie], GP.CHAIN, GALV, phase=0.012, stud=False, n_end=2, sides=4, across=tuple(across))
 
 
 def pilot_hinge(sgn):
@@ -1469,15 +1469,100 @@ def wheelhouse_after_wall():
         lining.box((x0, y + h0, z1), (x1, y + h1, z2), cream)
 
 
+def side_windows(plan, sgn):
+    """The windows in the house's side on a deck, to port (sgn 1) or starboard: (yard from, yard to, sill, head)."""
+    rooms = {r[0] for r in _spaces(plan) if abs((r[4] if sgn > 0 else r[3]) - sgn * HH) < 0.01}
+    return sorted((o['lo'], o['hi'], o['bottom'], o['top']) for o in OPENINGS if o['plan'] == plan and o['side'] == ('p' if sgn > 0 else 's') and o['glass'] and o['room'] in rooms)
+
+
+def wing_knees(sgn):
+    """Where the knees under a bridge wing stand along her, clear of the windows in the house's side below: one in the
+    middle of each length of plating between or beyond those windows that is long enough for it. (They stood at 100.6,
+    101.8 and 103.0 m, set without looking at the wall: the middle one came down across a window of the officers' deck.
+    Found by windows.py on its first run, 12 November 2026.)"""
+    a, b = 99.995 + 0.25, 103.505 - 0.25                        # the wing's own length, less a knee's room at each end
+    wins = [w for w in side_windows('officers', sgn) if w[1] > a - KNEE_CLEAR and w[0] < b + KNEE_CLEAR]
+    edges = [a - KNEE_CLEAR] + [v for w in wins for v in (w[0], w[1])] + [b + KNEE_CLEAR]
+    out = []
+    for lo, hi in zip(edges[::2], edges[1::2]):
+        lo, hi = lo + KNEE_CLEAR, hi - KNEE_CLEAR
+        if hi - lo >= 0.0:
+            out.append(round((lo + hi) / 2, 3))
+    for yd in out:
+        near = [w for w in wins if w[0] - KNEE_CLEAR + 1e-6 < yd < w[1] + KNEE_CLEAR - 1e-6]
+        if near:
+            raise SystemExit(f'a knee of the bridge wing at {yd:.2f} m would stand over or beside the window from {near[0][0]:.2f} to {near[0][1]:.2f} m of the officers\' deck: nothing is built over a window')
+    return out
+
+
 def wing_brackets():
-    """What carries the wheelhouse's wings, which stand out 2.3 m beyond the officers' house to her full breadth: three
-    knees under each, from the house's side to the wing's edge."""
+    """What carries the wheelhouse's wings, which stand out 2.3 m beyond the officers' house to her full breadth: knees
+    under each, from the house's side to the wing's edge, where the side's windows leave room for one (wing_knees)."""
     knees = part('officers', 'Bridge wing knees', 'Topside paint')
     y = S.BRIDGE_DECK - PLATE
     for sgn in (1, -1):
-        for yd in (100.6, 101.8, 103.0):
+        for yd in wing_knees(sgn):
             ring = [(sgn * (HH + E), y), (sgn * (WING - 0.10), y), (sgn * (WING - 0.10), y - 0.12), (sgn * (HH + E), y - 1.5)]
             _prism(knees, ring, Z(yd) - 0.006, Z(yd) + 0.006, tint(WHITE, 0.95))
+
+
+KNEE_CLEAR = 0.30              # no knee stands nearer a window's opening than this, along the wall
+KNEE_OVER = 0.20               # and every knee's foot ends this far above the windows' heads, though none is over one
+
+
+def front_windows(plan):
+    """The windows in the house's front on a deck, from the same list the wall is cut from: (x from, x to, sill, head)."""
+    front = {r[0] for r in _spaces(plan) if abs(r[2] - H1) < 0.01}
+    return sorted((o['lo'], o['hi'], o['bottom'], o['top']) for o in OPENINGS if o['plan'] == plan and o['side'] == 'f' and o['glass'] and o['room'] in front)
+
+
+def bay_knees():
+    """
+    Where the knees under the bay's gallery stand, and how deep they are: (x, forward reach, depth) each.
+
+    The owner, 12 November 2026, of the first ones, which were set at round figures and came down over two cabin windows:
+    "you cant cover the windows like that", "make sure you dont build over a window". A knee is welded to the house's
+    front where there is something behind the plating to take it: in line with a bulkhead of the deck below. So the knees
+    stand at the bulkheads between the rooms of the officers' deck that reach the front, inside the gallery's breadth;
+    each is tried against every window of that front and the build stops if one is nearer than KNEE_CLEAR. Between two
+    knees more than 1.6 m apart the gallery has a beam under its plate instead, which goes no lower than the face bar.
+    """
+    tier = S.BRIDGE_DECK - S.OFFICERS_DECK
+    wins = front_windows('officers')
+    inset = 0.03
+    half = BAY_LINE - inset * _R2 - (H1 + E) - 0.25                     # the gallery's half breadth at the house's front, less a knee's own room
+    walls = sorted({round(v, 3) for r in _spaces('officers') if abs(r[2] - H1) < 0.01 for v in (r[3], r[4]) if abs(v) < half})
+    depth = round(tier - PLATE - max(w[3] for w in wins) - KNEE_OVER - 0.12, 2)        # 0.12: the eyebrow over a window and its turn-down
+    knees = []
+    for x in walls:
+        near = [w for w in wins if w[0] - KNEE_CLEAR < x < w[1] + KNEE_CLEAR]
+        if near:
+            raise SystemExit(f'a knee of the bay gallery at x {x:+.2f} m would stand over or beside the window from {near[0][0]:+.2f} to {near[0][1]:+.2f} m of the officers\' deck: nothing is built over a window')
+        reach = min(BAY_FRONT[1] - inset, BAY_LINE - inset * _R2 - abs(x)) - 0.01
+        knees.append((x, reach, depth))
+    beams = [round((a + b) / 2, 3) for a, b in zip(walls, walls[1:]) if b - a > 1.6]
+    return knees, beams
+
+
+def bay_gallery():
+    """What carries the gallery under the wheelhouse's forward bay, which stands out beyond the house's front: a face bar
+    under its edge all round; knees from the house's front to that bar, each in line with a bulkhead of the deck below
+    and clear of every window (bay_knees); between knees far apart, a beam under the plate."""
+    steel = part('officers', 'Bridge bay gallery, knees', 'Topside paint')
+    y = S.BRIDGE_DECK - PLATE
+    back = H1 + E + 0.02                                              # the face bar ends 2 cm before the house's front, not in it
+    inset = 0.03
+    fx, fy = BAY_FRONT[0] - inset * (_R2 - 1), BAY_FRONT[1] - inset
+    loop = [(BAY_LINE - inset * _R2 - back, back), (fx, fy), (-fx, fy), (-BAY_LINE + inset * _R2 + back, back)]
+    _edge(steel, loop, y - 0.14, y, tint(WHITE, 0.93), 1)
+    knees, beams = bay_knees()
+    for x, reach, depth in knees:
+        ring = [(Z(H1 + E), y), (Z(reach), y), (Z(reach), y - 0.14), (Z(H1 + E + 0.10), y - depth), (Z(H1 + E), y - depth)]
+        _prism(steel, ring, x - 0.006, x + 0.006, tint(WHITE, 0.95), axis='x')
+    for x in beams:
+        reach = min(BAY_FRONT[1] - inset, BAY_LINE - inset * _R2 - abs(x)) - 0.01
+        ring = [(Z(H1 + E), y), (Z(reach), y), (Z(reach), y - 0.14), (Z(H1 + E), y - 0.14)]
+        _prism(steel, ring, x - 0.005, x + 0.005, tint(WHITE, 0.95), axis='x')
 
 
 def build():
@@ -1490,11 +1575,12 @@ def build():
     fixed_ramp()
     cargo_lift()
     helideck()
-    stern_ramp()
     pilot_doors()
     stern_lights()
     funnels()
     wheelhouse_after_wall()
     wing_brackets()
+    bay_gallery()
     open_deck_rails()
+    raft_chains()
     return [p for p in _parts.values() if p.f]
