@@ -82,6 +82,8 @@
 .studio-feature .studio-project-copy { justify-content: center; }
 .studio-feature h3 { font-size: clamp(1.85rem, 3.2vw, 2.65rem); }
 .studio-feature .studio-actions { margin-top: 0; }
+.studio-wip { margin-top: var(--studio-card-gap); }
+.studio-rights { color: var(--muted, inherit); font-size: 0.8rem; opacity: 0.75; margin: 0; }
 .studio-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--studio-card-gap); margin-top: var(--studio-card-gap); }
 .studio-pair .studio-project { display: grid; grid-template-rows: auto 1fr; }
 .studio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding-top: 8px; margin-top: auto; }

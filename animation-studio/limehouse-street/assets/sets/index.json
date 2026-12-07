@@ -1,0 +1,80 @@
+{
+ "sets": [
+  {
+   "id": "pie-eel",
+   "title": "Eel and pie house (r02)",
+   "files": {
+    "shell": "pie-eel_shell.glb",
+    "detail": "pie-eel_detail.glb"
+   },
+   "collision": "pie-eel.collision.json",
+   "lights": "pie-eel.lights.json",
+   "replaces": [
+    "pie-plot"
+   ],
+   "tris": {
+    "shell": 102284,
+    "detail": 126996
+   },
+   "status": "PROPOSAL: imported film set, not owner-reviewed",
+   "detail_range": 32
+  },
+  {
+   "id": "hound-hen",
+   "title": "Hound & Hen pub interior (r03b)",
+   "files": {
+    "shell": "hound-hen_shell.glb",
+    "detail": "hound-hen_detail.glb"
+   },
+   "collision": "hound-hen.collision.json",
+   "lights": "hound-hen.lights.json",
+   "replaces": [
+    "hound-hen"
+   ],
+   "tris": {
+    "shell": 90810,
+    "detail": 108892
+   },
+   "status": "PROPOSAL: imported film set, not owner-reviewed",
+   "detail_range": 32
+  },
+  {
+   "id": "chandlery",
+   "title": "Ship chandlery (r02)",
+   "files": {
+    "shell": "chandlery_shell.glb",
+    "detail": "chandlery_detail.glb"
+   },
+   "collision": "chandlery.collision.json",
+   "lights": "chandlery.lights.json",
+   "replaces": [
+    "chandler"
+   ],
+   "tris": {
+    "shell": 95308,
+    "detail": 154053
+   },
+   "status": "PROPOSAL: imported film set, not owner-reviewed",
+   "detail_range": 32
+  },
+  {
+   "id": "dockside",
+   "title": "Thames dockside (r02)",
+   "files": {
+    "shell": "dockside_shell.glb",
+    "detail": "dockside_detail.glb"
+   },
+   "collision": "dockside.collision.json",
+   "lights": "dockside.lights.json",
+   "replaces": [
+    "wharf"
+   ],
+   "tris": {
+    "shell": 311601,
+    "detail": 25411
+   },
+   "status": "PROPOSAL: imported film set, not owner-reviewed",
+   "detail_range": 40
+  }
+ ]
+}

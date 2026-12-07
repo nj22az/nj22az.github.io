@@ -1,0 +1,262 @@
+[
+{
+"name": "T2_light_pub_gallery",
+"x": -10.5,
+"y": 2.0,
+"z": 47.3,
+"color": [
+1.0,
+0.58,
+0.26
+],
+"power": 14.0,
+"kind": "AREA"
+},
+{
+"name": "T2_light_pub_street",
+"x": -9.4,
+"y": 2.2,
+"z": 30.2,
+"color": [
+1.0,
+0.57,
+0.25
+],
+"power": 26.0,
+"kind": "AREA"
+},
+{
+"name": "T2_light_north_shop3",
+"x": -5.6,
+"y": 1.8,
+"z": 24.4,
+"color": [
+1.0,
+0.56,
+0.24
+],
+"power": 16.0,
+"kind": "AREA"
+},
+{
+"name": "T2_light_north_shop8",
+"x": 20.1,
+"y": 1.8,
+"z": 24.4,
+"color": [
+1.0,
+0.56,
+0.24
+],
+"power": 16.0,
+"kind": "AREA"
+},
+{
+"name": "T2_light_north_pub",
+"x": 40.9,
+"y": 2.1,
+"z": 24.5,
+"color": [
+1.0,
+0.56,
+0.24
+],
+"power": 30.0,
+"kind": "AREA"
+},
+{
+"name": "T2_light_north_shop15",
+"x": 55.6,
+"y": 1.8,
+"z": 24.4,
+"color": [
+1.0,
+0.56,
+0.24
+],
+"power": 16.0,
+"kind": "AREA"
+},
+{
+"name": "T2_light_B3_coffee",
+"x": 5.6,
+"y": 1.7,
+"z": 30.25,
+"color": [
+1.0,
+0.56,
+0.24
+],
+"power": 16.0,
+"kind": "AREA"
+},
+{
+"name": "T2_light_B4_room",
+"x": 11.2,
+"y": 4.7,
+"z": 49.25,
+"color": [
+1.0,
+0.58,
+0.26
+],
+"power": 6.0,
+"kind": "AREA"
+},
+{
+"name": "C2_gaslight_street_lane",
+"x": 32.3,
+"y": 3.415,
+"z": 29.85,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 530.0,
+"kind": "POINT"
+},
+{
+"name": "C2_gaslight_street_w",
+"x": 8.0,
+"y": 3.415,
+"z": 29.85,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 505.0,
+"kind": "POINT"
+},
+{
+"name": "C2_gaslight_street_e",
+"x": 58.0,
+"y": 3.415,
+"z": 29.85,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 515.0,
+"kind": "POINT"
+},
+{
+"name": "C2_gaslight_stairhead",
+"x": 32.6,
+"y": 3.065,
+"z": 43.7,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "C2_gaslight_apron_f1",
+"x": 48.55,
+"y": 3.065,
+"z": 41.3,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 545.0,
+"kind": "POINT"
+},
+{
+"name": "C2_gaslight_pub_corner",
+"x": -11.6,
+"y": 3.215,
+"z": 29.955,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 495.0,
+"kind": "POINT"
+},
+{
+"name": "C2_barge_riding_light_light",
+"x": 48.637,
+"y": 2.167,
+"z": 50.511,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 75.0,
+"kind": "POINT"
+},
+{
+"name": "C2_light_hand_barge",
+"x": 66.55,
+"y": -0.067,
+"z": 50.955,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 38.0,
+"kind": "POINT"
+},
+{
+"name": "C2_tug_glow",
+"x": 25.1,
+"y": 4.8,
+"z": 92.9,
+"color": [
+1.0,
+0.7,
+0.4
+],
+"power": 90.0,
+"kind": "POINT"
+},
+{
+"name": "C2_brig_anchor_light",
+"x": 20.519,
+"y": 5.9,
+"z": 121.057,
+"color": [
+1.0,
+0.75,
+0.45
+],
+"power": 60.0,
+"kind": "POINT"
+},
+{
+"name": "C2_brazier_glow",
+"x": 24.35,
+"y": 0.66,
+"z": 41.15,
+"color": [
+1.0,
+0.36,
+0.09
+],
+"power": 110.0,
+"kind": "POINT"
+},
+{
+"name": "C2_light_hand_shed",
+"x": 29.75,
+"y": 2.195,
+"z": 37.2,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 46.0,
+"kind": "POINT"
+}
+]
