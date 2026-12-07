@@ -1,0 +1,106 @@
+[
+{
+"name": "RL_lb_light_lamp_receiving_breast",
+"x": -20.26,
+"y": 1.984,
+"z": -7.2,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 40.0,
+"kind": "POINT"
+},
+{
+"name": "RL_lb_light_lamp_receiving_window",
+"x": -16.775,
+"y": 2.014,
+"z": -5.92,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 40.0,
+"kind": "POINT"
+},
+{
+"name": "RL_lb_light_stove_fire",
+"x": -15.38,
+"y": 0.615,
+"z": -8.74,
+"color": [
+1.0,
+0.42,
+0.12
+],
+"power": 14.0,
+"kind": "POINT"
+},
+{
+"name": "RL_lb_light_lamp_ironing",
+"x": -13.42,
+"y": 1.914,
+"z": -7.5,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 30.0,
+"kind": "POINT"
+},
+{
+"name": "RL_th_ff_lamp_light",
+"x": -8.035,
+"y": 3.81,
+"z": -6.4,
+"color": [
+1.0,
+0.58,
+0.26
+],
+"power": 14.0,
+"kind": "POINT"
+},
+{
+"name": "RL_fireplace_light",
+"x": -6.672,
+"y": 0.7,
+"z": -8.938,
+"color": [
+1.0,
+0.42,
+0.14
+],
+"power": 110.0,
+"kind": "POINT"
+},
+{
+"name": "RL_candle_light",
+"x": -6.311,
+"y": 1.711,
+"z": -8.943,
+"color": [
+1.0,
+0.55,
+0.22
+],
+"power": 4.0,
+"kind": "POINT"
+},
+{
+"name": "RL_oil_lamp_light",
+"x": -6.772,
+"y": 1.195,
+"z": -8.16,
+"color": [
+1.0,
+0.62,
+0.3
+],
+"power": 24.0,
+"kind": "POINT"
+}
+]

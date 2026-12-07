@@ -12,7 +12,8 @@
      "z": -9.6,
      "rotY": -1.5708
     }
-   ]
+   ],
+   "skipIfSet": "laundry-home"
   },
   {
    "name": "laundry_copper",
@@ -25,7 +26,8 @@
      "z": -11.0,
      "rotY": 0
     }
-   ]
+   ],
+   "skipIfSet": "laundry-home"
   },
   {
    "name": "beer_engine",

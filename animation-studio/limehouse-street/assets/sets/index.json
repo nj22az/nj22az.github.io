@@ -59,7 +59,7 @@
   },
   {
    "id": "dockside",
-   "title": "Thames dockside (r02)",
+   "title": "Thames dockside (r03)",
    "files": {
     "shell": "dockside_shell.glb",
     "detail": "dockside_detail.glb"
@@ -70,11 +70,71 @@
     "wharf"
    ],
    "tris": {
-    "shell": 311601,
-    "detail": 25411
+    "shell": 587393,
+    "detail": 30184
    },
    "status": "PROPOSAL: imported film set, not owner-reviewed",
    "detail_range": 40
+  },
+  {
+   "id": "laundry-home",
+   "title": "Rosie's Laundry and Su's home (r01, night)",
+   "files": {
+    "shell": "laundry-home_shell.glb",
+    "detail": "laundry-home_detail.glb"
+   },
+   "collision": "laundry-home.collision.json",
+   "lights": "laundry-home.lights.json",
+   "replaces": [
+    "laundry",
+    "tenement"
+   ],
+   "tris": {
+    "shell": 288042,
+    "detail": 155500
+   },
+   "status": "PROPOSAL: imported film set, not owner-reviewed",
+   "detail_range": 32
+  },
+  {
+   "id": "street-south",
+   "title": "Limehouse Street r01: concert room, music hall, fishmonger",
+   "files": {
+    "shell": "street-south_shell.glb",
+    "detail": "street-south_detail.glb"
+   },
+   "collision": "street-south.collision.json",
+   "lights": "street-south.lights.json",
+   "replaces": [
+    "fog-cabaret",
+    "music-hall",
+    "shops-s"
+   ],
+   "tris": {
+    "shell": 99262,
+    "detail": 137979
+   },
+   "status": "PROPOSAL: imported film set, not owner-reviewed",
+   "detail_range": 32
+  },
+  {
+   "id": "street-north",
+   "title": "Limehouse Street r01: coffee and dining rooms, street furniture and stalls",
+   "files": {
+    "shell": "street-north_shell.glb",
+    "detail": "street-north_detail.glb"
+   },
+   "collision": "street-north.collision.json",
+   "lights": "street-north.lights.json",
+   "replaces": [
+    "tea"
+   ],
+   "tris": {
+    "shell": 44822,
+    "detail": 95010
+   },
+   "status": "PROPOSAL: imported film set, not owner-reviewed",
+   "detail_range": 32
   }
  ]
 }

@@ -56,7 +56,7 @@ scene.add(player.pawn);
 
 // Blender-built props (local GLB files; the app still runs if they are missing)
 setStatus('Loading studio props…');
-const propReport = await loadProps(scene).catch((e) => ({ loaded: [], failed: [String(e)] }));
+const propReport = await loadProps(scene, loadedIds).catch((e) => ({ loaded: [], failed: [String(e)] }));
 
 // ---------------------------------------------------------------- UI
 const ui = {
@@ -249,7 +249,7 @@ function frame(now) {
 function render(dt = 0.016) {
   renderer.info.reset();
   player.updateCamera(dt);
-  updateSetLOD(setReport.sets, camera.position, LOWFX ? 0.7 : 1);
+  updateSetLOD(setReport.sets, camera.position, LOWFX ? 0.7 : 1, LOWFX ? 28 : 85);
   pool.update(camera.position, dt, time);
   fog.material.uniforms.time.value = time;
   grade.uniforms.time.value = time;
@@ -282,7 +282,7 @@ requestAnimationFrame(frame);
 // ---------------------------------------------------------------- test / review hooks
 window.__LH = {
   ready: true,
-  world, player, POIS, ROUTE, SET_TOUR, propReport, setReport: { loaded: [...loadedIds], failed: setReport.failed, lowfx: LOWFX },
+  scene, camera, _sets: setReport.sets, world, player, POIS, ROUTE, SET_TOUR, propReport, setReport: { loaded: [...loadedIds], failed: setReport.failed, lowfx: LOWFX },
   renderInfo: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
   get state() { return { x: player.body.x, y: player.body.y, z: player.body.z, yaw: player.yaw, pitch: player.pitch, mode: player.mode, place: placeName(), prompt: current?.id || null, panelOpen: !ui.panel.hidden, fps, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }; },
   teleport: (x, z, yaw) => player.teleport(x, z, yaw),

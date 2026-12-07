@@ -88,6 +88,7 @@ export async function loadSets(scene, opts = {}) {
         fetchJSON(s.collision), fetchJSON(s.lights).catch(() => []), loadTexture(s.id + '_atlas.jpg', opts.wrapped),
       ]);
       const groups = {};
+      const meshes = [];
       for (const [g, file] of Object.entries(s.files)) {
         const gltf = await fetchGLB(loader, file, opts.wrapped);
         const root = gltf.scene;
@@ -104,10 +105,17 @@ export async function loadSets(scene, opts = {}) {
           o.updateMatrix();
         });
         root.updateMatrixWorld(true);
+        // per-mesh bounds for distance culling (fog hides far geometry anyway)
+        root.traverse((o) => {
+          if (!o.isMesh) return;
+          o.geometry.computeBoundingSphere();
+          const bs = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);
+          meshes.push({ o, c: bs.center, r: bs.radius });
+        });
         scene.add(root);
         groups[g] = root;
       }
-      out.sets.push({ id: s.id, title: s.title, status: s.status, shell: groups.shell, detail: groups.detail, collision, lights, range: s.detail_range || 32, tris: s.tris });
+      out.sets.push({ id: s.id, title: s.title, status: s.status, shell: groups.shell, detail: groups.detail, collision, lights, range: s.detail_range || 32, tris: s.tris, meshes });
     } catch (e) {
       out.failed.push(s.id + ': ' + (e.message || e));
     }
@@ -152,8 +160,14 @@ function prepMaterial(m, atlas, opts) {
 }
 
 /** Show dressing only near the camera (phones draw far fewer triangles). */
-export function updateSetLOD(sets, camPos, scale = 1) {
+export function updateSetLOD(sets, camPos, scale = 1, cull = Infinity) {
   for (const s of sets) {
+    if (cull < Infinity) {
+      for (const m of s.meshes || []) {
+        const dx = camPos.x - m.c.x, dy = camPos.y - m.c.y, dz = camPos.z - m.c.z;
+        m.o.visible = Math.sqrt(dx * dx + dy * dy + dz * dz) - m.r < cull;
+      }
+    }
     if (!s.detail) continue;
     const c = s.collision;
     const cx = c.x0 + (c.nx * c.cell) / 2, cz = c.z0 + (c.nz * c.cell) / 2;

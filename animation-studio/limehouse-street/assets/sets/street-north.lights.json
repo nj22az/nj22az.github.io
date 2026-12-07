@@ -1,0 +1,171 @@
+[
+{
+"name": "LS_coffee_up11_candle_light",
+"x": 10.68,
+"y": 5.145,
+"z": -6.4,
+"color": [
+1.0,
+0.6,
+0.25
+],
+"power": 10.0,
+"kind": "POINT"
+},
+{
+"name": "LS_coffee_lantern_light",
+"x": 11.844,
+"y": 2.835,
+"z": -4.94,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "LS_coffee_pendant0_light",
+"x": 9.0,
+"y": 2.755,
+"z": -7.0,
+"color": [
+1.0,
+0.6,
+0.27
+],
+"power": 150.0,
+"kind": "POINT"
+},
+{
+"name": "LS_coffee_pendant1_light",
+"x": 9.0,
+"y": 2.755,
+"z": -9.8,
+"color": [
+1.0,
+0.6,
+0.27
+],
+"power": 150.0,
+"kind": "POINT"
+},
+{
+"name": "LS_street_kit_gas_lamp_N0_light",
+"x": 8.992,
+"y": 3.577,
+"z": -3.965,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "LS_street_kit_gas_lamp_S1_light",
+"x": -3.013,
+"y": 3.577,
+"z": 3.956,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "LS_street_kit_gas_lamp_S2_light",
+"x": 23.995,
+"y": 3.577,
+"z": 3.962,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "LS_street_kit_bracket_lamp_light",
+"x": -5.35,
+"y": 3.6,
+"z": -4.8,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "LS_street_kit_flare_light",
+"x": 18.048,
+"y": 1.716,
+"z": 4.858,
+"color": [
+1.0,
+0.7,
+0.38
+],
+"power": 240.0,
+"kind": "POINT"
+},
+{
+"name": "LS_street_kit_gas_lamp_light",
+"x": -36.0,
+"y": 3.577,
+"z": -3.95,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "LS_street_kit_gas_lamp_light.001",
+"x": -21.0,
+"y": 3.577,
+"z": -3.95,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "LS_street_kit_gas_lamp_light.002",
+"x": -33.0,
+"y": 3.577,
+"z": 3.95,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "LS_street_kit_gas_lamp_light.003",
+"x": -18.0,
+"y": 3.577,
+"z": 3.95,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+}
+]

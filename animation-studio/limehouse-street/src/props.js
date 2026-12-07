@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-export async function loadProps(scene) {
+export async function loadProps(scene, loadedSets = new Set()) {
   const report = { loaded: [], failed: [] };
   let manifest;
   try {
@@ -39,6 +39,8 @@ export async function loadProps(scene) {
           if (m && m.emissive && m.emissiveIntensity > 0 && (m.emissive.r + m.emissive.g + m.emissive.b) > 0) m.emissiveIntensity *= 4;
         }
       });
+      // a prop that stands in for dressing an imported film set already has is not placed when that set loaded
+      if (p.skipIfSet && loadedSets.has(p.skipIfSet)) { report.loaded.push(p.name); return; }
       for (const pl of p.placements) {
         const inst = src.clone(true);
         inst.position.set(pl.x, pl.y, pl.z);
