@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Limehouse Cutaway Diorama</title>
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": { "three": "../limehouse-street/vendor/three/three.module.js", "three/addons/": "../limehouse-street/vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="view" aria-label="Limehouse street block cut away to show its cellars, sewer and the river, in 3D"></canvas>
+<div id="loading"><div class="title">Limehouse</div><div id="loading-status">Starting…</div></div>
+<header id="hud">
+  <div class="badge">PREVIEW · work in progress · not owner-reviewed</div>
+  <h1>Limehouse, cut away</h1>
+  <div class="sub">One block of the street at night, with what lies under it</div>
+</header>
+
+<section id="help" hidden>
+  <h2>Limehouse, cut away</h2>
+  <p>One block of our 1880s Limehouse street, lifted out of the ground: the chandlery, Rosie's Laundry, Su's home, the Hound &amp; Hen, the coffee rooms, the concert room, the eel and pie house and the Thames dockside, on top of their cellars, the pavement vaults, the gas and water mains, the brick sewers and the river bed.</p>
+  <ul>
+    <li>Drag to turn the block all the way round; two fingers or Shift-drag also move it.</li>
+    <li>Scroll or pinch to come closer.</li>
+    <li>Leave it for a few seconds and it turns slowly by itself again.</li>
+    <li><b>Su 1.46 m</b> puts a plain figure of Su's height on the pavement outside the pub, for scale.</li>
+  </ul>
+  <p class="label">Everything under the street is a proposal for the film, not a survey of Limehouse: generic London depths and ground (made ground, river mud, Thames gravel, London Clay). The film sets are the studio's own, not yet reviewed.</p>
+  <p class="label rights">© Johansson Animation Studios. All rights reserved. Not licensed for reuse. three.js is © its authors (MIT).</p>
+  <button id="help-close">Close</button>
+</section>
+
+<nav id="buttons">
+  <button id="btn-scale" title="Show a 1.46 m figure for scale" aria-pressed="false">Su 1.46 m</button>
+  <button id="btn-reset" title="Back to the first view (R)">Reset view</button>
+  <button id="btn-help" title="About (H)">?</button>
+</nav>
+
+<div id="rights">© Johansson Animation Studios. All rights reserved. Not licensed for reuse.</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+:root { --ink: #eadfc8; --dim: #a89c86; --panel: rgba(14, 16, 20, 0.82); --gold: #e2bd6e; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #07090d; color: var(--ink); font: 14px/1.4 Georgia, "Times New Roman", serif; -webkit-user-select: none; user-select: none; touch-action: none; }
+#view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: grab; }
+#view:active { cursor: grabbing; }
+#loading { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; background: #07090d; z-index: 50; }
+#loading .title { font-size: 34px; letter-spacing: 0.08em; color: var(--gold); }
+#loading-status { color: var(--dim); margin-top: 8px; }
+#rights { position: fixed; left: 14px; bottom: 10px; font: 11px system-ui, sans-serif; color: var(--dim); opacity: 0.8; pointer-events: none; }
+
+button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid rgba(226, 189, 110, 0.35); border-radius: 6px; padding: 8px 13px; cursor: pointer; min-height: 40px; }
+button:hover { border-color: var(--gold); }
+button[aria-pressed="true"] { background: #4a3214; border-color: var(--gold); }
+#hud { position: fixed; top: 14px; left: 16px; pointer-events: none; }
+#hud h1 { margin: 8px 0 0; font-size: 24px; font-weight: normal; letter-spacing: 0.04em; color: var(--gold); text-shadow: 0 1px 6px #000; }
+#hud .sub { color: var(--dim); font-size: 13px; }
+.badge { display: inline-block; font: 11px/1 system-ui, sans-serif; letter-spacing: 0.06em; background: #6b1d14; color: #fbe9d0; padding: 5px 8px; border-radius: 4px; }
+#buttons { position: fixed; right: 14px; bottom: 12px; display: flex; gap: 8px; }
+body.touch #buttons button { padding: 12px 16px; font-size: 15px; min-height: 46px; }
+body.touch #rights { bottom: 70px; }
+#help { position: fixed; top: 8vh; left: 50%; transform: translateX(-50%); width: min(600px, 94vw); max-height: 84vh; overflow: auto; background: var(--panel); border: 1px solid rgba(226, 189, 110, 0.4); border-radius: 8px; padding: 16px 20px; z-index: 20; }
+#help h2 { margin: 0 0 6px; color: var(--gold); font-weight: normal; }
+#help ul { padding-left: 18px; }
+#help .label { color: var(--dim); }

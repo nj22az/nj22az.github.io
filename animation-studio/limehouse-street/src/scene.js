@@ -149,7 +149,8 @@ export function buildScene(scene) {
 }
 
 function placeholder(ctx, id) {
-  return ctx.placeholders[id] || (ctx.placeholders[id] = new Batcher());
+  if (!ctx.placeholders[id]) { ctx.placeholders[id] = new Batcher(); ctx.placeholders[id].placeholderId = id; }
+  return ctx.placeholders[id];
 }
 
 // Back windows of the south-side blocks, facing the dockside street.

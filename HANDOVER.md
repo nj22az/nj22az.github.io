@@ -1,5 +1,7 @@
 # Website handover · 18 November 2026
 
+The [Limehouse cutaway diorama handover](docs/HANDOVER-LIMEHOUSE-DIORAMA-2026-12-08.md) covers the unpublished diorama under `animation-studio/limehouse-diorama/` (proposal, 8 December 2026).
+
 The [Chisum boarding shortcuts handover](ferry/HANDOVER-CODEX-BOARDING-2026-11-18.md) covers direct entry to the wheelhouse and the stern ramp.
 
 The [Limehouse Street demo handover](docs/HANDOVER-LIMEHOUSE-STREET-DEMO-2026-12-07.md) covers the walkable film-set demo on the Animation Studio page and its all-rights-reserved notice.

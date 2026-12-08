@@ -387,7 +387,13 @@ export function bollard(B, M, x, y, z) {
   B.lathe(x, y, z, [[0, 0], [0.15, 0], [0.13, 0.5], [0.17, 0.56], [0.17, 0.62], [0.1, 0.7], [0, 0.72]], M.iron, 12);
 }
 
+// Optional recorder (the cutaway diorama reads chimney pots to place its smoke). Null = off.
+export const RECORD = { chimneys: null };
+
 export function chimney(B, M, x, y, z, { w = 1.2, d = 0.7, h = 1.6, pots = 3, mat = M.brickStock } = {}) {
+  if (RECORD.chimneys) {
+    for (let i = 0; i < pots; i++) RECORD.chimneys.push({ p: new THREE.Vector3(x - w / 2 + (w / pots) * (i + 0.5), y + h + 0.55, z).applyMatrix4(B.m), batcher: B });
+  }
   B.box(x - w / 2, y, z - d / 2, x + w / 2, y + h, z + d / 2, mat);
   B.box(x - w / 2 - 0.06, y + h - 0.12, z - d / 2 - 0.06, x + w / 2 + 0.06, y + h, z + d / 2 + 0.06, M.stone);
   for (let i = 0; i < pots; i++) {
