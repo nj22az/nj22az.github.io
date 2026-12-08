@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Limehouse Street — Walkable Preview</title>
+<meta name="claude:search" content="A walkable 3D web preview of a foggy Victorian riverside street at night, built from procedural buildings, gas lamps and wet cobbles. Walk with WASD or a touch stick, drag to look, step into a laundry, a pub, a ship chandlery and an eel and pie house, walk down to a Thames dockside, and inspect labelled set pieces. It looks like a photographed miniature film set, in the manner of a first-person exploration game.">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body data-cam="first">
+<canvas id="view" aria-label="Limehouse Street walkable 3D preview"></canvas>
+
+<div id="loading"><div class="title">Limehouse Street</div><div id="loading-status">Starting…</div></div>
+
+<header id="hud">
+  <div class="badge">PREVIEW · work in progress · not production-ready</div>
+  <div id="place">Limehouse Street</div>
+</header>
+
+<canvas id="minimap" width="236" height="150" aria-label="Minimap"></canvas>
+<div id="fps"></div>
+
+<button id="prompt" hidden><kbd>E</kbd> Inspect <span></span></button>
+
+<section id="inspect" hidden>
+  <div id="inspect-status"></div>
+  <h2 id="inspect-title"></h2>
+  <p id="inspect-body"></p>
+  <button id="inspect-close">Close</button>
+</section>
+
+<section id="help" hidden>
+  <h2>Limehouse Street — Walkable Preview</h2>
+  <p class="label">A first explorable slice: 110 m east-west spine, 40 m hero street, an open lane to the practice yard and a downstream branch to the Thames dockside. Four Blender film sets are walkable (ship chandlery, Hound &amp; Hen, eel and pie house, dockside); the rest is procedural. Everything is proposal-grade.</p>
+  <div class="cols">
+    <div><h3>Desktop</h3>
+      <ul><li><kbd>W A S D</kbd> walk, <kbd>Shift</kbd> run</li><li>Drag the mouse to look; arrows also turn</li><li><kbd>E</kbd> inspect, <kbd>V</kbd> first / third person</li><li><kbd>M</kbd> map, <kbd>R</kbd> reset, <kbd>T</kbd> miniature lens</li></ul></div>
+    <div><h3>Touch</h3>
+      <ul><li>Left thumb: walk stick (push to the edge to run)</li><li>Right side: drag to look</li><li>Buttons: inspect, camera, map, reset</li></ul></div>
+  </div>
+  <h3>Go to</h3>
+  <div id="goto"></div>
+  <p><button id="btn-walk">Walk the route: yard → laundry → pub → wharf</button></p>
+  <p class="label rights">© Johansson Animation Studios. All rights reserved. Not licensed for reuse. three.js is © its authors (MIT).</p>
+  <button id="help-close">Close</button>
+</section>
+
+<nav id="buttons">
+  <button id="btn-inspect" title="Inspect (E)">Inspect</button>
+  <button id="btn-cam" title="First / third person (V)">View</button>
+  <button id="btn-lens" title="Miniature lens (T)">Lens</button>
+  <button id="btn-map" title="Map (M)">Map</button>
+  <button id="btn-reset" title="Reset to the yard (R)">Reset</button>
+  <button id="btn-help" title="Help (H)">?</button>
+</nav>
+
+<div id="rights">© Johansson Animation Studios. All rights reserved. Not licensed for reuse.</div>
+
+<div id="stick"><div id="knob"></div></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+[
+{
+"name": "gas_light0",
+"x": -41.72,
+"y": 2.55,
+"z": -8.25,
+"color": [
+1.0,
+0.56,
+0.24
+],
+"power": 150.0,
+"kind": "POINT"
+},
+{
+"name": "gas_light1",
+"x": -40.88,
+"y": 2.55,
+"z": -8.25,
+"color": [
+1.0,
+0.56,
+0.24
+],
+"power": 150.0,
+"kind": "POINT"
+},
+{
+"name": "gasb_light0",
+"x": -43.74,
+"y": 2.24,
+"z": -10.2,
+"color": [
+1.0,
+0.56,
+0.24
+],
+"power": 42.0,
+"kind": "POINT"
+},
+{
+"name": "gasb_light1",
+"x": -37.28,
+"y": 2.19,
+"z": -11.4,
+"color": [
+1.0,
+0.56,
+0.24
+],
+"power": 30.0,
+"kind": "POINT"
+},
+{
+"name": "stove_glow",
+"x": -37.75,
+"y": 0.85,
+"z": -9.71,
+"color": [
+1.0,
+0.36,
+0.1
+],
+"power": 26.0,
+"kind": "AREA"
+},
+{
+"name": "street_lantern_light",
+"x": -39.35,
+"y": 4.38,
+"z": -4.9,
+"color": [
+1.0,
+0.56,
+0.24
+],
+"power": 110.0,
+"kind": "POINT"
+},
+{
+"name": "ext_front_wash",
+"x": -35.5,
+"y": 6.77,
+"z": 6.5,
+"color": [
+1.0,
+0.8,
+0.58
+],
+"power": 4200.0,
+"kind": "SPOT"
+},
+{
+"name": "counter_counter_lamp01_light",
+"x": -42.02,
+"y": 1.51,
+"z": -10.3,
+"color": [
+1.0,
+0.62,
+0.3
+],
+"power": 0.5,
+"kind": "POINT"
+},
+{
+"name": "window_ship_lantern03_light",
+"x": -40.38,
+"y": 1.008,
+"z": -6.32,
+"color": [
+1.0,
+0.62,
+0.3
+],
+"power": 0.15,
+"kind": "POINT"
+},
+{
+"name": "hook_hurricane_lamp02_light",
+"x": -41.283,
+"y": 2.71,
+"z": -9.135,
+"color": [
+1.0,
+0.62,
+0.3
+],
+"power": 0.3,
+"kind": "POINT"
+}
+]

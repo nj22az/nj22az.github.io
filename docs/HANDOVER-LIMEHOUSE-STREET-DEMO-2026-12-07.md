@@ -1,0 +1,13 @@
+# Limehouse Street walkable demo · 7 December 2026
+
+**What:** a work-in-progress card on the Animation Studio page (`animation-studio/index.html`, `#limehouse-street`) and the demo itself in `animation-studio/limehouse-street/`. The owner asked for it on 7 December 2026: "Add the walkable demo to nj22az.github.io as a demo in the animation Studio".
+
+**Rights (owner, 7 December 2026: "No license on our assets I don't want people to be able to use the assets"):** no open licence is added. The folder carries `NOTICE.md` and the page shows "© Johansson Animation Studios. All rights reserved. Not licensed for reuse." The repository-wide `LICENSE.md` is already all rights reserved, so it was not changed. Only `vendor/three/` is third-party (three.js, MIT, its own `LICENSE`). A browser can still save anything it loads: the notice deters reuse, it cannot prevent it.
+
+**What ships, and what never does:** runtime files only: `index.html`, `styles.css`, `src/`, the three.js files the page needs, web-weight decimated GLBs with baked swatch atlases (`assets/sets/`), collision and light JSON, and ten small Blender props (`assets/props/`). Never `.blend` files, build scripts, full-resolution textures, Drive links, cast dolls or the third-party Shenmue/SEGA extracts.
+
+**Source of truth:** the private repository `nj22az/Animation`, branch `preview/limehouse-street`, folder `projects/limehouse-street-preview/` (draft PR, not merged). The sets are made there by `pipeline/run.sh` from the studio's Blender sets. To update this demo, re-run that pipeline and its tests there, then copy the same runtime files here; in `src/layout.js` the inspect texts here are worded for the public (no names of people, no references to private folders).
+
+**Checked locally, 7 December 2026** (the cloud session could not open nj22az.github.io itself): the demo boots with no page errors and no failed requests from `python3 -m http.server`, all four film sets load; the studio page shows the card at 1280 and 390 px with no horizontal overflow and a 44 px link. `tools/office-home/review.browser.mjs` is updated for the new card; it was not run here (it needs the Johansson Town checkout). Not tried: a real phone, Safari.
+
+**Update, 7 December 2026 (late):** the demo now holds seven film sets: Rosie's Laundry and Su's home, the concert room, music hall and fishmonger, the coffee and dining rooms with the street stalls, and the dockside r03, besides the chandlery, the Hound & Hen and the eel and pie house. Each set is joined into 6 m chunks, so a phone draws 66 to 198 calls and under 740k triangles at the tested spots (iPhone 13 emulation; real-phone frame rate not measured). The folder is about 38 MB, nearly all of it the set GLBs.

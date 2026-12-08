@@ -1,0 +1,340 @@
+[
+{
+"name": "LS_concert_yard_lamp_light",
+"x": 0.64,
+"y": 2.595,
+"z": 8.7,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 60.0,
+"kind": "POINT"
+},
+{
+"name": "LS_concert_paybox_jet_light",
+"x": -1.99,
+"y": 2.365,
+"z": 6.76,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 10.0,
+"kind": "POINT"
+},
+{
+"name": "LS_concert_transparency_jet_light",
+"x": -3.44,
+"y": 2.845,
+"z": 7.26,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 60.0,
+"kind": "POINT"
+},
+{
+"name": "LS_concert_passage_pendant_light",
+"x": -3.0,
+"y": 2.575,
+"z": 8.9,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 90.0,
+"kind": "POINT"
+},
+{
+"name": "LS_concert_bar_pendant_e_light",
+"x": -6.0,
+"y": 2.525,
+"z": 6.55,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 95.0,
+"kind": "POINT"
+},
+{
+"name": "LS_concert_bar_pendant_w_light",
+"x": -8.75,
+"y": 2.525,
+"z": 6.55,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 95.0,
+"kind": "POINT"
+},
+{
+"name": "LS_concert_lantern_e_light",
+"x": -1.725,
+"y": 4.355,
+"z": 4.7,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 420.0,
+"kind": "POINT"
+},
+{
+"name": "LS_concert_lantern_w_light",
+"x": -4.5,
+"y": 4.355,
+"z": 4.7,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 420.0,
+"kind": "POINT"
+},
+{
+"name": "LS_concert_flare_e_light",
+"x": -0.01,
+"y": 2.945,
+"z": 5.052,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 260.0,
+"kind": "POINT"
+},
+{
+"name": "LS_concert_flare_w_light",
+"x": -4.5,
+"y": 2.945,
+"z": 4.99,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 260.0,
+"kind": "POINT"
+},
+{
+"name": "LS_musichall_gas_star_light",
+"x": -31.0,
+"y": 13.145,
+"z": 5.08,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 120.0,
+"kind": "POINT"
+},
+{
+"name": "LS_musichall_paybox_light",
+"x": -31.3,
+"y": 2.365,
+"z": 8.36,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 45.0,
+"kind": "POINT"
+},
+{
+"name": "LS_musichall_gasolier_light",
+"x": -31.0,
+"y": 3.845,
+"z": 7.33,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 380.0,
+"kind": "POINT"
+},
+{
+"name": "LS_musichall_pit_lobby_light",
+"x": -24.58,
+"y": 2.705,
+"z": 7.9,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 70.0,
+"kind": "POINT"
+},
+{
+"name": "LS_musichall_gallery_stair_light",
+"x": -35.82,
+"y": 2.805,
+"z": 7.7,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 110.0,
+"kind": "POINT"
+},
+{
+"name": "LS_musichall_saloon_light0",
+"x": -27.2,
+"y": 8.945,
+"z": 7.4,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 90.0,
+"kind": "POINT"
+},
+{
+"name": "LS_musichall_saloon_light1",
+"x": -31.0,
+"y": 8.945,
+"z": 7.4,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 90.0,
+"kind": "POINT"
+},
+{
+"name": "LS_musichall_saloon_light2",
+"x": -34.8,
+"y": 8.945,
+"z": 7.4,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 90.0,
+"kind": "POINT"
+},
+{
+"name": "LS_musichall_lantern0_light",
+"x": -26.95,
+"y": 3.905,
+"z": 4.71,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "LS_musichall_lantern1_light",
+"x": -29.65,
+"y": 3.905,
+"z": 4.71,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "LS_musichall_lantern2_light",
+"x": -32.35,
+"y": 3.905,
+"z": 4.71,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "LS_musichall_lantern3_light",
+"x": -35.05,
+"y": 3.905,
+"z": 4.71,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 520.0,
+"kind": "POINT"
+},
+{
+"name": "LS_fishmonger_light_shop_pendant",
+"x": 15.1,
+"y": 2.865,
+"z": 7.07,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 90.0,
+"kind": "POINT"
+},
+{
+"name": "LS_fishmonger_light_flare_1",
+"x": 16.15,
+"y": 2.857,
+"z": 4.868,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 90.0,
+"kind": "POINT"
+},
+{
+"name": "LS_fishmonger_light_flare_2",
+"x": 14.95,
+"y": 2.857,
+"z": 4.868,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 90.0,
+"kind": "POINT"
+},
+{
+"name": "LS_fishmonger_light_flare_3",
+"x": 13.85,
+"y": 2.857,
+"z": 4.868,
+"color": [
+1.0,
+0.62,
+0.28
+],
+"power": 90.0,
+"kind": "POINT"
+}
+]
