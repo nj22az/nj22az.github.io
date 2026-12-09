@@ -22,9 +22,10 @@ import ship as S
 import bridge
 import stern
 import accommodation
+import ecr
 import bridge_place as BP
 
-SECTIONS = [bridge, stern, accommodation]
+SECTIONS = [bridge, stern, accommodation, ecr]
 OUT_JSON = os.path.join(HERE, '..', 'data', 'systems.json')
 OUT_DIR = os.path.join(HERE, 'out')
 

@@ -111,6 +111,7 @@ SUBSYSTEMS = [
     dict(id='HYD', name='Cargo access hydraulics', text='The power pack in the hydraulic pump room, its pumps, valves, filters and cooler, and the pipes to the stern.'),
     dict(id='GEN', name='Power generation', text='The three diesel generating sets in the auxiliary engine room. Not installed: their places are marked.'),
     dict(id='ADM', name='Ship\'s office and data', text='The computers she is run from and what joins them: the maintenance program on the chief engineer\'s computer. No network is built yet.'),
+    dict(id='MCR', name='Machinery control', text='The engine control room\'s pump mimic and its remote starters: the pumps of the cooling, lubricating oil and fuel systems, started and stopped from the console.'),
     dict(id='OUT', name='Outfit', text='The room itself and its furniture: console, stand, chairs, chart table, doors, windows, linings.'),
 ]
 
