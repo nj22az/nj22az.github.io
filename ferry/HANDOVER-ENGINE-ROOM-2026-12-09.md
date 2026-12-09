@@ -6,9 +6,10 @@
 - Then: "oh you need to push higher realism"
 - From earlier work: rooms must be traversable, with no clutter on the floor.
 
-## What is on branch `claude/chisum-engine-room`
+## State
 
-The branch is stacked on `claude/chisum-ecr` (PR #431), which adds `cadsheet.py`, the P&IDs JS7-700 to 704 and JS8-801. Merge #431 first.
+- **Merged and published on the owner's word of 9 December 2026** ("Can you merge to the online version on my website"): PR #432, branch `claude/chisum-engine-room`. It went in after the engine control room PR #431, which was merged as `646c7cb`. That PR brought `cadsheet.py`, the P&IDs JS7-700 to 704 and JS8-801.
+- `ferry/data` was not regenerated. The 3D engine room is not part of the ship's web model, so the live site shows the drawings and the register only. The web model changes only when the owner runs `make.sh` with the maker's-mark key.
 
 **Drawings.** Ten sheets are in `ferry/yard/drawings/`, all revision 0 and dated 9 December 2026. They are made by `ferry/blender/engine_room/er_drawings.py`.
 
@@ -57,7 +58,6 @@ The 3D models (GLB and blend), the renders and the bound PDF are in the owner's 
 
 ## Next
 
-1. Merge #431, then this PR.
-2. If wanted, wire the engine room into the web model. That needs a size budget, because the scene has 1.45 M triangles.
-3. Alignment and torsional vibration calculations, JS6-605.
-4. CO2 calculation, JS8-803.
+1. If wanted, wire the engine room into the web model. That needs a size budget, because the scene has 1.45 M triangles.
+2. Alignment and torsional vibration calculations, JS6-605.
+3. CO2 calculation, JS8-803.
