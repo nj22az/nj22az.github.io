@@ -6,7 +6,7 @@ control room reads them through.
     python3 ferry/yard/drawings/pid_drawing.py [--png DIR]    writes, beside this file:
         JS7-700-pid-symbols-and-legend.svg       the symbols, letters, colours and numbering every sheet uses
         JS7-701-fuel-oil-system.svg              heavy fuel and diesel oil: bunkers to the engines and generating sets
-        JS7-702-lubricating-oil-system.svg       the main engines' oil, the gears' oil and the pitch oil
+        JS7-702-lubricating-oil-system.svg       the main engines' oil (gears and pitch oil: JS6-604)
         JS7-703-cooling-water-system.svg         sea water and the jacket fresh water
         JS7-704-compressed-air-system.svg        starting, working and control air
         JS8-801-bilge-system.svg                 bilge pumping and oily water
@@ -153,9 +153,10 @@ def symbols(png):
     y = 140
     s.text(170, y, 'NUMBERING', 3.0, weight='700')
     s.table(170, y + 4, ('NUMBERS', 'SYSTEM', 'SHEET'), (26, 70, 30), [
-        ('101 to 199', 'Fuel oil', 'JS7-701'), ('201 to 299', 'Lubricating, gear and pitch oil', 'JS7-702'),
+        ('101 to 199', 'Fuel oil', 'JS7-701'), ('201 to 299', 'Lubricating oil', 'JS7-702'),
         ('301 to 399', 'Sea water cooling', 'JS7-703'), ('401 to 499', 'Fresh water cooling', 'JS7-703'),
-        ('501 to 599', 'Compressed air', 'JS7-704'), ('601 to 699', 'Bilge and oily water', 'JS8-801')], 2.2)
+        ('501 to 599', 'Compressed air', 'JS7-704'), ('601 to 699', 'Bilge and oily water', 'JS8-801'),
+        ('711 to 729', 'Gear, pitch and stern tube oil', 'JS6-604')], 2.2)
     y = 200
     s.text(170, y, 'WHERE AN INSTRUMENT IS READ', 3.0, weight='700')
     s.note_box(170, y + 6, 126, '', [
@@ -380,7 +381,7 @@ def fuel(png):
 
 # ============================================================================================ JS7-702 lubricating oil
 def lube(png):
-    p = P('JS7-702', 'Lubricating oil system', 'Each main engine\'s dry-sump circuit, its separator; the reduction gears\' oil and the pitch oil of the propellers')
+    p = P('JS7-702', 'Lubricating oil system', 'Each main engine\'s dry-sump circuit, its separator; the gears\' and pitch oil on JS6-604')
     s, L, G = p.s, 'LO', 'GEAR'
 
     def engine(ox, n):
@@ -440,52 +441,26 @@ def lube(png):
     engine(26, 1)
     engine(318, 2)
     s.line(312, 62, 312, 488, 'thin', FAINT, dash='center')
-    # gear and pitch oil, one line for each shaft
+    # the reduction gears' oil, the pitch oil and the stern tubes are drawn with the shafting on JS6-604 (tags 711 to 729)
     y = 500
-    s.text(30, y - 6, 'REDUCTION GEARS AND PITCH PROPELLERS (each shaft the same: No. 1 shown; No. 2 numbered n + 1)', 2.5, weight='700')
-    p.pipe(G, (40, y + 10), (280, y + 10), label='LO-10', at=0.2)
-    s.tank(30, y, 50, y + 22, 'GB1', 'sump')
-    s.pump(70, y + 10, 4.0, 'screw', 'right')
-    s.text(70, y + 18.4, 'GB-P1', 2.0, 'middle', '700')
-    s.valve(84, y + 10, 'check', s=2.0)
-    s.exchanger(104, y + 10, '', r=4.0)
-    s.text(104, y + 18.4, 'GB-C1', 2.0, 'middle', '700')
-    s.filter(126, y + 10, duplex=True, s=2.6)
-    user(s, 150, y + 3, 210, y + 17, 'GB1 BEARINGS', 'sprays and clutch valve')
-    p.pipe(G, (210, y + 10), (230, y + 10), (230, y + 30), (40, y + 30), (40, y + 22), arrows=False, dash='hidden')
-    p.pipe(G, (300, y + 10), (600, y + 10), label='LO-12', at=0.15)
-    s.tank(290, y, 312, y + 22, 'CPH1', 'pitch oil tank')
-    s.pump(330, y + 10, 4.0, 'screw', 'right')
-    s.text(330, y + 18.4, 'CPH1-P', 2.0, 'middle', '700')
-    s.valve(342, y + 10, 'relief', s=2.0)
-    s.filter(360, y + 10, s=2.6)
-    s.valve(388, y + 10, 'three', s=2.6, actuator='P')
-    s.text(388, y + 1.5, 'PITCH SETTER', 1.7, 'middle', c=FAINT)
-    user(s, 420, y + 3, 470, y + 17, 'OD1', 'oil distribution box')
-    user(s, 520, y + 3, 580, y + 17, 'CPP1 HUB', 'blade servo')
-    p.pipe(G, (580, y + 10), (600, y + 10), (600, y + 34), (300, y + 34), (300, y + 22), arrows=True, dash='hidden', at=0.5)
-    s.exchanger(450, y + 34, '', r=3.4)
-    s.text(450, y + 41, 'CPH1-C', 1.9, 'middle', '700')
-    I = p.I
-    I('PT', 251, 'ams', 180, y - 8, 180, y + 3, 'Gear 1 oil pressure', 'low 1.5 bar', ('GEARS  CPP', 'GEAR 1 LO PRESS'))
-    I('PSL', 252, 'ecr', 196, y - 8, 196, y + 3, 'Clutch 1 oil pressure: declutches', 'low 12 bar', ('GEARS  CPP', 'CLUTCH 1 PRESS'))
-    I('TT', 253, 'ams', 236, y + 22, 230, y + 22, 'Thrust bearing temperature', 'high 75 degC', ('GEARS  CPP', 'THRUST BRG TEMP'))
-    I('PT', 261, 'ams', 360, y - 6, 360, y + 7, 'Pitch oil pressure; starts the stand-by unit', 'low 20 bar', ('GEARS  CPP', 'CPP 1 OIL PRESS'))
-    I('ZT', 262, 'ecr', 545, y - 6, 545, y + 3, 'Pitch feedback: console PITCH meter', '+-100 %', ('GEARS  CPP', 'PITCH 1 DEVIATION'))
-    I('LS', 271, 'ams', 620, y + 22, 600, y + 22, 'Stern tube oil header tank level (LO-11)', 'low', ('GEARS  CPP', 'STERN TUBE LEVEL'))
-    p.column(['LO', 'GEAR', 'SW', 'SLUDGE'], [
+    s.text(30, y - 6, 'REDUCTION GEARS, PITCH PROPELLERS AND STERN TUBES', 2.5, weight='700')
+    s.rect(30, y, 300, y + 36, 'thin', FAINT, rx=2)
+    s.text(36, y + 9, 'Gear oil (sump, attached pump, stand-by GB-P1, P2, coolers GB-C1, C2, duplex filters GB-F1, F2),', 2.1)
+    s.text(36, y + 15, 'pitch oil (CPH tanks, pitch pumps, OD boxes) and the stern tube header tanks STH1, STH2:', 2.1)
+    s.text(36, y + 21, 'see JS6-604, instruments 711 to 729. Their alarms go to the console window GEARS  CPP.', 2.1)
+    s.text(36, y + 29, 'The gear and pitch oil coolers take sea water from SW-06 (JS7-703).', 2.1, c=FAINT)
+    p.offpage(300, y + 18, 'GEARS, CPP, STERN TUBES', 'JS6-604')
+    p.column(['LO', 'SW', 'SLUDGE'], [
         ('LO-01', 'T-LC to LO-P1, P2 (ME1) and LO-P3, P4 (ME2): suction 150 mm over the bottom', '200'),
         ('LO-02', 'Pumps, cooler, thermostatic three-way valve, filter, engine', '125'),
         ('LO-03', 'Engine sump outlets to T-LC by gravity', '200'),
         ('LO-04', 'T-LC, pre-lubricating pump LO-PP, to the engine after the filter', '65'),
         ('LO-05', 'T-LC, separator feed pump, heater, LO-SEP, back to T-LC', '32'),
-        ('LO-10', 'Gear sump, attached pump or GB-P, GB-C, filter, bearings, sprays, clutch', '65'),
-        ('LO-11', 'Stern tube header tanks, stern tubes', '25'),
-        ('LO-12', 'CPH tank, pump, filter, pitch setter, OD box, hub; return through the cooler', '40, 50')], [
+        ('LO-10 to 12', 'Gear oil, stern tubes, pitch oil: on JS6-604', '')], [
         'One main pump an engine runs, the other stands by; the stand-by starts on PS low and lights STANDBY STARTED.',
         'An engine is started only with LO-PP running and the oil pressure made (the start interlock in ESS).',
         'The oil pressure shut-down (PSLL) is hard-wired in each engine\'s ESS and does not pass through the AMS: the AMS only reports it.',
-        'The cross-connection between the two pitch oil units is normally shut, as on the pattern ship.'])
+        'The gears\' oil, the pitch oil and the stern tubes are drawn with the shafting on JS6-604.'])
     return p.finish(png)
 
 
