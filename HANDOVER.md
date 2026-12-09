@@ -1,5 +1,7 @@
 # Website handover · 18 November 2026
 
+The [Chisum quick travel buttons handover](ferry/HANDOVER-QUICK-TRAVEL-2026-12-09.md) (9 December 2026) covers the Quick travel panel of buttons to the bridge, the engine department's rooms, the cargo decks, the accommodation and the open decks.
+
 The [Chisum engine room and Johansson engines handover](ferry/HANDOVER-ENGINE-ROOM-2026-12-09.md) (9 December 2026) covers the machinery arrangement, the Johansson engines, the shafting, exhaust, steam, ballast and fire sheets, and the engine room scene in Blender (branch `claude/chisum-engine-room`, stacked on the engine control room PR).
 
 The [Chisum boarding shortcuts handover](ferry/HANDOVER-CODEX-BOARDING-2026-11-18.md) covers direct entry to the wheelhouse and the stern ramp.
