@@ -1,0 +1,26 @@
+net,name,medium,member,name or place,role,what it says
+AMS-NET,Alarm and monitoring network,"Two redundant Ethernet rings, screened",ALM-61,Alarm and monitoring system cabinet,node,controllers
+AMS-NET,Alarm and monitoring network,"Two redundant Ethernet rings, screened",PRP-61,"Engine control console, bay B: No. 1 engine (port)",node,OS-1
+AMS-NET,Alarm and monitoring network,"Two redundant Ethernet rings, screened",PRP-63,"Engine control console, bay D: No. 2 engine (starboard)",node,OS-2
+AMS-NET,Alarm and monitoring network,"Two redundant Ethernet rings, screened",ALM-62,"Engine control console, bay A: alarms",listens,the 80 windows
+AMS-NET,Alarm and monitoring network,"Two redundant Ethernet rings, screened",ELD-66,Electrical mimic,node,PMS gateway
+AMS-NET,Alarm and monitoring network,"Two redundant Ethernet rings, screened",elsewhere,Engine room: Field stations FS-1 to FS-5,talks,about 740 signals
+AMS-NET,Alarm and monitoring network,"Two redundant Ethernet rings, screened",elsewhere,Navigation bridge: Alarm extension and AMS station on the bridge,listens,"group alarms, engineer call"
+ESS,"Engine safety systems, hard-wired","24 V, one pair to each stop and lamp, fire-resistant cable",PRP-62,"Engine control console, bay C: propulsion",node,
+ESS,"Engine safety systems, hard-wired","24 V, one pair to each stop and lamp, fire-resistant cable",PRP-61,"Engine control console, bay B: No. 1 engine (port)",talks,No. 1 emergency stop
+ESS,"Engine safety systems, hard-wired","24 V, one pair to each stop and lamp, fire-resistant cable",PRP-63,"Engine control console, bay D: No. 2 engine (starboard)",talks,No. 2 emergency stop
+ESS,"Engine safety systems, hard-wired","24 V, one pair to each stop and lamp, fire-resistant cable",elsewhere,"Engine room: Engine safety systems ESS-1, ESS-2 at the engines",listens,stop; shut-down lamps back
+ESS,"Engine safety systems, hard-wired","24 V, one pair to each stop and lamp, fire-resistant cable",elsewhere,Navigation bridge: Emergency stops on the bridge console,talks,
+TELEGRAPH,Engine telegraph and control location,"24 V, screened multicore",PRP-62,"Engine control console, bay C: propulsion",node,"answer, location"
+TELEGRAPH,Engine telegraph and control location,"24 V, screened multicore",elsewhere,Navigation bridge: Engine telegraph transmitters and control location panel,talks,order
+PUMP-CTL,"Pump starters, remote control","24 V control, one multicore to each group starter board",MCR-61,"Engine control console, bay E: pumps",node,
+PUMP-CTL,"Pump starters, remote control","24 V control, one multicore to each group starter board",elsewhere,"Engine room: Group starter boards GSP1, GSP2 and the 440 V section",listens,"start, stop; running back"
+MSB-SIG,Main switchboard signals,"4-20 mA and contacts, screened multicore; the PMS by its bus",ELD-66,Electrical mimic,node,
+MSB-SIG,Main switchboard signals,"4-20 mA and contacts, screened multicore; the PMS by its bus",ALM-61,Alarm and monitoring system cabinet,listens,"events, alarms"
+MSB-SIG,Main switchboard signals,"4-20 mA and contacts, screened multicore; the PMS by its bus",elsewhere,Engine room: Main switchboard and power management system,talks,
+ECR-PHONE,Telephones of the control room,Telephone pairs,INT-61,Automatic telephone exchange,node,
+ECR-PHONE,Telephones of the control room,Telephone pairs,PRP-62,"Engine control console, bay C: propulsion",node,automatic and sound-powered sets
+ECR-PHONE,Telephones of the control room,Telephone pairs,elsewhere,Navigation bridge: Telephones and sound-powered telephone on the bridge,node,
+ECR-FIRE,"Fire detection and water mist, engine control room",Fire-resistant loop cable,FIR-61,"Fire detection panel, engine control room",node,
+ECR-FIRE,"Fire detection and water mist, engine control room",Fire-resistant loop cable,FIR-62,Water mist panel,node,
+ECR-FIRE,"Fire detection and water mist, engine control room",Fire-resistant loop cable,elsewhere,Navigation bridge: Fire detection panel,node,the loop
