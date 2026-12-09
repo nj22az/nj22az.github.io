@@ -1740,6 +1740,72 @@ function travelTo(value) {
   return true;
 }
 travel.addEventListener('change', () => { travelTo(travel.value); travel.value = ''; travel.blur(); });
+/**
+ * Quick travel buttons (the owner, 9 December 2026: "I need quick travel buttons in the Chisum"). The places one goes to
+ * most, a press each, from the outside view or on foot: a press puts one aboard, on foot, in that place. Each button names
+ * the rooms that may stand for it, first found first: a place that is not built in her file yet is left out, and comes by
+ * itself when it is (the electrical workshop is the inboard half of the engine store until it is built as its own room).
+ */
+const QUICK = [
+  ['Bridge and officers', [
+    ['Wheelhouse', 'bridge:wheelhouse'], ['Chart room', 'bridge:chart-room'], ['Radio room', 'officers:radio-room'],
+    ["Master's suite", 'officers:master'], ["Chief engineer's suite", 'officers:chief-engineer'],
+    ['Emergency generator', 'officers:eg-room'], ['Compass deck', 'top:compass-deck'],
+  ]],
+  ['Engine department', [
+    ['Engine control room', 'machinery:ecr'], ['Main engine room', 'machinery:engine-room'],
+    ['Auxiliary engine room', 'machinery:aux-engine-room'], ['Main switchboard room', 'machinery:switchboard-room'],
+    ['Electrical workshop', 'machinery:electrical-workshop', 'machinery:engine-store'], ['Engine workshop', 'machinery:workshop'],
+    ['Steering gear', 'machinery:steering-gear'], ['Hydraulic pump room', 'main:hydraulic-room'],
+    ['Bow thruster room', 'machinery:thruster-room'], ['Forward pump room', 'machinery:pump-room'],
+  ]],
+  ['Cargo', [
+    ['Car deck', 'main:vehicle-deck'], ['Stern ramp', 'main:stern-ramp'], ['Upper trailer deck', 'upper:trailer-deck'],
+    ['Lower hold', 'machinery:lower-hold'],
+  ]],
+  ['Accommodation', [
+    ['Crew mess', 'upper:crew-mess'], ['Galley', 'upper:galley'], ["Officers' mess", 'upper:officers-mess'],
+    ["Drivers' lounge", 'upper:drivers-lounge'], ["Crew's lounge", 'upper:crew-lounge'], ['Hospital', 'upper:hospital'],
+    ["Ship's office", 'upper:ship-office'], ['Crew cabins', 'boat:crew-cabin-p1'],
+  ]],
+  ['On deck', [
+    ['Lifeboats', 'boat:boat-deck-p'], ['Forecastle', 'upper:forecastle'], ['Helicopter deck', 'upper:helideck'],
+    ['After mooring', 'main:aft-mooring-p'],
+  ]],
+];
+const goBox = $('#go');
+/** The room a button stands for: the first of its names that her file has, as `room:deck:space`, or null. */
+function quickRoom(names) {
+  for (const n of names) {
+    const [deckId, spaceId] = n.split(':'), deck = decks.find(d => d.id === deckId);
+    if (deck && deck.spaces.some(sp => sp.id === spaceId)) return `room:${deckId}:${spaceId}`;
+  }
+  return null;
+}
+function fillQuick() {
+  goBox.replaceChildren();
+  for (const [title, places] of QUICK) {
+    const row = el('div', { className: 'row' });
+    for (const [name, ...names] of places) {
+      const room = quickRoom(names);
+      if (!room) continue;
+      const b = el('button', { type: 'button', className: 'btn' }, name);
+      b.dataset.room = room;
+      row.append(b);
+    }
+    if (row.children.length) goBox.append(el('h3', {}, title), row);
+  }
+}
+/** Go to a place by its button's room: aboard first if one is outside, then there. */
+function quickGo(room) {
+  if (!walk) enterWalk();
+  if (!walk) return false;
+  const went = travelTo(room);
+  for (const b of goBox.querySelectorAll('.btn')) b.setAttribute('aria-current', String(went && b.dataset.room === room));
+  if (went) showFn(null, false);
+  return went;
+}
+goBox.addEventListener('click', e => { const b = e.target.closest('.btn[data-room]'); if (b) quickGo(b.dataset.room); });
 $('#deck-up').addEventListener('click', () => hopDeck(1));
 $('#deck-down').addEventListener('click', () => hopDeck(-1));
 
@@ -1953,6 +2019,7 @@ async function start() {
   // On a phone the panel is a sheet over the lower half: she is shown whole first, the list a tap away.
   panel.classList.toggle('closed', narrow.matches);
   toggle.setAttribute('aria-expanded', String(!narrow.matches));
+  fillQuick();
   document.body.classList.add('ready');
   renderer.setSize(view.clientWidth, view.clientHeight, false);
   drawing.setSize(view.clientWidth, view.clientHeight);
@@ -1975,6 +2042,9 @@ async function start() {
     walkFor: seconds => { for (let t = 0; walk && t < seconds - 1e-9; t += 1 / 60) stepWalk(1 / 60); },
     roomFor, headroom, wallClear, workAuto, workSteps, footing, climb, travelTo,
     /** For checks: what quick travel offers, as the list in the bar has it. */
+    /** For checks: the quick travel buttons, as they stand. */
+    get quick() { return [...goBox.querySelectorAll('.btn')].map(b => ({ room: b.dataset.room, name: b.textContent })); },
+    quickGo,
     get travels() { return [...travel.querySelectorAll('option')].filter(o => o.value).map(o => ({ value: o.value, name: o.textContent })); },
     get ways() { return ways.map(w => ({ id: w.def.id, a: w.a.toArray(), b: w.b.toArray() })); },
     /** For checks: leave a door open or shut, as a tap would. */
