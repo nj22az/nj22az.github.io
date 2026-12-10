@@ -1753,16 +1753,25 @@ function fillTravel() {
     travel.append(group);
   }
 }
+/** Where to stand in a room, and which way to look, when there is one thing in it to see (x and z in her axes; yaw π looks forward). */
+const FACE = {
+  // the engine control room: behind the chairs, the control desk and the switchboard ahead (the owner, 10 December 2026:
+  // "the control room is not there", landing before its side wall)
+  'machinery:ecr': { at: [3.8, -39.9], yaw: Math.PI, pitch: -0.22 },
+};
 function travelTo(value) {
   if (!walk || walk.climb || !value) return false;
   const [kind, deckId, roomId] = value.split(':');
   const level = deckLevels().find(l => l.deck.id === deckId);
   if (!level) return false;
   const room = kind === 'room' ? level.deck.spaces.find(sp => sp.id === roomId) : null;
-  const spot = kind === 'room' ? room && standIn(room)
+  // A room with one thing to see is arrived in facing it (FACE): one lands at the control desk, not before a bare wall.
+  const face = kind === 'room' && FACE[`${deckId}:${roomId}`];
+  const spot = kind === 'room' ? room && ((face && standNear(face.at[0], face.at[1], room.min[1], 0.35, 0.9, room)) || standIn(room))
     : standNear(walk.pos.x, walk.pos.z, level.y, 0.5, 0.9) || level.deck.spaces.map(standIn).find(Boolean);
   if (!spot) { readout.textContent = `There is nowhere to stand in ${room ? room.name : level.deck.name} yet.`; return false; }
   walk.pos.copy(spot); walk.floor = spot.y; walk.eye = eyeFor(walk);
+  if (face) { walk.yaw = face.yaw; walk.pitch = face.pitch; }
   placeEye();
   sayWhere();
   return true;
