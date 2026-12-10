@@ -143,7 +143,7 @@ CABIN = dict(width=0.9, sill=1.05, head=1.68)
 # ---- The main deck: each casing room is entered from the lanes; the stairs' rooms at their landings.
 for _room, _side, _a, _b in (
         ('aft-mooring-p', 's', 2.4, 3.3), ('hydraulic-room', 's', 9.4, 10.3), ('deck-store-p', 's', 13.9, 14.8), ('uptake-p', 's', 21.9, 22.8),
-        ('er-entrance', 's', 29.85, 30.55), ('deck-workshop', 's', 33.9, 34.8), ('lashing-store', 's', 42.0, 42.9), ('hold-stair-head', 's', 53.65, 54.45),
+        ('er-entrance', 's', 29.85, 30.55), ('ecr-escape-lobby', 's', 24.25, 24.95), ('deck-workshop', 's', 33.9, 34.8), ('lashing-store', 's', 42.0, 42.9), ('hold-stair-head', 's', 53.65, 54.45),
         ('fan-room', 's', 59.7, 60.6), ('pilot-lobby-p', 's', 70.3, 71.2), ('main-stair-p', 's', 72.6, 73.6), ('bosun-store', 's', 86.9, 87.8),
         ('aft-mooring-s', 'p', 2.4, 3.3), ('deck-store-s', 'p', 9.4, 10.3), ('co2-room', 'p', 12.75, 13.55), ('pilot-lobby-s', 'p', 70.3, 71.2), ('main-stair-s', 'p', 72.6, 73.6),
         ('paint-store', 'p', 86.9, 87.8), ('fore-store', 'a', -0.45, 0.45)):
