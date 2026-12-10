@@ -75,7 +75,7 @@ function geometryOf(rec, doc) {
 function materialOf(m, atlases) {
   const common = {
     vertexColors: true, side: m.side === 'double' ? THREE.DoubleSide : THREE.FrontSide,
-    transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, alphaTest: m.alphaTest, map: m.textured ? atlases[m.atlas || 0] : null,
+    transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, alphaTest: m.alphaTest, map: m.textured ? atlases[m.atlas || 0] || null : null,
   };
   // Plates, dials and markings lie on a surface: the game draws them a hair in front of it, and so does this page.
   if (m.offset) Object.assign(common, { polygonOffset: true, polygonOffsetFactor: m.offset[0], polygonOffsetUnits: m.offset[1] });
@@ -2055,12 +2055,16 @@ function frame(now) {
 async function start() {
   const doc = await loadDocument(DOCS[0].file);
   // Her sheet of pictures (the file may name more than one): her screens, dials, panel faces and signs.
-  const atlases = await Promise.all((doc.header.atlases || [doc.header.atlas]).map(async a => {
-    const t = await new THREE.TextureLoader().loadAsync('./data/' + a.file);
+  // (one after the other, and a sheet that will not load is left out rather than leaving her unshown: a phone that is short of
+  // memory may refuse a large picture, and the image then fails with an event, not an error)
+  const atlases = [];
+  for (const a of doc.header.atlases || [doc.header.atlas]) atlases.push(await (async () => {
+    let t;
+    try { t = await new THREE.TextureLoader().loadAsync('./data/' + a.file); } catch (err) { console.warn('A sheet of her pictures could not be read:', a.file, err); return null; }
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     return t;
-  }));
+  })());
   // The light of every place aboard (blender/light.py). Without it she is lit as she was, evenly, by the sky.
   try {
     const lit = await fetchPacked('./data/light.bin.gz', 'JLV1');
@@ -2154,5 +2158,5 @@ async function start() {
 }
 start().catch(err => {
   console.error(err);
-  statusLine.textContent = err && err.message ? err.message : 'The ferry could not be shown.';
+  statusLine.textContent = `The ferry could not be shown (${err && err.message ? err.message : err && err.type ? `${err.type} event${err.target && err.target.src ? ' on ' + err.target.src.split('/').pop() : ''}` : String(err)}).`;
 });
