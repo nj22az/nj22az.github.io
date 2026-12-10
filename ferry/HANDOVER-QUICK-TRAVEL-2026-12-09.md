@@ -49,3 +49,17 @@ The owner: "Didn't you build the control room? Use intelligent buttons only show
   "Go to" list icon is hidden; its select stays in the page for the boarding links and `checks/travel.cjs`.
 - The ECR is the space `machinery:ecr` of the current data; its furniture from PR 431 shows after `make.sh`.
 `ferry/checks/quick.cjs` rewritten for this: all passed on desktop and phone.
+
+## 10 December 2026: smoother and more dynamic
+
+The owner: "the controls are too clunky ... Can you make it smoother ?", "The UI should be extremely intelligent and
+dynamic". In `ferry/app.js` (branch `claude/chisum-smooth-controls`):
+- Walking eases in and out (`stepWalk`: `walk.mv`, about a tenth of a second) instead of starting and stopping at once.
+- Looking round follows the drag a moment later (`walk.aim`, eased in `stepWalk`); with reduced motion it is direct.
+- A jump (quick travel, deck up or down) opens out of a short dip to dark (`arrive()`, `#fade`), not a hard cut.
+- Under the room's name on foot: "Next", two or three likely places, a tap each (`NEXT`, `showNext`).
+- The bar and the plan fade to faint after 5 s without input on foot (`wake`, `body.idle`); a touch brings them back.
+- The rudder and stern ramp icons show on foot only where they are worked (`WORKED_AT`, `showWorked`).
+- "How to move" pops up by itself only the first time on a device (`localStorage` `chisum-walk-told`).
+Checks: `checks/quick.cjs` all passed. `checks/input.cjs`: "the W key walks ahead" fails in this container (no GPU, also
+on main); its line "after the maintenance program ... walks and looks round" failed once and passed once here.
