@@ -17,4 +17,4 @@ ESB,AMS,Alarm and monitoring system: cabinet ALM-61 (its own UPS behind it),,500
 DCB,ECR console,"Engine control console: lamps, push buttons, telegraph, safety circuits (24 V)",,180,7.5,16,"2 × 10 mm² + earth, fire-resistant",29.0,4.0,,ALM-62 PRP-62 MCR-61 ELD-66,
 LB,ECR console,"Engine control console: operator stations OS-1, OS-2, sockets",,360,1.57,10,2 × 2.5 mm² + earth,41.0,0.5,,PRP-61 PRP-63,
 TSB,ECR communications,"Engine control room: telephone exchange, fire and water mist panels",,105,0.46,6,"2 × 1.5 mm² + earth, fire-resistant",20.0,0.1,,FIR-61 FIR-62 INT-61,
-LB,ECR air conditioning,Engine control room air conditioning unit,,1800,7.83,16,2 × 2.5 mm² + earth,40.5,2.4,,HVC-61,
+LB,ECR air conditioning,Engine control room air conditioning unit,,2600,11.3,16,2 × 2.5 mm² + earth,42.5,3.7,,HVC-61,

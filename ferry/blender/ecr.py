@@ -145,15 +145,16 @@ def room():
         box(deck, E.X0 + 0.006, E.X1 - 0.006, E.A0 + 0.006, E.A1 - 0.006, -0.001, E.COVERING, VINYL, soft=False)
         skirt = part('Engine control room, skirting', 'Rubber')
         t = 0.008
-        for a0, a1, x0, x1 in ((E.A0 + 0.004, E.A0 + 0.004 + t, E.X0 + 0.004, E.X1 - 0.004), (E.A1 - 0.004 - t, E.A1 - 0.004, E.X0 + 0.004, E.X1 - 0.004),
-                               (E.A0 + 0.012, E.A1 - 0.012, E.X1 - 0.004 - t, E.X1 - 0.004)):
+        for a0, a1, x0, x1 in ((E.A0 + 0.0065, E.A0 + 0.0065 + t, E.X0 + 0.004, E.X1 - 0.004), (E.A1 - 0.004 - t, E.A1 - 0.004, E.X0 + 0.004, E.X1 - 0.004)):
             box(skirt, x0, x1, a0, a1, 0.002, 0.10, PLINTH, soft=False)
-        for a0, a1 in ((E.A0 + 0.012, E.DOOR['yard'][0] - 0.02), (E.DOOR['yard'][1] + 0.02, E.A1 - 0.012)):
-            box(skirt, E.X0 + 0.004, E.X0 + 0.004 + t, a0, a1, 0.002, 0.10, PLINTH, soft=False)
+        gap = E.WT_DOOR['frame'] + 0.07                     # clear of the doors' frames
+        for d, x0 in ((E.ROOM_DOORS[0], E.X0 + 0.004), (E.ROOM_DOORS[1], E.X1 - 0.004 - t)):
+            for a0, a1 in ((E.A0 + 0.012, d['yard'][0] - gap), (d['yard'][1] + gap, E.A1 - 0.012)):
+                box(skirt, x0, x0 + t, a0, a1, 0.002, 0.10, PLINTH, soft=False)
         # the room's name over the door, inside
         mark = part('Engine control room, signs', 'Marking', fine=True)
         plate = part('Engine control room, sign plates', 'Plastic', fine=True)
-        F = IN_WALL(sum(E.DOOR['yard']) / 2, E.DOOR['head'] + 0.08)
+        F = IN_WALL(sum(E.DOOR['yard']) / 2, E.DOOR['head'] + 0.17)
         G.slab(plate, F, -0.30, 0.30, 0.0, 0.07, -0.001, 0.002, WHITE)
         say(mark, F, 'ENGINE CONTROL ROOM', 0.030, 0.0, 0.020, 0.0026, BLACK, 0.56, 'the room\'s sign')
 
@@ -215,7 +216,7 @@ def console():
                 box(case, x0 + 0.03, x1 - 0.03, c['knee'] - 0.012, c['knee'] + 0.001, 0.08, 0.70, tint(GREY, 0.9))
                 box(plinth, x0 + 0.10, x1 - 0.10, c['knee'] - 0.20, c['knee'], 0.0, 0.035, PLINTH)
             else:
-                box(plinth, x0 + 0.002, x1 - 0.002, c['face'] + c['toe'][1] - 0.012, c['face'] + c['toe'][1] + 0.002, -0.001, c['toe'][0], PLINTH, soft=False)
+                box(plinth, x0 + 0.002, x1 - 0.002, c['face'] + c['toe'][1] - 0.012, c['face'] + c['toe'][1] + 0.002, -0.003, c['toe'][0], PLINTH, soft=False)
         # the bays' joints: a dark strip in the upstand and the desk
     for b in E.BAYS[1:]:
         u = E.u_of(b['x'][1])
@@ -882,14 +883,6 @@ def furniture():
                 G.slab(paint, F, uu - 0.002, uu + 0.002, vv, vv + 0.05, 0.0021, 0.0026, SYS[s])
                 G.slab(paint, F, uu - 0.03, uu + 0.03, vv + 0.05, vv + 0.07, 0.0021, 0.0026, srgb(0x8f9896))
             G.words(paint, F, {'fo': 'FUEL OIL', 'lo': 'LUB OIL', 'sw': 'SEA WATER', 'fw': 'JACKET WATER', 'air': 'COMPRESSED AIR'}[s], 0.012, 0.11, vv - 0.025, 0.0027, BLACK)
-    # ---- the air conditioner's room unit, high on the port wall
-    x0, x1, a0, a1, h0, h1 = E.AIRCON['box']
-    with component(E.AIRCON['tag']):
-        ac = part('Engine control room, air conditioner', 'Plastic', smooth=True, angle=30)
-        ac.block(Q(x0, a0, h0), Q(x1 + 0.001, a1, h1), srgb(0xeeeae0), 0.012)
-        vent = part('Engine control room, air conditioner louvre', 'Plastic', fine=True)
-        for j in range(4):
-            box(vent, x0 - 0.002, x0 + 0.03, a0 + 0.04, a1 - 0.04, h0 + 0.02 + j * 0.012, h0 + 0.028 + j * 0.012, srgb(0xb9c0bd), soft=False)
     # ---- on the inboard wall: fire detection repeater, water mist release, the exchange, the extinguisher
     x0, x1, a0, a1, h0, h1 = E.FIRE_PANEL['box']
     with component(E.FIRE_PANEL['tag']):
@@ -935,7 +928,7 @@ def furniture():
     # ---- the clock over the mimic
     with component(E.CLOCK['tag']):
         x, a = E.CLOCK['at']
-        F = Face((x, a, E.CLOCK['h']), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0))
+        F = Face((x, a - 0.002, E.CLOCK['h']), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0))
         ck = part('Engine control room, clock', 'Plastic', smooth=True, angle=40, fine=True)
         r = 0.11
         G.stud(ck, F, 0.0, 0.0, -0.001, 0.035, r + 0.012, BLACK, 40)
@@ -1128,6 +1121,25 @@ def motion():
         qp = item('phone', id=pid)
         tap(f'{pid}-handset', name, TAG['C'], DESK.at(qp['u'] + 0.045, qp['v'], 0.07), 'lifted', 'in its cradle')
         movers.append(dict(id=f'{pid}-handset', kind='slide', input=f'{pid}-handset', axis=list(DESK.out), pivot=[0, 0, 0], ratio=0.09))
+    # ---- the room's two watertight doors: each opens for whoever comes near it on foot (as her other watertight doors
+    # do), 90 degrees to the side it opens to; its lamp is lit while it stands open
+    D = E.WT_DOOR
+    for d in E.ROOM_DOORS:
+        mid = sum(d['clear']) / 2
+        inputs.append(dict(id=d['id'], name=d['name'], min=0, max=D['open'], step=1, unit='°', below='', above='open', rest='shut',
+                           auto='near', at=list(Q(d['wall'], mid, 0.0)), normal=[1, 0, 0], reach=D['reach'], fitting=d['tag']))
+        hx, hy = door_hinge(d)
+        movers.append(dict(id=d['id'], kind='turn', input=d['id'], axis=[0, 1, 0], pivot=list(Q(hx, hy, 0.0)), ratio=d['opens']))
+        show(f"{d['id']}-lamp", d['id'], over=3)
+    # ---- built alone, the escape hatch is the control room's to open (with the ship, hull_fittings opens it)
+    if _alone():
+        import hull_fittings as HF
+        l = _ladder()
+        x0, x1, ya, yb = SP.hatch_opening(l)
+        pivot, axis, ratio = HF.hatch_hinge(l)
+        inputs.append(dict(id=l['hatch'], name=l['hatch_name'], min=0, max=100, step=1, unit='°', below='', above='open', rest='shut',
+                           auto='near', at=[(x0 + x1) / 2, (l['foot'] + l['head']) / 2, HF.L.Z((ya + yb) / 2)], reach=1.9, height=1.6))
+        movers.append(dict(id=l['hatch'], kind='turn', input=l['hatch'], axis=axis, pivot=pivot, ratio=ratio))
     return inputs, movers
 
 
@@ -1243,8 +1255,8 @@ def details():
         tri(signs, EF, 0.110, 0.0, 0.045, 0.0023, WHITE, down=False) if False else None
         p_ = [(0.105, 0.030), (0.105, -0.030), (0.140, 0.0)]
         signs.polygon([EF.at(u, v, 0.0023) for u, v in p_], WHITE)
-        # the fire and safety plan of the machinery spaces, framed, on the port wall forward of the chart
-        PF = PORT_WALL(24.10, 1.40)
+        # the fire and safety plan of the machinery spaces, framed: on the after bulkhead since the escape door took the port wall
+        PF = Face((5.95, E.AFTER, 1.55), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0))      # on the after bulkhead, over the log desk
         frame = part('Engine control room, plan frame', 'Varnished wood', smooth=True, angle=40)
         G.slab(frame, PF, -0.32, 0.32, -0.24, 0.24, 0.0, 0.018, WOOD)
         G.slab(signs, PF, -0.30, 0.30, -0.22, 0.22, 0.018, 0.019, srgb(0xf4f2ea))
@@ -1256,6 +1268,312 @@ def details():
         say(mark, PF, 'FIRE AND SAFETY PLAN: MACHINERY SPACES', 0.016, 0.0, 0.18, 0.0196, BLACK, 0.56, 'the plan\'s title')
         say(mark, PF, 'ER PLATFORM 4.0 m  ·  FRAMES 28 TO 64', 0.010, 0.0, -0.17, 0.0196, BLACK, 0.56, 'the plan\'s note')
 
+
+# =====================================================================================================================
+# The doors, the escape trunk and the room's air (the audit of 10 December 2026; ecr_place: WT_DOOR, ROOM_DOORS, TRUNK,
+# AIRCON, SUPPLY, RETURN, RELIEF)
+# =====================================================================================================================
+import spec as SP
+DOOR_GREY, DARK, PLATE_GREY = srgb(SP.DOOR_GREY), srgb(SP.DARK_GREY), srgb(SP.FLOOR_PLATE)
+CLAD = srgb(0xc4c8c6)                               # the insulation's sheet cladding on the engine room side
+ZINC = srgb(0xa9b0b2)                               # galvanised ducts
+UNIT = srgb(0xe4e2da)                               # the air conditioner's enamel
+AMBER = srgb(0xffb43a)
+
+
+def tube_(p, a, b, r, colour, sides=16, caps=(True, True)):
+    G.tube(p, (a[0], a[1], F_ + a[2]), (b[0], b[1], F_ + b[2]), r, colour, sides, None, caps)
+
+
+def wall_face(x, s, yard, h):
+    """A face on the plane x = const looking toward s (+1 port, -1 starboard): u runs to the viewer's right."""
+    return Face((x, yard, h), (0.0, -s, 0.0), (0.0, 0.0, 1.0), (s, 0.0, 0.0))
+
+
+def door_hinge(d):
+    """A room door's hinge line: (x, yard). On its after edge, in the middle of the leaf's thickness."""
+    D = E.WT_DOOR
+    s = d['opens']
+    x = d['wall'] + s * (0.005 + D['proud'] + 0.003 + D['leaf'] / 2)
+    return x, d['clear'][0] - D['over'] - 0.025
+
+
+def doors():
+    """
+    The room's two doors: A-60 and watertight, hinged. A frame of steel round the opening, standing 50 mm proud of the wall
+    each side, with a sill of 0.15 m; the leaf of 55 mm on the side it opens to, against the frame, with a pressed panel,
+    six dogs and the lever that works them on each face, two hinges, a door closer; a limit switch on the frame and over
+    the door, on its passage side or in the room, a lamp lit while it is open. The leaf, its dogs, levers, closer and
+    plates turn together (a mover named as the door).
+    """
+    D = E.WT_DOOR
+    fl, pr = 0.06, D['proud']
+    for d in E.ROOM_DOORS:
+        w, s = d['wall'], d['opens']
+        o0, o1 = d['yard']
+        c0, c1 = d['clear']
+        sill, head = D['sill'], D['head']
+        with component(d['tag']):
+            frame = part(f"{d['name']}, frame", 'Machinery paint')
+            xa, xb = w - 0.005 - pr, w + 0.005 + pr
+            box(frame, xa, xb, o0 - fl, o1 + fl, head, 2.05 + fl, DOOR_GREY)                  # head
+            box(frame, xa, xb, o0 - fl, o1 + fl, -0.006, sill, DOOR_GREY)                    # sill
+            for a, b in ((o0 - fl + 0.004, c0), (c1, o1 + fl - 0.004)):                    # jambs
+                box(frame, xa + 0.003, xb - 0.003, a, b, sill - 0.01, head + 0.01, tint(DOOR_GREY, 0.96))
+            # the limit switch on the hinge jamb, high, on the leaf's side, and its cable up the frame
+            sw = part(f"{d['name']}, limit switch", 'Plastic', fine=True)
+            xs = (xb - 0.004) if s > 0 else (xa + 0.004)
+            box(sw, xs, xs + s * 0.045, o0 - fl + 0.008, o0 - fl + 0.050, 1.80, 1.89, srgb(0x5b6266))
+            box(sw, xs, xs + s * 0.012, o0 - fl + 0.022, o0 - fl + 0.036, 1.89, 2.05 + fl + 0.10, DARK)
+            # ---- the leaf
+            hx, hy = door_hinge(d)
+            near = w + s * (0.005 + pr + 0.003)
+            far = near + s * D['leaf']
+            ov = D['over']
+            leaf = part(f"{d['name']}, leaf", 'Machinery paint', mover=d['id'])
+            gear = part(f"{d['name']}, dogs and levers", 'Shaft steel', smooth=True, angle=40, mover=d['id'])
+            plates = part(f"{d['name']}, plates", 'Plastic', mover=d['id'], fine=True)
+            marks = part(f"{d['name']}, plate lettering", 'Marking', mover=d['id'], fine=True)
+            box(leaf, min(near, far), max(near, far), c0 - ov, c1 + ov, sill - ov, head + ov, DOOR_GREY)
+            for face in (far, near):
+                t = s if face == far else -s
+                a, b = sorted((face - t * 0.003, face + t * 0.012))
+                box(leaf, a, b, c0 + 0.07, c1 - 0.07, sill + 0.12, head - 0.12, tint(DOOR_GREY, 1.04))
+                # six dogs round the edge, and the lever in the middle of the free edge that works them together
+                for yy, sy in ((c0 + 0.015, -1), (c1 - 0.015, 1)):
+                    for hh in (sill + 0.22, (sill + head) / 2, head - 0.22):
+                        tube_(gear, (face - t * 0.004, yy, hh), (face + t * 0.03, yy, hh), 0.018, STEEL, 10)
+                        a, b = sorted((face + t * 0.012, face + t * 0.024))
+                        box(gear, a, b, min(yy, yy + sy * 0.075), max(yy, yy + sy * 0.075), hh - 0.014, hh + 0.014, STEEL, soft=False)
+                fy = c1 - 0.10
+                tube_(gear, (face + t * 0.008, fy, 1.05), (face + t * 0.05, fy, 1.05), 0.022, STEEL, 12)
+                G.rod(gear, [(face + t * 0.045, fy, F_ + 1.05), (face + t * 0.06, fy - 0.03, F_ + 1.05), (face + t * 0.06, fy - 0.28, F_ + 1.08)], 0.012, STEEL)
+                # its plate: what the door is and how it is to be kept
+                F = wall_face(face + t * 0.0115, t, (c0 + c1) / 2, 1.55)
+                G.slab(plates, F, -0.17, 0.17, -0.06, 0.07, 0.0, 0.0015, srgb(0x1f5aa6))
+                say(marks, F, 'WATERTIGHT DOOR  A-60', 0.024, 0.0, 0.025, 0.0017, WHITE, 0.32, 'the door\'s plate')
+                say(marks, F, 'KEEP CLOSED AT SEA', 0.019, 0.0, -0.012, 0.0017, WHITE, 0.32, 'the door\'s plate')
+                say(marks, F, d['tag'], 0.014, 0.0, -0.045, 0.0017, WHITE, 0.32, 'the door\'s plate')
+            # the hinges: blades from the leaf to the pins, the pins, and the lugs on the frame that carry them
+            hinge = part(f"{d['name']}, hinges", 'Shaft steel', smooth=True, angle=40)
+            for hh in (sill + 0.30, head - 0.30):
+                a, b = sorted((near + s * 0.004, far - s * 0.004))
+                box(leaf, a, b, hy - 0.004, c0 - ov + 0.08, hh - 0.035, hh + 0.035, tint(DOOR_GREY, 0.82), soft=False)
+                tube_(gear, (hx, hy, hh - 0.05), (hx, hy, hh + 0.05), 0.016, STEEL, 12)
+                for lh in (hh - 0.085, hh + 0.055):
+                    a, b = sorted((xb if s > 0 else xa, hx + s * 0.018))
+                    box(hinge, a, b, hy - 0.04, hy + 0.03, lh, lh + 0.03, tint(DOOR_GREY, 0.8), soft=False)
+            # the door closer high on the leaf by the hinges, on the side it opens to
+            a, b = sorted((far - s * 0.005, far + s * 0.055))
+            box(gear, a, b, c0 + 0.02, c0 + 0.30, head - 0.13, head - 0.06, srgb(0x2e3336))
+            # ---- the lamp over it that is lit while it is open: on the passage side for the main door, in the room for the
+            # escape door (both on the starboard face of their walls)
+            lamp_x = w - 0.005
+            lamp = part(f"{d['name']}, open lamp", 'Lit amber', smooth=True, angle=40, mover=f"{d['id']}-lamp", fine=True)
+            house = part(f"{d['name']}, lamp housing", 'Plastic', smooth=True, angle=40)
+            ly = (o0 + o1) / 2 + 0.30
+            tube_(house, (lamp_x + 0.002, ly, 2.30), (lamp_x - 0.05, ly, 2.30), 0.045, DARK, 16)
+            tube_(lamp, (lamp_x - 0.05, ly, 2.30), (lamp_x - 0.085, ly, 2.30), 0.036, AMBER, 16)
+            cap = part(f"{d['name']}, lamp lens", 'Lens', smooth=True, angle=40)
+            tube_(cap, (lamp_x - 0.049, ly, 2.30), (lamp_x - 0.082, ly, 2.30), 0.034, srgb(0xc98a3a), 16)
+
+
+def escape_trunk():
+    """The escape trunk on the port gallery: steel of 6 mm painted inside, 50 mm of mineral wool under sheet cladding on
+    the engine room side; a chequer plate floor; an emergency light and the way-out signs inside; its ladder and hatch are
+    the ship's (spec.LADDERS, built by hull_fittings; _escape_ladder when the control room is built alone)."""
+    T = E.TRUNK
+    x0, x1 = T['x']
+    a0, a1 = T['yard']
+    t = T['wall']
+    top = 2.595                                                         # into the main deck's plating, short of its top
+    with component(T['tag']):
+        steel = part('Escape trunk, walls', 'Machinery paint')
+        clad = part('Escape trunk, insulation cladding', 'Stainless')
+        floor = part('Escape trunk, floor', 'Floor plate')
+        # the outboard wall, and the after and forward walls that run to the control room's wall
+        box(steel, x1 - t, x1 - t + 0.008, a0 + 0.005, a1 - 0.005, -0.004, top, DOOR_GREY, soft=False)
+        box(clad, x1 - t + 0.005, x1, a0 + 0.003, a1 - 0.003, -0.007, top - 0.002, CLAD, soft=False)
+        box(steel, x0, x1 - 0.005, a0 + t - 0.008, a0 + t, -0.004, top, DOOR_GREY, soft=False)          # after wall
+        box(clad, x0 + 0.002, x1 - 0.006, a0, a0 + t - 0.005, -0.007, top - 0.002, CLAD, soft=False)
+        box(steel, x0, x1 - 0.005, a1 - t, a1 - t + 0.008, -0.004, top, DOOR_GREY, soft=False)          # forward wall
+        box(clad, x0 + 0.002, x1 - 0.006, a1 - t + 0.005, a1, -0.007, top - 0.002, CLAD, soft=False)
+        box(floor, x0 + 0.006, x1 - t + 0.004, a0 + t - 0.004, a1 - t + 0.004, -0.009, 0.012, PLATE_GREY, soft=False)
+        # the cladding's seams and its bands, outside
+        seam = part('Escape trunk, cladding bands', 'Stainless', fine=True)
+        for hh in (0.6, 1.3, 2.0):
+            box(seam, x1 - 0.001, x1 + 0.004, a0 + 0.006, a1 - 0.006, hh, hh + 0.025, tint(CLAD, 0.86), soft=False)
+        # the emergency light: high on its after wall, lit by the emergency switchboard (a lamp of its own lit always)
+        lt = part('Escape trunk, emergency light', 'Lamp diffuser', smooth=True, angle=40)
+        body = part('Escape trunk, emergency light body', 'Plastic', smooth=True, angle=40)
+        box(body, 7.85, 8.25, a0 + t - 0.003, a0 + t + 0.07, 2.28, 2.40, srgb(0xeeeeea))
+        box(lt, 7.87, 8.23, a0 + t + 0.068, a0 + t + 0.08, 2.295, 2.385, srgb(0xfff5e0), soft=False)
+        # signs: inside, the way out and up; outside, keep clear
+        signs = part('Escape trunk, signs', 'Plastic', fine=True)
+        marks = part('Escape trunk, sign lettering', 'Marking', fine=True)
+        F = wall_face(x1 - t + 0.0005, -1, (a0 + a1) / 2, 1.70)
+        G.slab(signs, F, -0.28, 0.28, -0.10, 0.10, 0.0, 0.0015, srgb(0x00843d))
+        say(marks, F, 'ESCAPE TRUNK', 0.040, 0.0, 0.035, 0.0017, WHITE, 0.52, 'the trunk\'s sign')
+        say(marks, F, 'UP TO MAIN DECK', 0.028, 0.0, -0.020, 0.0017, WHITE, 0.52, 'the trunk\'s sign')
+        signs.polygon([F.at(u, v, 0.0019) for u, v in ((0.0, -0.045), (-0.030, -0.075), (0.030, -0.075))], WHITE)
+        O = wall_face(x1 - 0.0005, 1, (a0 + a1) / 2, 1.55)
+        G.slab(signs, O, -0.30, 0.30, -0.08, 0.08, 0.0, 0.0015, srgb(0x00843d))
+        say(marks, O, 'ECR ESCAPE TRUNK', 0.036, 0.0, 0.02, 0.0017, WHITE, 0.56, 'the trunk\'s sign outside')
+        say(marks, O, 'KEEP CLEAR', 0.026, 0.0, -0.035, 0.0017, WHITE, 0.56, 'the trunk\'s sign outside')
+
+
+def _alone():
+    """Is the control room built without the ship's fittings (a trial, or the rooms file, rooms.sh)? Then it carries its
+    own escape ladder and hatch, which the ship's build gives with her other ladders."""
+    argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    opt = dict(zip(argv[::2], argv[1::2]))
+    return bool(opt.get('--only')) and 'hull_fittings' not in opt['--only'].split(',')
+
+
+def _ladder():
+    return next(l for l in SP.LADDERS if l['id'] == 'ladder-ecr-escape')
+
+
+def _escape_ladder():
+    if not _alone():
+        return []
+    import hull_fittings as HF
+    keep = SP.LADDERS
+    SP.LADDERS = (_ladder(),)
+    try:
+        return HF.ladders()
+    finally:
+        SP.LADDERS = keep
+
+
+def ways():
+    if not _alone():
+        return []
+    import hull_fittings as HF
+    keep = SP.LADDERS
+    SP.LADDERS = (_ladder(),)
+    try:
+        return HF.ways()
+    finally:
+        SP.LADDERS = keep
+
+
+def ventilation():
+    """
+    The room's air: the packaged air conditioner on the port gallery (HVC-61) with its fresh air hood and filter, its
+    condenser's grille, its panel; the supply up from it and in through the port wall at the deckhead, through its fire
+    damper (HVC-62), along the room under the deckhead in a round galvanised duct of 315 mm to three square diffusers; the
+    return through a grille high in the port wall and its fire damper (HVC-63) down to the unit; the pressure relief
+    damper over the inboard door (HVC-64).
+    """
+    x0, x1, a0, a1, h0, h1 = E.AIRCON['box']
+    S_, R_ = E.SUPPLY, E.RETURN
+    with component(E.AIRCON['tag']):
+        body = part('ECR air conditioner, cabinet', 'Marine enamel')
+        base = part('ECR air conditioner, base frame', 'Machinery paint')
+        grille = part('ECR air conditioner, grilles', 'Black anodised')
+        fit = part('ECR air conditioner, fittings', 'Plastic', smooth=True, angle=40, fine=True)
+        box(base, x0 + 0.02, x1 - 0.02, a0 + 0.02, a1 - 0.02, -0.004, 0.08, DARK)
+        box(body, x0, x1, a0, a1, 0.08, h1, UNIT)
+        # its panels: a seam every 0.45 m along it, screws at their corners
+        for k in range(1, 3):
+            yy = a0 + k * (a1 - a0) / 3
+            box(body, x0 - 0.003, x0 + 0.002, yy - 0.003, yy + 0.003, 0.10, h1 - 0.02, tint(UNIT, 0.8), soft=False)
+        # the condenser's discharge grille on its outboard side, which gives its heat to the engine room
+        for j in range(14):
+            hh = 0.30 + j * 0.075
+            box(grille, x1 - 0.004, x1 + 0.012, a0 + 0.10, a1 - 0.10, hh, hh + 0.035, srgb(0x2b2f31), soft=False)
+        # the fresh air hood on its after end, low: a louvred hood, the filter behind it, and the closing flap's handle
+        box(body, x0 + 0.12, x1 - 0.12, a0 - 0.16, a0 + 0.004, 0.22, 0.82, tint(UNIT, 0.95))
+        for j in range(7):
+            hh = 0.26 + j * 0.075
+            box(grille, x0 + 0.15, x1 - 0.15, a0 - 0.172, a0 - 0.158, hh, hh + 0.04, srgb(0x2b2f31), soft=False)
+        tube_(fit, (x0 + 0.06, a0 - 0.05, 0.52), (x0 + 0.06, a0 - 0.05, 0.705), 0.012, RED, 10)
+        box(fit, x0 + 0.040, x0 + 0.08, a0 - 0.07, a0 + 0.002, 0.70, 0.72, RED, soft=False)
+        # its control panel on the after end, high: a display and the run, stop and fault lamps
+        AF = Face(((x0 + x1) / 2, a0 - 0.001, 1.30), (-1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
+        panel = part('ECR air conditioner, panel', 'Plastic', fine=True)
+        marks = part('ECR air conditioner, lettering', 'Marking', fine=True)
+        G.slab(panel, AF, -0.22, 0.22, -0.10, 0.20, 0.0, 0.006, srgb(0x2c3236))
+        G.slab(panel, AF, -0.18, 0.02, 0.06, 0.16, 0.006, 0.008, srgb(0x9fe0a0))
+        for k, col in enumerate((srgb(0x2f8f4f), RED, srgb(0xd99a1e))):
+            G.stud(panel, AF, 0.07 + k * 0.05, 0.11, 0.006, 0.018, 0.012, col, 12)
+        say(marks, AF, 'HVC-61  ECR AIR CONDITIONING', 0.018, 0.0, -0.035, 0.0075, WHITE, 0.42, 'the unit\'s panel')
+        say(marks, AF, f"{E.AIRCON['kw']} kW COOLING  {E.AIRCON['flow']} m3/h  230 V 60 Hz", 0.012, 0.0, -0.07, 0.0075, WHITE, 0.42, 'the unit\'s panel')
+        plate = part('ECR air conditioner, plate', 'Stainless', fine=True)
+        BF = Face((x0 - 0.001, (a0 + a1) / 2, 1.45), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), (-1.0, 0.0, 0.0))
+        nameplate(plate, marks, BF, 0.0, 0.0, ('HVC-61  JOHANSSON SHIPYARD', 'REFIT 2026  R407C  230 V', 'STOPS WITH ER FANS'), w=0.16, h=0.04)
+        warning(plate, BF, 0.0, -0.10, 0.05)
+    # ---- the supply: up from the unit, in at the port wall under the deckhead, along the room
+    r, hs, ys = S_['r'], S_['h'], S_['yard']
+    xu = 8.275                                                          # where it rises from the unit
+    with component(S_['damper']):
+        duct = part('ECR ventilation, ducts', 'Zinc', smooth=True, angle=40)
+        tube_(duct, (S_['x_end'], ys, hs), (xu, ys, hs), r, ZINC, 24)
+        tube_(duct, (xu, ys, h1 - 0.03), (xu, ys, hs), r, ZINC, 24, caps=(False, True))
+        duct.ball(G.Q(xu, ys, F_ + hs), r, ZINC)                         # the elbow
+        # the joints: a flange every 1.5 m, and where it passes the wall a steel collar each side
+        for xj in (2.9, 4.6, 5.5, 6.9):
+            tube_(duct, (xj - 0.012, ys, hs), (xj + 0.012, ys, hs), r + 0.012, tint(ZINC, 0.9), 24)
+        for xc in (E.X1 - 0.07, E.X1 + 0.02):
+            tube_(duct, (xc, ys, hs), (xc + 0.05, ys, hs), r + 0.022, srgb(0x6f7678), 24)
+        # the fire damper outside the wall: its casing, the actuator and the access cover; its plate
+        fd = part('ECR ventilation, fire dampers', 'Machinery paint', smooth=True, angle=40)
+        act = part('ECR ventilation, damper actuators', 'Plastic', smooth=True, angle=40)
+        tube_(fd, (E.X1 + 0.09, ys, hs), (E.X1 + 0.44, ys, hs), r + 0.035, srgb(0x9aa0a2), 24)
+        box(act, E.X1 + 0.18, E.X1 + 0.36, ys - 0.07, ys + 0.07, hs + r + 0.03, hs + r + 0.03 + 0.03, srgb(0x2b2f31))
+        box(act, E.X1 + 0.20, E.X1 + 0.24, ys + 0.07, ys + 0.10, hs + r + 0.035, hs + r + 0.055, RED)
+        # three diffusers hung under it: a neck and a square plate with its rings of louvres
+        dif = part('ECR ventilation, diffusers', 'Marine enamel', smooth=True, angle=30)
+        hang = part('ECR ventilation, hangers', 'Shaft steel', smooth=True, angle=40)
+        sz = S_['size'] / 2
+        for xd in S_['diffusers']:
+            box(dif, xd - 0.10, xd + 0.10, ys - 0.10, ys + 0.10, hs - r - 0.065, hs - r + 0.02, tint(WHITE, 0.95), soft=False)
+            box(dif, xd - sz, xd + sz, ys - sz, ys + sz, hs - r - 0.10, hs - r - 0.06, WHITE)
+            louv = part('ECR ventilation, diffuser louvres', 'Plastic', fine=True)
+            for j, k in enumerate((0.06, 0.11, 0.16)):
+                box(louv, xd - sz + k, xd + sz - k, ys - sz + k, ys + sz - k, hs - r - 0.104 - 0.004 * j, hs - r - 0.098 + 0.003 * j, srgb(0xd8d6ce), soft=False)
+        for xh in (1.8, 3.3, 5.0, 6.6):
+            tube_(hang, (xh, ys, hs + r - 0.01), (xh, ys, 2.594), 0.006, STEEL, 8)
+            box(hang, xh - 0.02, xh + 0.02, ys - r - 0.01, ys + r + 0.01, hs + r - 0.002, hs + r + 0.006, STEEL, soft=False)
+    # ---- the return: a grille high in the port wall, through the wall and its damper, down into the unit
+    ya, yb = R_['yard']
+    ha, hb = R_['h']
+    with component(R_['damper']):
+        duct = part('ECR ventilation, ducts', 'Zinc', smooth=True, angle=40)
+        box(duct, E.X1 - 0.003, 8.29, ya, yb, ha, hb, ZINC, soft=False)
+        box(duct, 8.02, 8.30, ya + 0.003, yb - 0.003, h1 - 0.03, hb - 0.008, ZINC, soft=False)
+        fd = part('ECR ventilation, fire dampers', 'Machinery paint', smooth=True, angle=40)
+        act = part('ECR ventilation, damper actuators', 'Plastic', smooth=True, angle=40)
+        box(fd, E.X1 + 0.08, E.X1 + 0.42, ya - 0.03, yb + 0.03, ha - 0.03, hb + 0.03, srgb(0x9aa0a2))
+        box(act, E.X1 + 0.16, E.X1 + 0.34, (ya + yb) / 2 - 0.07, (ya + yb) / 2 + 0.07, hb + 0.03, hb + 0.06, srgb(0x2b2f31))
+        box(act, E.X1 + 0.18, E.X1 + 0.22, (ya + yb) / 2 + 0.07, (ya + yb) / 2 + 0.10, hb + 0.035, hb + 0.055, RED)
+        gr = part('ECR ventilation, grilles', 'Marine enamel')
+        bl = part('ECR ventilation, grille blades', 'Plastic', fine=True)
+        F = PORT_WALL(ya, ha)
+        G.slab(gr, F, 0.0, yb - ya, 0.0, hb - ha, -0.001, 0.012, WHITE)
+        for k in range(8):
+            v = 0.025 + k * (hb - ha - 0.05) / 7
+            G.slab(bl, F, 0.02, yb - ya - 0.02, v - 0.006, v + 0.006, 0.012, 0.016, srgb(0xd8d6ce))
+    # ---- the pressure relief damper over the inboard door
+    ya, yb = E.RELIEF['yard']
+    ha, hb = E.RELIEF['h']
+    with component(E.RELIEF['tag']):
+        gr = part('ECR ventilation, grilles', 'Marine enamel')
+        bl = part('ECR ventilation, grille blades', 'Plastic', fine=True)
+        F = IN_WALL(yb, ha)
+        G.slab(gr, F, 0.0, yb - ya, 0.0, hb - ha, -0.001, 0.010, WHITE)
+        for k in range(5):
+            v = 0.02 + k * (hb - ha - 0.04) / 4
+            G.slab(bl, F, 0.015, yb - ya - 0.015, v - 0.005, v + 0.005, 0.010, 0.014, srgb(0xd8d6ce))
+    # the dampers' plates, on the gallery side
+    marks = part('ECR ventilation, plate lettering', 'Marking', fine=True)
+    plates = part('ECR ventilation, plates', 'Plastic', fine=True)
+    for tag, yy, hh in ((S_['damper'], ys, hs - r - 0.08), (R_['damper'], (R_['yard'][0] + R_['yard'][1]) / 2, R_['h'][0] - 0.08)):
+        with component(tag):
+            F = wall_face(E.X1 + 0.0045, 1, yy, hh)
+            G.slab(plates, F, -0.10, 0.10, -0.025, 0.025, 0.0, 0.0015, srgb(0xc8102e))
+            say(marks, F, f'FIRE DAMPER {tag}', 0.016, 0.0, 0.0, 0.0017, WHITE, 0.18, 'the damper\'s plate')
 
 def build():
     bad = E.wrong()
@@ -1270,4 +1588,7 @@ def build():
     furniture()
     chairs()
     details()
-    return list(_parts.values())
+    doors()
+    escape_trunk()
+    ventilation()
+    return list(_parts.values()) + _escape_ladder()

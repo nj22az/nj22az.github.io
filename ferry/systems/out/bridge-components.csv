@@ -90,7 +90,7 @@ ALM-01,Machinery alarm panel,ALM,Wheelhouse,25,1.0,DC1 11,,AMS,,1.05,17.0,40.49,
 ALM-02,Bridge watch alarm,ALM,Wheelhouse,15,1.0,DC1 11,,NMEA PA-GA WATCH,,0.88,17.0,40.33,built,,typical,,,"Asks the watch to press a button every few minutes at night. Unanswered, it calls the master's cabin, then the general alarm."
 ALM-04,"Watch alarm reset, chart table",ALM,Wheelhouse,,,,,WATCH,,-1.05,17.18,37.645,built,,,,,A reset button at the chart table.
 ALM-05,Camera monitor,ALM,Wheelhouse,40,1.0,BD1 6,,CCTV,,1.1,18.18,40.535,built,,typical,,,"Four cameras on one screen: the bow ramp, the car deck, the stern and the engine room."
-ALM-06,"Ramp, hatch and watertight door panel",ALM,Wheelhouse,20,1.0,DC1 11,,DOORS,,-1.1,17.0,40.33,built,,typical,B098,,"A lamp for the bow ramp, each hatch and each of the five watertight doors: green when shut and secured, red when not."
+ALM-06,"Ramp, hatch and watertight door panel",ALM,Wheelhouse,20,1.0,DC1 11,,DOORS,,-1.1,17.0,40.33,built,,typical,B098,,"A lamp for the bow ramp, each hatch and each of the five watertight doors below the car deck and the engine control room's two: green when shut and secured, red when not."
 ALM-07,Camera recorder,ALM,Wheelhouse,40,1.0,BD1 6,,CCTV,,1.48,16.49,40.745,built,"inside the console, port bay",typical,,,Records the cameras.
 FIR-01,Fire detection panel,FIR,Wheelhouse,60,1.0,ESB fire detection,LB fire detection,PA-GA FIRE-1,,0.94,17.2,37.645,built,,typical,B090,10CSA,"The addressable fire detection panel: it names the detector that has answered, sounds the bells, and after two minutes unaccepted, the general alarm. It has a standby battery of its own."
 FIR-02,Manual call point,FIR,Wheelhouse,,,,,FIRE-1,,0.56,17.32,37.645,built,,,B022,,Break the glass to give the alarm.
