@@ -36,3 +36,16 @@ The owner: "Add quick buttons so I can travel to the engine room quickly". Three
 (`aft-passage`, the way from the engine room to the steering gear). All targets are spaces of the current data; the new
 engine room and ECR furniture from PRs 431/432 shows in them once the owner runs `make.sh` and pushes `ferry/data`.
 `ferry/checks/quick.cjs` tests the icon (from outside and from the wheelhouse) and the link: all passed, desktop and phone.
+
+## 10 December 2026, later: smart buttons
+
+The owner: "Didn't you build the control room? Use intelligent buttons only show the buttons I need". Done:
+- The quick travel panel now shows only the places for where one is (`areaHere()` in `app.js`, areas in `AREAS`, places
+  in `PLACES`). Outside: wheelhouse, engine control room, engine room, stern ramp, car deck, crew mess. In the engine
+  room: its nine rooms with the control room first, then Bridge / Crew mess / Car deck. On the bridge: its rooms, then
+  Engine control room / Crew mess / Car deck. "All places" opens the full list of 36.
+- "Go to the control room" (`?aboard=ecr`) is under her name beside the bridge, engine room and stern ramp.
+- The toolbar is trimmed: the separate engine icon is gone (the panel and the link replace it) and on foot the old
+  "Go to" list icon is hidden; its select stays in the page for the boarding links and `checks/travel.cjs`.
+- The ECR is the space `machinery:ecr` of the current data; its furniture from PR 431 shows after `make.sh`.
+`ferry/checks/quick.cjs` rewritten for this: all passed on desktop and phone.

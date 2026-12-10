@@ -1769,42 +1769,45 @@ function travelTo(value) {
 }
 travel.addEventListener('change', () => { travelTo(travel.value); travel.value = ''; travel.blur(); });
 /**
- * Quick travel buttons (the owner, 9 December 2026: "I need quick travel buttons in the Chisum"). The places one goes to
- * most, a press each, from the outside view or on foot: a press puts one aboard, on foot, in that place. Each button names
- * the rooms that may stand for it, first found first: a place that is not built in her file yet is left out, and comes by
- * itself when it is (the electrical workshop is the inboard half of the engine store until it is built as its own room).
+ * Quick travel buttons (the owner, 9 December 2026: "I need quick travel buttons in the Chisum"; 10 December: "Add quick
+ * buttons so I can travel to the engine room quickly", then "Use intelligent buttons only show the buttons I need").
+ * The panel shows only what fits where one is: in the engine room its rooms (the control room first) and a way up; on the
+ * bridge its rooms and the way below; outside the few places one goes to most. "All places" opens the whole list.
+ * Each place names the rooms that may stand for it, first found first: a place not built in her file yet is left out, and
+ * comes by itself when it is (the electrical workshop is the inboard half of the engine store until it is its own room).
  */
-const QUICK = [
-  ['Engine room', [
-    ['Engine room', 'machinery:engine-room'], ['Engine room platform', 'machinery:er-platform'],
-    ['Engine control room', 'machinery:ecr'], ['Main switchboard room', 'machinery:switchboard-room'],
-    ['Auxiliary engine room', 'machinery:aux-engine-room'],
-    ['Electrical workshop', 'machinery:electrical-workshop', 'machinery:engine-store'], ['Engine workshop', 'machinery:workshop'],
-    ['Shaft space', 'machinery:shaft-space', 'machinery:aft-passage'], ['Steering gear', 'machinery:steering-gear'],
-    ['Engine room entrance', 'main:er-entrance'], ['Hydraulic pump room', 'main:hydraulic-room'],
-    ['Bow thruster room', 'machinery:thruster-room'], ['Forward pump room', 'machinery:pump-room'],
-  ]],
-  ['Bridge and officers', [
-    ['Wheelhouse', 'bridge:wheelhouse'], ['Chart room', 'bridge:chart-room'], ['Radio room', 'officers:radio-room'],
-    ["Master's suite", 'officers:master'], ["Chief engineer's suite", 'officers:chief-engineer'],
-    ['Emergency generator', 'officers:eg-room'], ['Compass deck', 'top:compass-deck'],
-  ]],
-  ['Cargo', [
-    ['Car deck', 'main:vehicle-deck'], ['Stern ramp', 'main:stern-ramp'], ['Upper trailer deck', 'upper:trailer-deck'],
-    ['Lower hold', 'machinery:lower-hold'],
-  ]],
-  ['Accommodation', [
-    ['Crew mess', 'upper:crew-mess'], ['Galley', 'upper:galley'], ["Officers' mess", 'upper:officers-mess'],
-    ["Drivers' lounge", 'upper:drivers-lounge'], ["Crew's lounge", 'upper:crew-lounge'], ['Hospital', 'upper:hospital'],
-    ["Ship's office", 'upper:ship-office'], ['Crew cabins', 'boat:crew-cabin-p1'],
-  ]],
-  ['On deck', [
-    ['Lifeboats', 'boat:boat-deck-p'], ['Forecastle', 'upper:forecastle'], ['Helicopter deck', 'upper:helideck'],
-    ['After mooring', 'main:aft-mooring-p'],
-  ]],
+const PLACES = {
+  ecr: ['Engine control room', 'machinery:ecr'], 'engine-room': ['Engine room', 'machinery:engine-room'],
+  platform: ['Engine room platform', 'machinery:er-platform'], msb: ['Main switchboard room', 'machinery:switchboard-room'],
+  aux: ['Auxiliary engine room', 'machinery:aux-engine-room'],
+  'el-ws': ['Electrical workshop', 'machinery:electrical-workshop', 'machinery:engine-store'], 'eng-ws': ['Engine workshop', 'machinery:workshop'],
+  shaft: ['Shaft space', 'machinery:shaft-space', 'machinery:aft-passage'], steering: ['Steering gear', 'machinery:steering-gear'],
+  'er-entrance': ['Engine room entrance', 'main:er-entrance'], hydraulic: ['Hydraulic pump room', 'main:hydraulic-room'],
+  thruster: ['Bow thruster room', 'machinery:thruster-room'], 'pump-room': ['Forward pump room', 'machinery:pump-room'],
+  wheelhouse: ['Wheelhouse', 'bridge:wheelhouse'], chart: ['Chart room', 'bridge:chart-room'], radio: ['Radio room', 'officers:radio-room'],
+  master: ["Master's suite", 'officers:master'], chief: ["Chief engineer's suite", 'officers:chief-engineer'],
+  eg: ['Emergency generator', 'officers:eg-room'], compass: ['Compass deck', 'top:compass-deck'],
+  'car-deck': ['Car deck', 'main:vehicle-deck'], ramp: ['Stern ramp', 'main:stern-ramp'], 'upper-deck': ['Upper trailer deck', 'upper:trailer-deck'],
+  hold: ['Lower hold', 'machinery:lower-hold'],
+  mess: ['Crew mess', 'upper:crew-mess'], galley: ['Galley', 'upper:galley'], 'officers-mess': ["Officers' mess", 'upper:officers-mess'],
+  'drivers-lounge': ["Drivers' lounge", 'upper:drivers-lounge'], 'crew-lounge': ["Crew's lounge", 'upper:crew-lounge'],
+  hospital: ['Hospital', 'upper:hospital'], office: ["Ship's office", 'upper:ship-office'], cabins: ['Crew cabins', 'boat:crew-cabin-p1'],
+  lifeboats: ['Lifeboats', 'boat:boat-deck-p'], forecastle: ['Forecastle', 'upper:forecastle'], helideck: ['Helicopter deck', 'upper:helideck'],
+  mooring: ['After mooring', 'main:aft-mooring-p'],
+};
+/** The parts of her, each with the places shown there (`near`) and the rest of its places (only under "All places"). */
+const AREAS = [
+  { id: 'engine', title: 'Engine room', near: ['ecr', 'engine-room', 'platform', 'msb', 'aux', 'el-ws', 'eng-ws', 'shaft', 'steering'],
+    more: ['er-entrance', 'hydraulic', 'thruster', 'pump-room'], away: 'ecr' },
+  { id: 'bridge', title: 'Bridge and officers', near: ['wheelhouse', 'chart', 'radio', 'master', 'chief', 'eg'], more: ['compass'], away: 'wheelhouse' },
+  { id: 'house', title: 'Accommodation', near: ['mess', 'galley', 'officers-mess', 'drivers-lounge', 'crew-lounge', 'hospital', 'office', 'cabins'], more: [], away: 'mess' },
+  { id: 'cargo', title: 'Cargo and decks', near: ['car-deck', 'ramp', 'upper-deck', 'hold', 'lifeboats', 'forecastle'], more: ['helideck', 'mooring'], away: 'car-deck' },
 ];
-const goBox = $('#go');
-/** The room a button stands for: the first of its names that her file has, as `room:deck:space`, or null. */
+/** From outside: the places one goes to most. */
+const OUTSIDE = ['wheelhouse', 'ecr', 'engine-room', 'ramp', 'car-deck', 'mess'];
+const goBox = $('#go'), goLabel = $('#go-label');
+let goAll = false;
+/** The room a place stands for: the first of its names that her file has, as `room:deck:space`, or null. */
 function quickRoom(names) {
   for (const n of names) {
     const [deckId, spaceId] = n.split(':'), deck = decks.find(d => d.id === deckId);
@@ -1812,32 +1815,68 @@ function quickRoom(names) {
   }
   return null;
 }
+const placeRoom = id => PLACES[id] && quickRoom(PLACES[id].slice(1));
+/** The part of her one stands in, on foot: by the room, else by the deck and how far aft or forward one is. */
+function areaHere() {
+  if (!walk) return null;
+  const here = `${walk.deck}:${walk.space}`;
+  for (const a of AREAS) if ([...a.near, ...a.more].some(id => PLACES[id].slice(1).includes(here))) return a.id;
+  if (['bridge', 'top', 'officers'].includes(walk.deck)) return 'bridge';
+  if (walk.deck === 'machinery' && walk.pos.z < -15) return 'engine';
+  if (['upper', 'boat'].includes(walk.deck) && walk.pos.z > 17 && walk.pos.z < 42) return 'house';
+  return 'cargo';
+}
+function quickButton(id, label) {
+  const room = placeRoom(id);
+  if (!room) return null;
+  const b = el('button', { type: 'button', className: 'btn' }, label || PLACES[id][0]);
+  b.dataset.room = room;
+  if (walk && room === `room:${walk.deck}:${walk.space}`) b.setAttribute('aria-current', 'true');
+  return b;
+}
+function quickRow(title, ids, labels = {}) {
+  const row = el('div', { className: 'row' });
+  for (const id of ids) { const b = quickButton(id, labels[id]); if (b) row.append(b); }
+  if (row.children.length) goBox.append(el('h3', {}, title), row);
+}
+/** Fill the panel for where one is now. */
 function fillQuick() {
   goBox.replaceChildren();
-  for (const [title, places] of QUICK) {
-    const row = el('div', { className: 'row' });
-    for (const [name, ...names] of places) {
-      const room = quickRoom(names);
-      if (!room) continue;
-      const b = el('button', { type: 'button', className: 'btn' }, name);
-      b.dataset.room = room;
-      row.append(b);
-    }
-    if (row.children.length) goBox.append(el('h3', {}, title), row);
+  const here = areaHere();
+  if (goAll) {
+    goLabel.textContent = 'Quick travel: all places';
+    for (const a of AREAS) quickRow(a.title, [...a.near, ...a.more]);
+  } else if (!here) {
+    goLabel.textContent = 'Quick travel: go aboard to';
+    quickRow('Where to', OUTSIDE);
+  } else {
+    const area = AREAS.find(a => a.id === here);
+    goLabel.textContent = `Quick travel · you are in: ${area.title.toLowerCase()}`;
+    quickRow('Here', area.near);
+    const away = AREAS.filter(a => a.id !== here).map(a => a.away);
+    quickRow('Elsewhere', away, { ecr: 'Engine control room', wheelhouse: 'Bridge', mess: 'Crew mess', 'car-deck': 'Car deck' });
   }
+  const all = el('button', { type: 'button', className: 'btn all' }, goAll ? 'Fewer places' : 'All places');
+  all.setAttribute('aria-pressed', String(goAll));
+  goBox.append(el('div', { className: 'row foot' }, all));
 }
 /** Go to a place by its button's room: aboard first if one is outside, then there. */
 function quickGo(room) {
+  if (!room) return false;
   if (!walk) enterWalk();
   if (!walk) return false;
   const went = travelTo(room);
-  for (const b of goBox.querySelectorAll('.btn')) b.setAttribute('aria-current', String(went && b.dataset.room === room));
-  if (went) showFn(null, false);
+  if (went) { goAll = false; showFn(null, false); }
   return went;
 }
-/** The engine room in one tap (the owner, 10 December 2026: "Add quick buttons so I can travel to the engine room quickly"). */
-$('#fn-er').addEventListener('click', () => quickGo(quickRoom(['machinery:engine-room'])));
-goBox.addEventListener('click', e => { const b = e.target.closest('.btn[data-room]'); if (b) quickGo(b.dataset.room); });
+goBox.addEventListener('click', e => {
+  const b = e.target.closest('.btn');
+  if (!b) return;
+  if (b.classList.contains('all')) { goAll = !goAll; fillQuick(); return; }
+  if (b.dataset.room) quickGo(b.dataset.room);
+});
+// The panel is filled anew each time it is opened, for where one is then.
+$('#fn-go').addEventListener('click', () => fillQuick());
 $('#deck-up').addEventListener('click', () => hopDeck(1));
 $('#deck-down').addEventListener('click', () => hopDeck(-1));
 

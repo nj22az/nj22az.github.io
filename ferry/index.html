@@ -122,7 +122,6 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); fon
   --i-home: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11.5 12 4l9 7.5'/%3E%3Cpath d='M5.5 10v10h13V10'/%3E%3Cpath d='M10 20v-5.5h4V20'/%3E%3C/svg%3E");
   --i-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='5' cy='12' r='1.5' fill='black'/%3E%3Ccircle cx='12' cy='12' r='1.5' fill='black'/%3E%3Ccircle cx='19' cy='12' r='1.5' fill='black'/%3E%3C/svg%3E");
   --i-help: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.3 9.2a2.8 2.8 0 1 1 4.2 2.5c-.9.6-1.5 1.1-1.5 2.3'/%3E%3Cpath d='M12 17.2v.3'/%3E%3C/svg%3E");
-  --i-engine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 8h9l2 3h2.5v5H18l-2 3H8l-2-3H3.5v-5H6z'/%3E%3Cpath d='M9 8V5.5h5V8'/%3E%3Cpath d='M10 13.5h4'/%3E%3C/svg%3E");
   --i-go: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 11 20.5 3.5 13 20.5l-2-7.5z'/%3E%3C/svg%3E");
   --i-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21.5s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0c0 5 6.5 11 6.5 11z'/%3E%3Ccircle cx='12' cy='10.3' r='2.3'/%3E%3C/svg%3E");
   --i-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V8'/%3E%3Cpath d='M6.5 13 12 7.5l5.5 5.5'/%3E%3Cpath d='M5 3.5h14'/%3E%3C/svg%3E");
@@ -190,6 +189,10 @@ body.walking #walk { --i: var(--i-exit) !important; }
 #go .row { display: flex; flex-wrap: wrap; gap: 6px; }
 #go .btn { min-height: 44px; padding: 0 12px; font-size: 14px; }
 #go .btn[aria-current=true] { border-color: var(--accent); color: var(--accent); }
+#go .row.foot { margin-top: 8px; }
+#go .btn.all { background: transparent; color: var(--muted); }
+/* The long list of every deck and room gives way to the quick travel panel's own "All places". */
+body.walking label#travel-pin { display: none !important; }
 #bar output { align-self: stretch; font-size: 13px; color: var(--ink); }
 /* The X-ray's legend: each colour, what it carries, how much of it there is. It stands at the top on the left, under her name. */
 body.xray #view { background: radial-gradient(120% 90% at 40% 35%, #1c262b, #0c1114); }
@@ -298,6 +301,7 @@ body.walking header.title h1, body.walking header.title a { color: #fff; text-sh
   <nav id="boarding" class="boarding orbit-only" aria-label="Boarding shortcuts">
     <a href="?aboard=bridge" data-boarding="bridge" data-room="room:bridge:wheelhouse">Go to the bridge</a>
     <a href="?aboard=engine" data-boarding="engine" data-room="room:machinery:engine-room">Go to the engine room</a>
+    <a href="?aboard=ecr" data-boarding="ecr" data-room="room:machinery:ecr">Go to the control room</a>
     <a href="?aboard=ramp" data-boarding="ramp" data-room="room:main:stern-ramp" aria-describedby="boarding-note">Go to the stern ramp</a>
   </nav>
   <p id="boarding-note" class="boarding-note orbit-only">You can lower and raise the stern ramp.</p>
@@ -339,7 +343,7 @@ body.walking header.title h1, body.walking header.title a { color: #fff; text-sh
   <div id="desk">
     <!-- Quick travel: one press puts one on foot in a named place aboard (app.js: QUICK). -->
     <div class="grp go" data-fn="go" role="group" aria-label="Quick travel" hidden>
-      <span class="lbl">Quick travel</span>
+      <span class="lbl" id="go-label">Quick travel</span>
       <div id="go"></div>
     </div>
     <div class="grp" data-fn="decks" role="group" aria-label="Decks: lift them apart" hidden>
@@ -389,13 +393,12 @@ body.walking header.title h1, body.walking header.title a { color: #fff; text-sh
     <button type="button" class="ico orbit-only" id="fn-afloat" aria-pressed="true" style="--i: var(--i-sea)" title="Afloat, or in dock to see her bottom">Afloat</button>
     <span id="worked"></span>
     <button type="button" class="ico walk-only" id="climb" style="--i: var(--i-ladder)" title="Ladder" hidden>Ladder</button>
-    <label class="ico walk-only" style="--i: var(--i-pin)" title="Go to a deck or a room">
+    <label class="ico walk-only" id="travel-pin" style="--i: var(--i-pin)" title="Go to a deck or a room">
       <select id="travel" aria-label="Go to a deck or a room"><option value="">Go to</option></select>
     </label>
     <button type="button" class="ico walk-only" id="deck-down" style="--i: var(--i-down)" title="Deck below (Q)">Deck below</button>
     <button type="button" class="ico walk-only" id="deck-up" style="--i: var(--i-up)" title="Deck above (E)">Deck above</button>
     <button type="button" class="ico" id="fn-xray" aria-pressed="false" style="--i: var(--i-bolt)" title="X-ray: her wiring, through her structure">X-ray</button>
-    <button type="button" class="ico" id="fn-er" style="--i: var(--i-engine)" title="To the engine room, in one tap">Engine room</button>
     <button type="button" class="ico" id="fn-go" data-open="go" aria-expanded="false" style="--i: var(--i-go)" title="Quick travel: the bridge, the engine room and more">Quick travel</button>
     <button type="button" class="ico" id="walk" aria-pressed="false" style="--i: var(--i-walk)" title="Walk aboard">Walk aboard</button>
     <button type="button" class="ico orbit-only" id="home" style="--i: var(--i-home)" title="Reset view">Reset view</button>
