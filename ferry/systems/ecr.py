@@ -67,14 +67,15 @@ NODES = {
     'MIMIC': at(mid(*E.MIMIC['box'][:2]), E.A0 + 0.10, E.MIMIC['box'][5]),
     'FIRE': at(E.X0 + 0.05, mid(*E.FIRE_PANEL['box'][2:4]), E.FIRE_PANEL['box'][5]),
     'EXCH': at(E.X0 + 0.05, mid(*E.EXCHANGE['box'][2:4]), E.EXCHANGE['box'][5]),
-    'HVC': at(E.X1 - 0.05, mid(*E.AIRCON['box'][2:4]), TRAY),
+    'HVC': at(E.X1 - 0.05, mid(*E.RETURN['yard']), TRAY),               # through the port wall by the return grille, to the unit outside
+    'ESC': at(E.X1 - 0.05, mid(*E.ROOM_DOORS[1]['yard']), TRAY),        # over the escape door
 }
 for _b in E.BAYS:                                                           # down behind each bay, into its trunk
     NODES['CON-' + _b['id']] = at(mid(*_b['x']), c['back'] - 0.05, 0.10)
 NODES['CON-UP-P'] = at(c['x'][1] - 0.05, c['back'] - 0.05, TRAY)
 NODES['CON-UP-I'] = at(c['x'][0] + 0.05, c['back'] - 0.05, TRAY)
 EDGES = [('ECR-IN', 'TR-AI'), ('ECR-IN', 'TR-FI'), ('TR-AI', 'TR-AP'), ('TR-AP', 'TR-FP'), ('TR-FI', 'CON-UP-I'), ('CON-UP-I', 'CON-UP-P'), ('CON-UP-P', 'TR-FP'),
-         ('TR-AI', 'AMS'), ('TR-AI', 'MIMIC'), ('ECR-IN', 'FIRE'), ('ECR-IN', 'EXCH'), ('TR-FP', 'HVC'),
+         ('TR-AI', 'AMS'), ('TR-AI', 'MIMIC'), ('ECR-IN', 'FIRE'), ('ECR-IN', 'EXCH'), ('TR-AP', 'HVC'), ('TR-AP', 'ESC'),
          ('CON-UP-I', 'CON-E'), ('CON-E', 'CON-D'), ('CON-D', 'CON-C'), ('CON-C', 'CON-B'), ('CON-B', 'CON-A'), ('CON-A', 'CON-UP-P')]
 ENTRY = {'LB': 'ECR-IN', 'ESB': 'ECR-IN', 'TSB': 'ECR-IN', 'DCB': 'ECR-IN'}
 
@@ -143,8 +144,27 @@ C('INT-61', 'Automatic telephone exchange', boxc(E.EXCHANGE['box']),
   'The ship\'s automatic telephone exchange on the inboard wall: the sets on the bridge, in the cabins, the mess and the galley, and the two '
   'on the console.', w=60, use=1.0, by=('TSB', 'ECR communications'), node='EXCH')
 C('HVC-61', 'Air conditioning unit, engine control room', boxc(E.AIRCON['box']),
-  'A split unit under the deckhead on the port wall, its condenser in the engine room casing: the room is kept at 24 degC for the electronics.',
-  w=1800, use=0.6, by=('LB', 'ECR air conditioning'), node='HVC')
+  'A packaged air conditioner on the port gallery outside the room (7.5 kW of cooling, 1,400 m3/h, a fifth of it fresh air from the engine '
+  'room\'s supply through a filter and a closing flap): its condenser gives its heat to the engine room. It keeps the room at 24 degC for the '
+  'electronics and a little over the engine room\'s pressure, so that heat and oil mist stay out; it stops with the engine room fans. Replaced '
+  'the split unit on the port wall at the audit of 10 December 2026.', w=2600, use=0.6, by=('LB', 'ECR air conditioning'), node='HVC')
+C('HVC-62', 'Fire damper, supply to the engine control room', at(E.X1 + 0.26, E.SUPPLY['yard'], E.SUPPLY['h']),
+  'In the round supply duct of 315 mm (0.078 m2) where it enters the room through its A-60 port wall (SOLAS II-2/9.7.3): shut by its fusible '
+  'link at 72 degC, by the fire panel, or by its lever on the gallery; its position to the AMS. Its 24 V comes from the AMS cabinet.', node='HVC')
+C('HVC-63', 'Fire damper, return from the engine control room', at(E.X1 + 0.25, mid(*E.RETURN['yard']), mid(*E.RETURN['h'])),
+  'In the return duct of 500 x 280 mm (0.14 m2) behind the grille high in the port wall: as HVC-62.', node='HVC')
+C('HVC-64', 'Pressure relief damper, engine control room', at(E.X0, mid(*E.RELIEF['yard']), mid(*E.RELIEF['h'])),
+  'Over the inboard door: a weighted flap that lets the room\'s surplus air out to the centre passage and shuts against the other way; in a '
+  'steel sleeve with an A-60 rated closure (its opening is under 0.075 m2).', node='EXCH')
+for _d in E.ROOM_DOORS:
+    C(_d['tag'], _d['name'], at(_d['wall'], mid(*_d['yard']), 1.0),
+      f"Hinged, A-60 and watertight, {_d['way']}: a clear opening of 0.70 by 1.85 m over a sill of 0.15 m, six dogs worked from a lever each "
+      'side, a door closer, a limit switch that tells the alarm system and the bridge it is open, and a lamp over it lit while it is '
+      '(24 V from the AMS cabinet).', node='ECR-IN' if _d['tag'] == 'ALM-63' else 'ESC')
+C('OUT-69', 'Escape trunk, engine control room', at(mid(*E.TRUNK['x']), mid(*E.TRUNK['yard']), 1.3),
+  'The control room\'s second way out (SOLAS II-2/13.4.1.4): an A-60 trunk on the port gallery, 1.23 by 1.58 m inside, a ladder to a hatch in '
+  'the main deck inside the engine room entrance\'s casing; its emergency light (on the emergency lighting of the machinery spaces), '
+  'the way-out signs.', node='ESC')
 for _tag, _bx, _name, _what in (
         ('OUT-62', E.PLAN_CHEST['box'], 'Plan chest', 'Drawings of the machinery, in five drawers, against the after bulkhead under the mimic.'),
         ('OUT-63', E.LOG_DESK['box'], 'Log desk', 'The engine room log, a workstation screen and its drawer, against the after bulkhead.'),
@@ -157,7 +177,7 @@ C('OUT-68', 'Chairs, engine control console', at(E.CHAIRS[0]['at'][0], E.CHAIRS[
   'Three swivel chairs on five-star bases, one before each engine bay and one at the alarm bay.', node='CON-B')
 C('OUT-61', 'Engine control room', at(mid(E.X0, E.X1), mid(E.A0, E.A1), 0.0),
   'The room itself, on the ER platform to port, frames 35 to 42: 4.2 m by 6.5 m, 2.6 m to the main deck over it. Steel walls insulated to A-60, '
-  'a self-closing door from the centre passage, two windows over the console into the engine room, vinyl on the deck, the fire and safety plan '
+  'two hinged A-60 watertight doors (from the centre passage, and to the escape trunk), two windows over the console into the engine room, vinyl on the deck, the fire and safety plan '
   'and the ISO 7010 signs.', node='ECR-IN')
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -194,5 +214,11 @@ NETS = [
     dict(id='ECR-FIRE', name='Fire detection and water mist, engine control room', medium='Fire-resistant loop cable', hub='FIR-61', out='ECR-IN',
          text='The repeater panel and the water mist panel on the machinery spaces\' loop; the main panel is on the bridge.',
          members=[('FIR-61', 'node', ''), ('FIR-62', 'node', ''), ('ext:BRG:Fire detection panel', 'node', 'the loop')]),
+    dict(id='ECR-DOORS', name='Doors and dampers, engine control room', medium='24 V, a pair to each switch, fire-resistant cable', hub='ALM-61', out='ECR-IN',
+         text='The limit switches of the two watertight doors and the position switches of the two fire dampers into the AMS, which shows them on '
+              'its screens and passes the doors to the bridge\'s watertight door panel; the fire panel shuts the dampers.',
+         members=[('ALM-61', 'node', 'inputs'), ('ALM-63', 'talks', 'open, shut'), ('ALM-64', 'talks', 'open, shut'),
+                  ('HVC-62', 'talks', 'open, shut'), ('HVC-63', 'talks', 'open, shut'), ('FIR-61', 'talks', 'shut the dampers'),
+                  ('ext:BRG:Watertight door panel', 'listens', 'the two doors')]),
 ]
 PIPES = []

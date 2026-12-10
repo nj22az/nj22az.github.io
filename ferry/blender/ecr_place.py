@@ -45,6 +45,27 @@ A0, A1 = ROOM['yard']
 WINDOWS = [(1.6, 3.4), (4.2, 6.0)]              # in the forward wall (steel.py): across, sill 1.0, head 1.9
 SILL, HEAD = 1.0, 1.9
 DOOR = dict(side='inboard', x=X0, yard=(22.6, 23.4), head=2.0)
+# ---- The doors (audit of 10 December 2026, the owner: "it needs water tight doors and ventilation"). The room stands in
+# the engine room, a machinery space of category A, below the bulkhead deck: its boundaries are A-60 (SOLAS II-2/9.2.2,
+# its tables), and at the owner's word both its doors are hinged watertight doors as well, so that the room is a dry
+# citadel round the plant's controls if the engine room floods to the platform. Each: a steel frame round the opening with
+# a sill of 0.15 m to step over; a leaf of 55 mm (two skins and mineral wool between: A-60); six dogs worked together from
+# a lever each side; a door closer; a limit switch that tells the alarm system and the bridge it is open, and a lamp over
+# it outside that is lit while it is. Opening (steel.py) and clear opening (inside the frame), each (yard from, to).
+# The second door is the room's second way out (SOLAS II-2/13.4.1.4: from a machinery control room within the machinery
+# space, two ways, one of them in continuous fire shelter to a safe place outside it): from the port wall into an A-60
+# escape trunk on the port gallery, a ladder up it to a hatch in the main deck, in the engine room entrance's casing.
+WT_DOOR = dict(sill=0.15, head=2.00, frame=0.05, proud=0.05, leaf=0.055, over=0.04, open=90, reach=1.3)
+ROOM_DOORS = [
+    dict(id='ecr-door-main', name='Engine control room, watertight door (A-60)', wall=X0, yard=(22.6, 23.4), clear=(22.65, 23.35),
+         opens=-1, hinge='aft', tag='ALM-63', way='to the centreline passage'),
+    dict(id='ecr-door-escape', name='Engine control room, escape door (A-60, watertight)', wall=X1, yard=(22.75, 23.55), clear=(22.80, 23.50),
+         opens=1, hinge='aft', tag='ALM-64', way='to the escape trunk'),
+]
+# The escape trunk: steel of 6 mm with 50 mm of mineral wool on its engine room side (A-60), on the port gallery against the
+# room's port wall; inside 1.23 by 1.58 m (the 0.8 by 0.8 m the rule asks is the least). Its ladder and the hatch over it
+# are spec.LADDERS' 'ladder-ecr-escape'.
+TRUNK = dict(x=(X1, 8.70), yard=(22.60, 24.30), wall=0.06, tag='OUT-69')
 COVERING = 0.004                                # a vinyl deck covering over the platform's plates, laid 1 mm off them
 WINDOW_CLEAR = 0.30                             # JSY-STD-405: nothing within this before a pane
 
@@ -226,9 +247,21 @@ MIMIC = dict(box=(2.30, 5.10, AFTER, AFTER + 0.12, 0.95, 2.05), tag='ELD-66')
 PLAN_CHEST = dict(box=(2.45, 3.75, AFTER, AFTER + 0.55, 0.0, 0.78), tag='OUT-62')
 LOG_DESK = dict(box=(5.25, 6.65, AFTER, AFTER + 0.72, 0.0, 0.74), tag='OUT-63')
 FILING = dict(box=(6.75, 7.35, AFTER, AFTER + 0.60, 0.0, 1.32), tag='OUT-64', drawers=4)
-SETTEE = dict(box=(6.78, X1 - 0.005, 21.95, 23.45, 0.0, 0.86), tag='OUT-65', seat=0.45)
-CHART = dict(box=(X1 - 0.025, X1 - 0.005, 21.95, 23.45, 1.10, 1.90), tag='OUT-66')
-AIRCON = dict(box=(X1 - 0.24, X1 - 0.005, 23.70, 24.60, 1.86, 2.14), tag='HVC-61')
+SETTEE = dict(box=(6.78, X1 - 0.005, 21.65, 22.60, 0.0, 0.86), tag='OUT-65', seat=0.45)
+CHART = dict(box=(X1 - 0.025, X1 - 0.005, 21.70, 22.55, 1.10, 1.90), tag='OUT-66')
+# ---- The room's air (audit of 10 December 2026). Before it, a split unit hung on the port wall and nothing brought air in
+# or let it out. Now a packaged air conditioner of its own (HVC-61) stands outside on the port gallery: it draws a fifth
+# of its air from the engine room's supply (the fresh air the engine room fans bring down, through a filter and a closing
+# flap) and the rest back from the room; it cools it, and blows it in through the port wall along a round duct under the
+# deckhead to three diffusers. The return comes back through a grille high in the port wall. The room is held a little
+# over the engine room's pressure, so that the engine room's heat and oil mist stay out; the surplus leaves by a pressure
+# relief damper over the inboard door. Every duct through the room's A-60 boundary has a fire damper in it, at the wall
+# (SOLAS II-2/9.7.3: a duct of more than 0.075 m2 through an A class division), shut by its fusible link, by the fire
+# panel or by hand outside; the unit stops with the engine room fans (the ER FANS STOP on the console).
+AIRCON = dict(box=(7.80, 8.75, 21.10, 22.25, 0.0, 1.78), tag='HVC-61', kw=7.5, flow=1400, fresh=0.2)
+SUPPLY = dict(yard=22.05, h=2.36, r=0.1575, x_end=1.45, diffusers=(6.00, 4.10, 2.20), size=0.42, damper='HVC-62')   # Ø315
+RETURN = dict(yard=(21.25, 21.75), h=(2.05, 2.33), damper='HVC-63')          # a grille 500 x 280 in the port wall
+RELIEF = dict(yard=(23.58, 23.92), h=(2.14, 2.30), tag='HVC-64')              # in the inboard wall, over the exchange
 FIRE_PANEL = dict(box=(X0 + 0.005, X0 + 0.12, 21.75, 22.30, 1.15, 1.75), tag='FIR-61')
 MIST_PANEL = dict(box=(X0 + 0.005, X0 + 0.10, 21.80, 22.25, 0.80, 1.08), tag='FIR-62')
 EXCHANGE = dict(box=(X0 + 0.005, X0 + 0.22, 23.55, 23.95, 1.40, 1.95), tag='INT-61')
@@ -285,8 +318,25 @@ def wrong():
             out.append(f'the {name} stands in the door\'s swing')
         if bx[5] > ROOM['clear']:
             out.append(f'the {name} reaches the light fittings')
-    if AIRCON['box'][3] > A1 - WINDOW_CLEAR:
-        out.append('the air conditioner hangs before a window')
+    # the doors' frames stand clear of what is on their walls, and the escape door's landing is clear
+    for name, bx in (('settee', SETTEE['box']), ('chart', CHART['box'])):
+        d = ROOM_DOORS[1]
+        if bx[3] > d['yard'][0] - WT_DOOR['frame'] - 0.06:
+            out.append(f"the {name} stands on the escape door's frame")
+    # the way to the escape door: a landing in front of it as wide as the door and 0.8 m deep, clear of the console's end
+    # (revision A first had the door at yard 23.45 to 24.25, half behind the console's port end: moved aft)
+    d = ROOM_DOORS[1]
+    if CONSOLE['x'][1] > X1 - 0.8 and CONSOLE['nose'] < d['clear'][1] + 0.3:
+        out.append("the console stands in front of the escape door")
+    if not (TRUNK['yard'][0] + TRUNK['wall'] < ROOM_DOORS[1]['clear'][0] - 0.05 and ROOM_DOORS[1]['clear'][1] < TRUNK['yard'][1] - TRUNK['wall']):
+        out.append('the escape door does not open into the trunk')
+    ti = (TRUNK['x'][1] - TRUNK['wall'] - TRUNK['x'][0], TRUNK['yard'][1] - TRUNK['yard'][0] - 2 * TRUNK['wall'])
+    if min(ti) < 0.80:
+        out.append(f'the escape trunk is {ti[0]:.2f} by {ti[1]:.2f} m inside: the rule asks 0.80 by 0.80')
+    if AIRCON['box'][3] > TRUNK['yard'][0] - 0.3:
+        out.append('the air conditioner stands in the way into the escape trunk')
+    if SUPPLY['h'] - SUPPLY['r'] - 0.02 < WT_DOOR['head'] + 0.15:
+        out.append('the supply duct hangs too low')
     return out
 
 

@@ -404,7 +404,7 @@ C('ALM-02', 'Bridge watch alarm', WH, (0.88, ROW1, TOP), 'Asks the watch to pres
 C('ALM-04', 'Watch alarm reset, chart table', WH, (-1.05, 19.54, 1.18), 'A reset button at the chart table.', dict(kind='callpoint', colour=0x3a4244, tile='bnwas_reset'), node='CHT')
 C('ALM-05', 'Camera monitor', WH, (1.10, 22.43, 2.18), 'Four cameras on one screen: the bow ramp, the car deck, the stern and the engine room.',
   dict(kind='ovh_screen', w=0.42, H=0.19, tile='cctv'), w=40, by=('BD1', 6), node='OVH')
-C('ALM-06', 'Ramp, hatch and watertight door panel', WH, (-1.10, ROW1, TOP), 'A lamp for the bow ramp, each hatch and each of the five watertight doors: green when shut and secured, red when not.',
+C('ALM-06', 'Ramp, hatch and watertight door panel', WH, (-1.10, ROW1, TOP), 'A lamp for the bow ramp, each hatch and each of the five watertight doors below the car deck and the engine control room\'s two: green when shut and secured, red when not.',
   dict(kind='flush', w=0.44, l=0.12, tile='ramp_panel'), w=20, by=('DC1', 11), node='CON-SS', survey='B098')
 C('ALM-07', 'Camera recorder', WH, (1.48, 22.64, 0.49), 'Records the cameras.', dict(kind='box', size=(0.40, 0.28, 0.09)), w=40, by=('BD1', 6), node='CON-PP', hid='inside the console, port bay')
 

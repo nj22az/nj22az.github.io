@@ -99,6 +99,38 @@ file, `zfight.py` (no faces of hers in one plane: three pairs the first run foun
 `windows.py` (nothing over a window), `spans.py` (every run carried), `check.py` (all but the maker's mark, which needs the
 owner's key: the owner's `make.sh` signs it). The generated files under `ferry/data/` are not committed: `make.sh` makes them.
 
+## Revision A: the audit (10 December 2026)
+
+The owner: "Audit the engine control room and it needs water tight doors and ventilation". Sheet JS6-602-4 draws the
+result; sheets 1 and 3 follow it. What revision 0 got wrong, and what holds now:
+
+| No. | Found in revision 0 | Rule | Now |
+|---|---|---|---|
+| 1 | The door was an open doorway, though sheet 1 called it an A-60 self-closing door | SOLAS II-2/9.2.2, 9.4.1.1 | A hinged steel A-60 door, watertight at the owner's word (ALM-63) |
+| 2 | One way out; a control room inside a machinery space needs two, one in continuous fire shelter | SOLAS II-2/13.4.1.4 | An escape door in the port wall (ALM-64) into an A-60 trunk on the port gallery (OUT-69), a ladder to a hatch in the main deck inside the engine room entrance casing |
+| 3 | Sheet 1 gave the escape rule as II-1/13.4 | | II-2/13.4.1.4 |
+| 4 | A split unit on the port wall: no fresh air, no ducts, nothing to close in a fire | SOLAS II-2/5.2, 9.7.3 | A package unit (HVC-61, 7.5 kW, 1400 m³/h, 20 % fresh) on the gallery; a Ø315 supply duct through a fire damper (HVC-62) to three diffusers; a return grille through a second (HVC-63); a relief damper (HVC-64) over the main door holds the room at overpressure |
+| 5 | The fire plan hung where the escape door goes | | On the after bulkhead, over the log desk |
+| 6 | Settee and chart ran into the escape door's frame; a first place for the door (yard 23.45 to 24.25) sat half behind the console's port end | | The door at yard 22.75 to 23.55; the settee 0.95 m long; `wrong()` now checks the door's frame and its landing |
+
+Both doors: 700 x 1850 clear over a 150 mm sill, six dogs and a lever on each side, hinged aft, opening out of the room;
+a limit switch to the AMS and to the bridge's watertight door panel (net ECR-DOORS), an amber lamp over each lit while it
+is open. In the web room both open for whoever comes near, and the lamp lights with them. The Ø315 duct is 0.078 m²,
+over the 0.075 m² at which SOLAS II-2/9.7.3 asks fire dampers where it passes an A-class division; both dampers sit
+outside the A-60 wall with access covers. The unit stops with the engine room fans; the dampers close on FIR-61 or by
+hand.
+
+Where the numbers live: `ecr_place.py` (WT_DOOR, ROOM_DOORS, TRUNK, AIRCON, SUPPLY, RETURN, RELIEF), `spec.py` (the
+ladder `ladder-ecr-escape` and its hatch, which cut the main deck), `steel.py` (the opening in the port wall).
+
+Open after the audit:
+
+- The trunk ends in the engine room entrance casing. To count as a safe place outside the machinery space the casing must
+  be kept apart from the engine room stair well by an A-60 division and a self-closing door: for the engine room drawings.
+- The windows to the engine room stand in an A-60 boundary (SOLAS II-2/9.4.1.3): their glazing must be A-60 certified.
+- The opening in the port wall and the hatch in the main deck show on the website after the owner's `make.sh`; the web
+  room file (`rooms.bin.gz`) carries the doors, trunk, ladder and ventilation now.
+
 ## What is still open
 
 - The bridge's nets name this room as elsewhere (`ext:ECR:`), and this room's name the bridge (`ext:BRG:`). Joining them

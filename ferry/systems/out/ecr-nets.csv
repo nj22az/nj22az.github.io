@@ -24,3 +24,10 @@ ECR-PHONE,Telephones of the control room,Telephone pairs,elsewhere,Navigation br
 ECR-FIRE,"Fire detection and water mist, engine control room",Fire-resistant loop cable,FIR-61,"Fire detection panel, engine control room",node,
 ECR-FIRE,"Fire detection and water mist, engine control room",Fire-resistant loop cable,FIR-62,Water mist panel,node,
 ECR-FIRE,"Fire detection and water mist, engine control room",Fire-resistant loop cable,elsewhere,Navigation bridge: Fire detection panel,node,the loop
+ECR-DOORS,"Doors and dampers, engine control room","24 V, a pair to each switch, fire-resistant cable",ALM-61,Alarm and monitoring system cabinet,node,inputs
+ECR-DOORS,"Doors and dampers, engine control room","24 V, a pair to each switch, fire-resistant cable",ALM-63,"Engine control room, watertight door (A-60)",talks,"open, shut"
+ECR-DOORS,"Doors and dampers, engine control room","24 V, a pair to each switch, fire-resistant cable",ALM-64,"Engine control room, escape door (A-60, watertight)",talks,"open, shut"
+ECR-DOORS,"Doors and dampers, engine control room","24 V, a pair to each switch, fire-resistant cable",HVC-62,"Fire damper, supply to the engine control room",talks,"open, shut"
+ECR-DOORS,"Doors and dampers, engine control room","24 V, a pair to each switch, fire-resistant cable",HVC-63,"Fire damper, return from the engine control room",talks,"open, shut"
+ECR-DOORS,"Doors and dampers, engine control room","24 V, a pair to each switch, fire-resistant cable",FIR-61,"Fire detection panel, engine control room",talks,shut the dampers
+ECR-DOORS,"Doors and dampers, engine control room","24 V, a pair to each switch, fire-resistant cable",elsewhere,Navigation bridge: Watertight door panel,listens,the two doors

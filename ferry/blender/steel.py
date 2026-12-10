@@ -203,6 +203,8 @@ windows('bridge', 'chart-room', 'p', (97.6,), **CABIN)
 # forward over the engines.
 for _room, _side, _a, _b in (('switchboard-room', 's', 18.4, 19.2), ('ecr', 's', 22.6, 23.4), ('workshop', 'p', 18.4, 19.2), ('engine-store', 'p', 22.6, 23.4)):
     door('platform', _room, _side, _a, _b)
+# the control room's second way out (ecr_place.ROOM_DOORS): its port wall, into the escape trunk on the port gallery
+door('platform', 'ecr', 'p', 22.75, 23.55)
 window('platform', 'ecr', 'f', 1.6, 3.4, sill=1.0, head=1.9)
 window('platform', 'ecr', 'f', 4.2, 6.0, sill=1.0, head=1.9)
 # Openings in the houses' outlines, which are no room's own wall: (plan, 'x' or 'yard', where, from, to, sill, head, glass).

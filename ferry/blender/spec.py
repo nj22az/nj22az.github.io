@@ -203,6 +203,11 @@ WALKWAY = dict(half=0.45, platform=(15.9, 16.74), treads=3, going=0.25, flat=(7.
 LADDERS = (
     dict(id='ladder-lower-hold', name='Ladder to the lower hold', up='Ladder to the main deck', group='machinery',
          x=-4.5, yard=84.0, faces=(0, -1), foot=TANK_TOP, head=MAIN_DECK, hatch='hatch-lower-hold', hatch_name='Hatch to the lower hold', hatch_group='main'),
+    # The engine control room's second way out (ecr_place.TRUNK): up its escape trunk on the port gallery, against the
+    # trunk's forward wall, to a hatch in the main deck inside the engine room entrance's casing.
+    dict(id='ladder-ecr-escape', name='Escape ladder from the engine control room', up='Escape ladder to the main deck', group='machinery',
+         x=8.05, yard=24.10, faces=(0, 1), foot=PLATFORM, head=MAIN_DECK, wall=0.14, hatch='hatch-ecr-escape',
+         hatch_name='Escape hatch of the engine control room', hatch_group='main'),
     dict(id='ladder-house-top', name='Ladder to the bridge deck', up='Ladder to the compass deck', group='bridge',
          x=1.8, yard=93.78, faces=(0, 1), foot=BRIDGE_DECK, head=COMPASS_DECK, wall=0.21, top=1.0, head_at=(1.8, 94.9)),
 )
