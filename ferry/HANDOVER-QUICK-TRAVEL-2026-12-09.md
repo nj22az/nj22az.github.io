@@ -21,3 +21,18 @@ from the outside view a press goes aboard into the engine control room; every bu
 panel fits the phone. Passed. `checks/travel.cjs` passed. `checks/input.cjs` fails one line ("the W key walks ahead",
 0.75 m in 1.5 s) here, and fails the same way on unchanged `main`: this container draws without a graphics card.
 Not tried: Safari, a physical phone or tablet.
+
+## 10 December 2026: the engine room in one tap
+
+The owner: "Add quick buttons so I can travel to the engine room quickly". Three ways now, each one tap:
+- **"Go to the engine room"** under her name in the outside view (`?aboard=engine`), beside the bridge and the stern ramp.
+- **An engine icon on the bar** (`#fn-er`, `--i-engine`), in both views: from outside or anywhere on foot, straight to
+  the engine room (tank top).
+- **The quick travel panel opens with an "Engine room" group**: engine room, platform, ECR, MSB room, auxiliary engine
+  room, electrical and engine workshops, shaft space, steering gear, engine room entrance, hydraulic and pump rooms,
+  bow thruster room.
+
+"Shaft space" points at `machinery:shaft-space` if a space of that id is built, else at the after passage
+(`aft-passage`, the way from the engine room to the steering gear). All targets are spaces of the current data; the new
+engine room and ECR furniture from PRs 431/432 shows in them once the owner runs `make.sh` and pushes `ferry/data`.
+`ferry/checks/quick.cjs` tests the icon (from outside and from the wheelhouse) and the link: all passed, desktop and phone.

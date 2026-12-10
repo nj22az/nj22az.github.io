@@ -1747,17 +1747,19 @@ travel.addEventListener('change', () => { travelTo(travel.value); travel.value =
  * itself when it is (the electrical workshop is the inboard half of the engine store until it is built as its own room).
  */
 const QUICK = [
+  ['Engine room', [
+    ['Engine room', 'machinery:engine-room'], ['Engine room platform', 'machinery:er-platform'],
+    ['Engine control room', 'machinery:ecr'], ['Main switchboard room', 'machinery:switchboard-room'],
+    ['Auxiliary engine room', 'machinery:aux-engine-room'],
+    ['Electrical workshop', 'machinery:electrical-workshop', 'machinery:engine-store'], ['Engine workshop', 'machinery:workshop'],
+    ['Shaft space', 'machinery:shaft-space', 'machinery:aft-passage'], ['Steering gear', 'machinery:steering-gear'],
+    ['Engine room entrance', 'main:er-entrance'], ['Hydraulic pump room', 'main:hydraulic-room'],
+    ['Bow thruster room', 'machinery:thruster-room'], ['Forward pump room', 'machinery:pump-room'],
+  ]],
   ['Bridge and officers', [
     ['Wheelhouse', 'bridge:wheelhouse'], ['Chart room', 'bridge:chart-room'], ['Radio room', 'officers:radio-room'],
     ["Master's suite", 'officers:master'], ["Chief engineer's suite", 'officers:chief-engineer'],
     ['Emergency generator', 'officers:eg-room'], ['Compass deck', 'top:compass-deck'],
-  ]],
-  ['Engine department', [
-    ['Engine control room', 'machinery:ecr'], ['Main engine room', 'machinery:engine-room'],
-    ['Auxiliary engine room', 'machinery:aux-engine-room'], ['Main switchboard room', 'machinery:switchboard-room'],
-    ['Electrical workshop', 'machinery:electrical-workshop', 'machinery:engine-store'], ['Engine workshop', 'machinery:workshop'],
-    ['Steering gear', 'machinery:steering-gear'], ['Hydraulic pump room', 'main:hydraulic-room'],
-    ['Bow thruster room', 'machinery:thruster-room'], ['Forward pump room', 'machinery:pump-room'],
   ]],
   ['Cargo', [
     ['Car deck', 'main:vehicle-deck'], ['Stern ramp', 'main:stern-ramp'], ['Upper trailer deck', 'upper:trailer-deck'],
@@ -1805,6 +1807,8 @@ function quickGo(room) {
   if (went) showFn(null, false);
   return went;
 }
+/** The engine room in one tap (the owner, 10 December 2026: "Add quick buttons so I can travel to the engine room quickly"). */
+$('#fn-er').addEventListener('click', () => quickGo(quickRoom(['machinery:engine-room'])));
 goBox.addEventListener('click', e => { const b = e.target.closest('.btn[data-room]'); if (b) quickGo(b.dataset.room); });
 $('#deck-up').addEventListener('click', () => hopDeck(1));
 $('#deck-down').addEventListener('click', () => hopDeck(-1));

@@ -25,6 +25,18 @@ const check = (ok, text) => { console.log((ok ? 'ok    ' : 'FAIL  ') + text); if
     }, room);
     // From the outside view: the icon, then the engine control room's button, with real clicks.
     const tap = async sel => { await page.waitForTimeout(400); if (await page.locator(sel).isVisible()) await page.locator(sel).scrollIntoViewIfNeeded(); const b = await page.locator(sel).boundingBox(); if (!b) { await page.screenshot({ path: '/tmp/quick-fail.png' }); throw new Error('not shown: ' + sel + ' ' + JSON.stringify(await page.evaluate(() => ({ open: [...document.querySelectorAll('#desk .grp')].map(g => g.dataset.fn + ':' + g.hidden), exp: document.querySelector('#fn-go').getAttribute('aria-expanded') })))); } await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+    // The engine room in one tap (the owner, 10 December 2026), from the outside view, then from elsewhere on foot.
+    await tap('#fn-er');
+    check(await inside('room:machinery:engine-room'), `${label}: one tap on the engine room icon puts one in the engine room (${await page.evaluate(() => window.__ferry.whereOnFoot())})`);
+    await page.evaluate(() => window.__ferry.travelTo('room:bridge:wheelhouse'));
+    await tap('#fn-er');
+    check(await inside('room:machinery:engine-room'), `${label}: and again from the wheelhouse on foot`);
+    await page.evaluate(() => window.__ferry.leaveWalk && window.__ferry.leaveWalk());
+    if (!(await page.evaluate(() => document.body.classList.contains('walking')))) {
+      await tap('#boarding a[data-boarding="engine"]');
+      check(await inside('room:machinery:engine-room'), `${label}: the "Go to the engine room" link under her name goes there`);
+      await page.evaluate(() => window.__ferry.leaveWalk && window.__ferry.leaveWalk());
+    } else check(false, `${label}: could not leave the walk to try the link`);
     await tap('#fn-go');
     const ecr = quick.find(q => q.room === 'room:machinery:ecr');
     await tap(`#go .btn[data-room="${ecr.room}"]`);
