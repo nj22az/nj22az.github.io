@@ -244,7 +244,11 @@ S('main', 'deck-store-s', 'Deck store, starboard', fr(12), 12.6, -HB, -C, 'servi
 S('main', 'deck-store-p', 'Deck store, port', 12.6, 16.2, C, HB, 'service')
 S('main', 'co2-room', 'CO2 room', 12.6, 16.2, -HB, -C, 'safety', 'The fixed fire-extinguishing gas for the engine rooms and the cargo decks: above the bulkhead deck, entered from the main deck at the foot of the fixed ramp')
 both('main', 'uptake', 'Engine uptake and air trunk', 16.2, 23.2, C, HB, 'machinery', 'The exhausts and the engine room\'s air, up to the funnel on that side')
-S('main', 'er-entrance', 'Engine room entrance', 23.2, 30.6, C, HB, 'crew', 'The stair down to the engine room platform')
+# The after end of the port casing is the head of the engine control room's escape trunk (JS6-602-4): a lobby of its own,
+# kept apart from the engine room stair by an A-60 bulkhead and entered from the lanes by its own self-closing A-60 door,
+# so the escape ends in a safe position outside the machinery space (SOLAS II-2/13.4.1.4). Audit of 10 December 2026.
+S('main', 'ecr-escape-lobby', 'Escape lobby of the engine control room', 23.2, 25.0, C, HB, 'safety', 'The escape hatch from the engine control room comes up here: A-60, apart from the engine room stair, its own door to the lanes')
+S('main', 'er-entrance', 'Engine room entrance', 25.0, 30.6, C, HB, 'crew', 'The stair down to the engine room platform')
 S('main', 'deck-workshop', 'Deck workshop', 30.6, 38.4, C, HB, 'service')
 S('main', 'lashing-store', 'Lashing store', 38.4, fr(78), C, HB, 'service', 'Chains, web lashings, trestles, chocks')
 S('main', 'hold-stair-head', 'Head of the lower hold stair', fr(78), 54.6, C, HB, 'crew')
