@@ -31,6 +31,9 @@ OWNER = 'Johansson Animation Studios'
 NOTICE = ('(c) 2026 Nils Johansson, Johansson Animation Studios. All rights reserved. This model is shown as a demonstration on '
           'nj22az.github.io only: it may not be downloaded, copied, converted, redistributed or used elsewhere without written permission. '
           'It carries its maker\'s marks, visible and invisible.')
+# A file built without the key (rooms.sh: the engine room and its control room, shown on top of her until her own file is
+# built again with them) carries only what can be seen: the notice, and the maker's name on what he made.
+NOTICE_UNMARKED = NOTICE.replace("It carries its maker\'s marks, visible and invisible.", "It carries its maker\'s visible marks.")
 KEY_FILE = os.path.expanduser('~/.config/chisum/watermark.key')
 
 

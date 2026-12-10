@@ -226,32 +226,60 @@ function build(doc, atlases) {
   decks = viewDef.groups.map(g => {
     const node = new THREE.Group(); node.name = g.id;
     const box = new THREE.Box3();
-    const moving = new Map();
-    for (const rec of g.meshes) {
-      // Her maker's marks lie in her plating and are never drawn (blender/makers_mark.py): not aboard, not in the X-ray, not with her decks apart.
-      if (header.materials[rec.material].hidden) continue;
-      const mesh = new THREE.Mesh(geometryOf(rec, doc), materials[rec.material]);
-      // Glass and painted markings are drawn after the solid things they lie on, and throw no shadow of their own.
-      const clear = header.materials[rec.material].transparent;
-      if (clear) mesh.renderOrder = 1;
-      mesh.castShadow = !clear; mesh.receiveShadow = true;
-      // A mesh that names a motion goes into that motion's own group within the deck, and is moved as one piece with
-      // the other meshes of the motion (a rudder's blade, stock and anodes; a tiller and the head of its stock).
-      let home = node;
-      const motion = rec.mover && motions.get(rec.mover);
-      if (motion) {
-        home = moving.get(motion.id);
-        if (!home) {
-          home = new THREE.Group(); home.name = motion.id; home.matrixAutoUpdate = false;
-          node.add(home); moving.set(motion.id, home); movers.push({ def: motion, node: home });
-        }
-      }
-      home.add(mesh); box.union(mesh.geometry.boundingBox);
-    }
+    addMeshes(node, box, new Map(), g.meshes, doc, materials, motions);
     root.add(node);
     return { id: g.id, name: g.name, level: g.level, lift: new THREE.Vector3(...g.explode), node, box, spaces: g.spaces };
   });
   fitSun();
+}
+
+/** A document's meshes into a deck: each in the deck's node, or in the group of the motion it names (`moving`, by motion id). */
+function addMeshes(node, box, moving, meshes, doc, mats, motions) {
+  for (const rec of meshes) {
+    // Her maker's marks lie in her plating and are never drawn (blender/makers_mark.py): not aboard, not in the X-ray, not with her decks apart.
+    if (doc.header.materials[rec.material].hidden) continue;
+    const mesh = new THREE.Mesh(geometryOf(rec, doc), mats[rec.material]);
+    // Glass and painted markings are drawn after the solid things they lie on, and throw no shadow of their own.
+    const clear = doc.header.materials[rec.material].transparent;
+    if (clear) mesh.renderOrder = 1;
+    mesh.castShadow = !clear; mesh.receiveShadow = true;
+    // A mesh that names a motion goes into that motion's own group within the deck, and is moved as one piece with
+    // the other meshes of the motion (a rudder's blade, stock and anodes; a tiller and the head of its stock).
+    let home = node;
+    const motion = rec.mover && motions.get(rec.mover);
+    if (motion) {
+      home = moving.get(motion.id);
+      if (!home) {
+        home = new THREE.Group(); home.name = motion.id; home.matrixAutoUpdate = false;
+        node.add(home); moving.set(motion.id, home); movers.push({ def: motion, node: home });
+      }
+    }
+    home.add(mesh); box.union(mesh.geometry.boundingBox);
+  }
+}
+
+/**
+ * The engine room and its control room (blender/rooms.sh: data/rooms.bin.gz), drawn into her machinery spaces for as long as
+ * her own file was built before them. Her own file has them once it is built again with them (make.sh), and then this file is
+ * left alone: a control room input of her own says so. Its meshes go into the decks of the same names, so that they lift
+ * apart with her decks, are cut with her and are walked among; its controls and their motions join hers.
+ */
+const ROOMS = './data/rooms.bin.gz';
+function addRooms(own, rdoc, atlases) {
+  const { header } = rdoc;
+  if ((own.inputs || []).some(i => i.id.startsWith('ecr-'))) return false;
+  const mats = header.materials.map(m => materialOf(m, atlases));
+  materials.push(...mats);
+  const motions = new Map((header.movers || []).map(m => [m.id, m]));
+  for (const g of header.views[0].groups) {
+    const deck = decks.find(d => d.id === g.id);
+    if (deck && g.meshes.length) addMeshes(deck.node, deck.box, new Map(), g.meshes, rdoc, mats, motions);
+  }
+  // Its controls are worked where they stand: none of them puts a key on the rail (the owner, 10 December 2026: "only show
+  // the buttons I need").
+  own.inputs = [...(own.inputs || []), ...(header.inputs || []).map(i => (i.auto || i.level || i.steps ? i : { ...i, local: true }))];
+  own.movers = [...(own.movers || []), ...(header.movers || [])];
+  return true;
 }
 
 // ---------- parts that move ----------
@@ -1993,6 +2021,8 @@ async function start() {
     scene.environment = sky.env(renderer);
   } catch (err) { console.warn('Her light could not be read: she is lit evenly.', err); }
   build(doc, atlases);
+  // (without it she is shown as her own file has her)
+  try { if (addRooms(doc.header, await loadDocument(ROOMS), atlases)) fitSun(); } catch (err) { console.warn('The engine room could not be read: she is shown without it.', err); }
   indexFloors();
   buildWays(doc.header);
   buildPanel(doc.header);
