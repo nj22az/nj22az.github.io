@@ -445,6 +445,20 @@ rail.addEventListener('click', e => { const b = e.target.closest('[data-open]');
 const lamp = (id, on) => { const b = rail.querySelector(`[data-open="${id}"]`); if (b) b.toggleAttribute('data-on', on); };
 /** What stands for a thing that is worked, on the rail and on its keys. One it does not know gets a lever. */
 const ICON = { rudder: 'helm', 'stern-ramp': 'ramp' };
+/**
+ * On foot a worked thing's icon is on the rail only where it is worked (the rudder on the bridge and in the steering gear,
+ * the ramp at the stern and in its pump room): elsewhere it is one button less to look past. Outside, all are there.
+ */
+const WORKED_AT = {
+  rudder: w => ['bridge', 'top'].includes(w.deck) || w.space === 'steering-gear',
+  'stern-ramp': w => (w.deck === 'main' && w.pos.z < -40) || w.space === 'hydraulic-room',
+};
+function showWorked() {
+  for (const icon of $('#worked').children) {
+    const at = WORKED_AT[icon.dataset.open];
+    icon.hidden = !!(walk && at && !at(walk));
+  }
+}
 /** The keys of the thing a tapped part belongs to, if it has any: tap the ramp, or the wheel, and its keys are there. */
 function keysFor(object) {
   for (let n = object && object.parent; n; n = n.parent) {
@@ -1548,7 +1562,11 @@ function enterWalk() {
   showSea();
   document.body.classList.add('walking');
   walkBtn.textContent = walkBtn.title = 'Leave'; walkBtn.setAttribute('aria-pressed', 'true');
-  showFn(null, false); showHelp(true, 9000);
+  showFn(null, false);
+  // How to move is said by itself the first time one goes aboard on this device; after that the question mark has it.
+  let told = false; try { told = localStorage.getItem('chisum-walk-told') === '1'; localStorage.setItem('chisum-walk-told', '1'); } catch { /* private mode */ }
+  if (!told) showHelp(true, 9000);
+  wake();
   camera.clearViewOffset(); camera.fov = WALK_LENS; camera.near = 0.07;
   setWalkZoom(walkZoom, true);
   walk.eye = eyeFor(walk);
@@ -1564,7 +1582,7 @@ function leaveWalk() {
   fingers.clear(); pinch = null; clearTimeout(zoomSaid);
   document.body.classList.remove('walking');
   walkBtn.textContent = walkBtn.title = 'Walk aboard'; walkBtn.setAttribute('aria-pressed', 'false');
-  showFn(null, false); showHelp(false);
+  showFn(null, false); showHelp(false); showWorked(); showNext(); clearTimeout(idleTimer); document.body.classList.remove('idle');
   camera.fov = s.fov; camera.near = s.near; camera.up.set(0, 1, 0);
   camera.position.copy(s.pos); controls.target.copy(s.target); controls.enabled = true;
   showSea();
@@ -1630,9 +1648,24 @@ function stepWalk(dt) {
     ahead = -stick.y; aside = stick.x;
     speed = push < 0.7 ? PACE * push / 0.7 : PACE + (RUN - PACE) * Math.min(1, (push - 0.7) / 0.3);
   }
+  // Smoother on foot (the owner, 10 December 2026: "the controls are too clunky ... Can you make it smoother ?"): one gets
+  // going and comes to a stop over a tenth of a second or so, not at once, and the drag to look round is followed by the
+  // eye a moment later, so neither jumps.
+  const want = Math.hypot(ahead, aside), mv = w.mv || (w.mv = { a: 0, s: 0 });
+  const ta = want > 1e-3 ? ahead / want * speed : 0, ts = want > 1e-3 ? aside / want * speed : 0;
+  const ease = 1 - Math.exp(-dt * (want > 1e-3 ? 9 : 12));
+  mv.a += (ta - mv.a) * ease; mv.s += (ts - mv.s) * ease;
+  if (want <= 1e-3 && Math.hypot(mv.a, mv.s) < 0.04) mv.a = mv.s = 0;
+  ahead = mv.a; aside = mv.s; speed = Math.hypot(mv.a, mv.s);
   const turn = (held.has('ArrowLeft') ? 1 : 0) - (held.has('ArrowRight') ? 1 : 0);
   let changed = false;
-  if (turn) { w.yaw += turn * 1.7 * dt; changed = true; }
+  if (turn) { w.yaw += turn * 1.7 * dt; if (w.aim) w.aim.yaw += turn * 1.7 * dt; changed = true; }
+  if (w.aim) {
+    const k = 1 - Math.exp(-dt * 20);
+    w.yaw += (w.aim.yaw - w.yaw) * k; w.pitch += (w.aim.pitch - w.pitch) * k;
+    if (Math.abs(w.aim.yaw - w.yaw) < 1e-4 && Math.abs(w.aim.pitch - w.pitch) < 1e-4) { w.yaw = w.aim.yaw; w.pitch = w.aim.pitch; if (!w.look) w.aim = null; }
+    changed = true;
+  }
   const len = Math.hypot(ahead, aside);
   if (len > 1e-3) {
     ahead /= len; aside /= len;
@@ -1690,6 +1723,8 @@ function sayWhere() {
   if (!at) for (const l of deckLevels()) if (walk.pos.y >= l.y - 0.6) { text = l.deck.name; deck = l.deck.id; }
   walk.deck = deck; walk.space = at ? at.space.id : null;
   tellMap();
+  showWorked();
+  showNext();
   if (text !== walk.room) { walk.room = text; readout.textContent = text; }
 }
 /** Go to the deck above (+1) or below (-1), over the same spot if there is floor there, else into one of its rooms. */
@@ -1703,8 +1738,16 @@ function hopDeck(by) {
   const spot = standNear(walk.pos.x, walk.pos.z, to.y, 0.5, 0.9) || to.deck.spaces.map(standIn).find(Boolean);
   if (!spot) return;
   walk.pos.copy(spot); walk.floor = spot.y; walk.eye = eyeFor(walk);
+  arrive();
   placeEye();
   sayWhere();
+}
+/** A jump to another place: one comes to a stop, and the picture opens out of a short dip to dark instead of cutting. */
+const fade = $('#fade');
+function arrive() {
+  if (walk) { walk.mv = null; walk.aim = null; }
+  if (!fade || still.matches) return;
+  fade.classList.remove('on'); void fade.offsetWidth; fade.classList.add('on');
 }
 // Looking round: drag anywhere on the model.
 function lookStart(e) {
@@ -1716,9 +1759,11 @@ function lookMove(e) {
   const l = walk.look;
   if (!l || l.id !== e.pointerId) return;
   const k = LOOK / Math.max(1, zoomShown());                       // looking closer, the same drag turns one less
-  walk.yaw -= (e.clientX - l.x) * k; walk.pitch = THREE.MathUtils.clamp(walk.pitch - (e.clientY - l.y) * k, -1.45, 1.45);
+  const aim = walk.aim || (walk.aim = { yaw: walk.yaw, pitch: walk.pitch });
+  aim.yaw -= (e.clientX - l.x) * k; aim.pitch = THREE.MathUtils.clamp(aim.pitch - (e.clientY - l.y) * k, -1.45, 1.45);
   l.x = e.clientX; l.y = e.clientY;
-  placeEye();
+  // Who asked for less motion is turned at once.
+  if (still.matches) { walk.yaw = aim.yaw; walk.pitch = aim.pitch; placeEye(); }
 }
 function lookEnd(e) { if (walk && walk.look && walk.look.id === e.pointerId) walk.look = null; }
 // The thumb-stick: where the thumb is from the ring's middle is how fast and which way.
@@ -1771,6 +1816,7 @@ function travelTo(value) {
     : standNear(walk.pos.x, walk.pos.z, level.y, 0.5, 0.9) || level.deck.spaces.map(standIn).find(Boolean);
   if (!spot) { readout.textContent = `There is nowhere to stand in ${room ? room.name : level.deck.name} yet.`; return false; }
   walk.pos.copy(spot); walk.floor = spot.y; walk.eye = eyeFor(walk);
+  arrive();
   if (face) { walk.yaw = face.yaw; walk.pitch = face.pitch; }
   placeEye();
   sayWhere();
@@ -1884,6 +1930,50 @@ goBox.addEventListener('click', e => {
   if (b.classList.contains('all')) { goAll = !goAll; fillQuick(); return; }
   if (b.dataset.room) quickGo(b.dataset.room);
 });
+/**
+ * Where next (the owner, 10 December 2026: "The UI should be extremely intelligent and dynamic"): on foot, under the
+ * name of the room, two or three places one most likely goes to from here, a tap each. From the control room the engine
+ * room, the switchboard and the bridge; from the wheelhouse the chart room, the control room and the mess; elsewhere the
+ * nearest of the part one is in and the way to another part.
+ */
+const NEXT = {
+  'machinery:ecr': ['engine-room', 'msb', 'wheelhouse'], 'machinery:engine-room': ['ecr', 'platform', 'aux'],
+  'machinery:er-platform': ['ecr', 'engine-room', 'eng-ws'], 'machinery:switchboard-room': ['ecr', 'engine-room', 'el-ws'],
+  'machinery:workshop': ['ecr', 'el-ws', 'engine-room'], 'machinery:engine-store': ['ecr', 'eng-ws', 'engine-room'],
+  'machinery:aux-engine-room': ['engine-room', 'ecr', 'msb'], 'machinery:steering-gear': ['shaft', 'engine-room', 'ecr'],
+  'machinery:aft-passage': ['steering', 'engine-room', 'ecr'], 'main:er-entrance': ['engine-room', 'ecr', 'car-deck'],
+  'bridge:wheelhouse': ['chart', 'ecr', 'mess'], 'officers:chief-engineer': ['ecr', 'wheelhouse', 'mess'],
+  'main:vehicle-deck': ['ramp', 'ecr', 'wheelhouse'], 'main:stern-ramp': ['car-deck', 'ecr', 'wheelhouse'],
+  'upper:crew-mess': ['galley', 'wheelhouse', 'ecr'],
+};
+const nextBox = $('#next');
+let nextFor = '';
+function showNext() {
+  if (!nextBox) return;
+  const here = walk && walk.deck ? `${walk.deck}:${walk.space}` : '';
+  if (here === nextFor) return;
+  nextFor = here;
+  nextBox.replaceChildren();
+  if (!walk) return;
+  const area = AREAS.find(a => a.id === areaHere());
+  let ids = NEXT[here];
+  if (!ids && area) ids = [...area.near.filter(id => !PLACES[id].slice(1).includes(here)).slice(0, 2), ...AREAS.filter(a => a !== area).map(a => a.away).slice(0, 1)];
+  const label = { wheelhouse: 'Bridge', ecr: 'Control room', 'car-deck': 'Car deck', mess: 'Crew mess', msb: 'Switchboard', 'el-ws': 'Electrical workshop', 'eng-ws': 'Engine workshop', platform: 'Platform', aux: 'Aux engine room' };
+  const chips = (ids || []).map(id => quickButton(id, label[id])).filter(b => b && b.dataset.room !== `room:${here}`).slice(0, 3);
+  if (chips.length) nextBox.append(el('span', { className: 'lbl' }, 'Next'), ...chips);
+}
+nextBox?.addEventListener('click', e => { const b = e.target.closest('.btn[data-room]'); if (b) quickGo(b.dataset.room); });
+/**
+ * On foot the bar steps back when it is not used: after a few seconds without a touch, a click or a key it fades to a
+ * faint outline (and the plan with it), and comes back at the next touch. Nothing is put away while its keys are open.
+ */
+let idleTimer = 0;
+function wake() {
+  document.body.classList.remove('idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { if (walk && !openFn && !walk.look && stick.id === null) document.body.classList.add('idle'); }, 5000);
+}
+for (const type of ['pointerdown', 'keydown', 'wheel']) addEventListener(type, wake, { passive: true, capture: true });
 // The panel is filled anew each time it is opened, for where one is then.
 $('#fn-go').addEventListener('click', () => fillQuick());
 $('#deck-up').addEventListener('click', () => hopDeck(1));

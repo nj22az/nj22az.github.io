@@ -222,6 +222,20 @@ body.walking #view canvas { cursor: crosshair; }
 /* On foot her name stands over the picture itself, light or dark: it is given a shadow to be read against either. */
 body.walking header.title h1, body.walking header.title a { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75), 0 0 10px rgba(0, 0, 0, 0.45); }
 /* On foot the model is behind the line under her name: it gets a ground of its own to be read on. */
+/* Where next, under the room's name on foot: two or three places, a tap each. */
+#next { display: none; }
+body.walking #next:not(:empty) { display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px; }
+#next .lbl { font-size: 11.5px; color: var(--muted); margin-right: 2px; }
+#next .btn { min-height: 36px; padding: 0 11px; font-size: 13px; border-radius: 18px; }
+/* On foot, unused for a few seconds, the bar and the plan step back; a touch brings them again. */
+body.walking #bar, body.walking #map { transition: opacity .6s ease; }
+body.walking.idle #bar { opacity: .28; }
+body.walking.idle #map { opacity: .45; }
+/* A jump on foot to another place opens out of a short dip to dark (app.js: arrive), instead of a hard cut. */
+#fade { position: fixed; inset: 0; background: #0b1013; opacity: 0; pointer-events: none; }
+#fade.on { animation: arrive .42s ease-out; }
+@keyframes arrive { from { opacity: .85; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #fade.on { animation: none; } }
 /* The thumb-stick, on screens that are touched: a ring to rest the thumb in and a knob that follows it. */
 #stick { position: fixed; left: 20px; bottom: calc(150px + env(safe-area-inset-bottom)); width: 116px; height: 116px; border-radius: 50%; background: color-mix(in srgb, var(--panel) 70%, transparent); border: 1px solid var(--line); touch-action: none; }
 #stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--accent); opacity: 0.85; }
@@ -337,6 +351,7 @@ body.walking header.title h1, body.walking header.title a { color: #fff; text-sh
 <div id="map" class="walk-only"></div>
 <div id="chart" hidden></div>
 <div id="stick" class="walk-only" aria-hidden="true"><i></i></div>
+<div id="fade" aria-hidden="true"></div>
 
 <div id="bar" role="toolbar" aria-label="Model controls">
   <!-- The desk: the keys of the one function whose icon is open. -->
@@ -406,6 +421,7 @@ body.walking header.title h1, body.walking header.title a { color: #fff; text-sh
     <button type="button" class="ico orbit-only" id="fn-more" data-open="more" aria-expanded="false" style="--i: var(--i-more)" title="Save offline, install">On this device</button>
   </div>
   <output id="what" aria-live="polite"></output>
+  <nav id="next" class="walk-only" aria-label="Where next"></nav>
 </div>
 
 <script type="module" src="./app.js"></script>
