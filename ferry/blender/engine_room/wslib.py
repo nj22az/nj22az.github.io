@@ -141,7 +141,14 @@ def autosmooth(ob, angle=35):
         pass
     return ob
 
+# For the ship's page (ferry/blender/er_machinery.py): fewer corners. Bevels in one step, round things in at most 16 sides,
+# lettering cut coarse. Off for the engine room's own models and renders.
+WEB = False
+
+
 def box(size, loc=(0, 0, 0), material='housing', bevel=0.0, seg=3, rot=None, name='box'):
+    if WEB:
+        seg = 1
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     bmesh.ops.scale(bm, vec=Vector(size), verts=bm.verts)
@@ -156,6 +163,8 @@ def box(size, loc=(0, 0, 0), material='housing', bevel=0.0, seg=3, rot=None, nam
 
 def cyl(r, depth, loc=(0, 0, 0), axis=(0, 0, 1), material='housing', verts=32, r2=None,
         bevel=0.0, rot=None, name='cyl', center=True):
+    if WEB:
+        verts = min(verts, 16 if r > 0.08 else 10)
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=verts,
                           radius1=r, radius2=r if r2 is None else r2, depth=depth)
@@ -164,13 +173,15 @@ def cyl(r, depth, loc=(0, 0, 0), axis=(0, 0, 1), material='housing', verts=32, r
     if bevel > 0:
         edges = [e for e in bm.edges if all(len(v.link_edges) == 3 for v in e.verts)
                  and abs(e.verts[0].co.z - e.verts[1].co.z) < 1e-6]
-        bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=2, affect='EDGES')
+        bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=1 if WEB else 2, affect='EDGES')
     ob = _obj_from_bm(bm, name, material)
     _place(ob, loc, rot, axis)
     autosmooth(ob)
     return ob
 
 def sphere(r, loc=(0, 0, 0), material='housing', seg=24, scale=(1, 1, 1), name='sph'):
+    if WEB:
+        seg = min(seg, 12)
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=seg // 2, radius=r)
     bmesh.ops.scale(bm, vec=Vector(scale), verts=bm.verts)
@@ -293,6 +304,8 @@ def text(s, loc=(0, 0, 0), size=0.01, material='labelw', rot=(90, 0, 0), extrude
     cu.body = s
     cu.size = size
     cu.extrude = extrude
+    if WEB:
+        cu.resolution_u = 2
     cu.align_x = align
     cu.align_y = 'CENTER'
     ob = bpy.data.objects.new(name, cu)

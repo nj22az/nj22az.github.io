@@ -346,7 +346,8 @@ def main():
         boxes.update(meta.get('components', {}))
     sys.path.insert(0, os.path.join(HERE, '..', 'systems'))
     import register
-    systems = register.write(boxes, quiet=True)
+    # (a file of some rooms only, rooms.sh, leaves her register as her own file wrote it: it is not hers whole)
+    systems = register.write(boxes, quiet=True) if os.path.abspath(a.out) == os.path.abspath(DEFAULT) else register.build(boxes)[0]
     import stair_rules
     limit = lambda c: dict(pitch=c['pitch'], going=c['going'], width=c['width'], rise=list(c['rise']), flight=c['flight'])
     names = [o['name'] for f in fresh for o in f['objects']]
@@ -361,7 +362,7 @@ def main():
         axes='x to port, y up from the design waterline, z forward from amidships; metres',
         # Whose she is. The notice, and which mark her corners carry (mark.py; only the key's fingerprint is said). Her plating
         # also holds the studio's name and signs where the page never draws them (makers_mark.py).
-        rights=dict(owner=M.OWNER, holder='Nils Johansson', year=2026, notice=M.NOTICE,
+        rights=dict(owner=M.OWNER, holder='Nils Johansson', year=2026, notice=M.NOTICE if key else M.NOTICE_UNMARKED,
                     mark=dict(scheme=M.SCHEME, id=M.fingerprint(key)) if key else None),
         bounds=dict(min=[float(v) for v in lo], max=[float(v) for v in hi]),
         # (her own sheet, and the sheet of her cabins' pictures: cabin_pictures.py)

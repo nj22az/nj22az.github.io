@@ -4,6 +4,8 @@ The [Chisum quick travel buttons handover](ferry/HANDOVER-QUICK-TRAVEL-2026-12-0
 
 The [Chisum engine room and Johansson engines handover](ferry/HANDOVER-ENGINE-ROOM-2026-12-09.md) (9 December 2026) covers the machinery arrangement, the Johansson engines, the shafting, exhaust, steam, ballast and fire sheets, and the engine room scene in Blender (branch `claude/chisum-engine-room`, stacked on the engine control room PR).
 
+The [engine room on the web handover](ferry/HANDOVER-ER-WEB-2026-12-10.md) (10 December 2026) puts the engine room and the engine control room into the live 3D Chisum as a separate, unmarked file (`ferry/data/rooms.bin.gz`, `ferry/blender/rooms.sh`).
+
 The [Chisum boarding shortcuts handover](ferry/HANDOVER-CODEX-BOARDING-2026-11-18.md) covers direct entry to the wheelhouse and the stern ramp.
 
 The [Limehouse Street demo handover](docs/HANDOVER-LIMEHOUSE-STREET-DEMO-2026-12-07.md) covers the walkable film-set demo on the Animation Studio page and its all-rights-reserved notice.
