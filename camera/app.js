@@ -399,7 +399,7 @@ function renderStripSelection({scroll=true}={}){
  const ctx=current(),look=ctx.recipe.layers[ctx.active].look,group=KINDS.find(g=>g.id===shownGroup)||groupOf(look);
  for(const b of $('lookGroups').children){const on=b.dataset.group===group.id;b.setAttribute('aria-selected',String(on));b.classList.toggle('has-look',groupOf(look).id===b.dataset.group);
   // Nine kinds are wider than a phone: the row scrolls, and the open kind is brought into it (never the page).
-  if(on&&scroll){const row=b.parentElement;if(row.scrollWidth>row.clientWidth+1){const left=b.offsetLeft-row.offsetLeft,target=Math.max(0,left-(row.clientWidth-b.offsetWidth)/2);row.scrollTo({left:target,behavior:reduceMotion?'auto':'smooth'});}}}
+  if(on&&scroll){const row=b.parentElement,bring=()=>{if(row.scrollWidth<=row.clientWidth+1)return;const left=b.offsetLeft-row.offsetLeft,target=Math.max(0,left-(row.clientWidth-b.offsetWidth)/2);row.scrollTo({left:target,behavior:reduceMotion?'auto':'smooth'});};bring();requestAnimationFrame(bring);}}
  for(const [name,t] of tiles){const on=name===look;t.button.setAttribute('aria-checked',String(on));t.button.tabIndex=on||(!group.looks.includes(look)&&name===group.looks[0])?0:-1;t.button.hidden=!group.looks.includes(name)||!familyTileVisible(name,look);t.button.style.order=group===PICKS?String(Math.max(0,group.looks.indexOf(name))):'';
   const family=familyFor(name);if(family){t.button.querySelector('.name').textContent=family.label;t.button.setAttribute('aria-label',`${family.label}: ${LOOKS[name].label}`);}}
  if(group.id!==strip.dataset.group){strip.dataset.group=group.id;strip.scrollLeft=0;}
