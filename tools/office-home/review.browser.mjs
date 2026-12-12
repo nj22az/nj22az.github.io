@@ -153,7 +153,11 @@ try{
       assert.equal(await page.locator('html').getAttribute('data-theme'),'clarity');
       assert.equal(await page.evaluate(()=>localStorage.getItem('nj-theme')),'popwave','Blog preserves the saved theme for other pages');
       const filters=page.getByRole('group',{name:'Filter posts'});
-      assert.equal(await page.locator('.blog-feed-topic').first().textContent(),'Hotel review');
+      // A newer article can precede the hotel reviews in Latest.
+      const dates=await page.locator('.blog-feed-meta time').evaluateAll(nodes=>nodes.map(node=>node.dateTime));
+      assert(dates.length>1);
+      assert.deepEqual(dates,[...dates].sort().reverse(),'Latest lists posts newest first');
+      const latest=await page.locator('.blog-feed-item').first().innerText();
       await filters.getByRole('button',{name:'Hotel reviews'}).click();
       assert.equal(await page.locator('.blog-parking').count(),5);
       assert.equal(await page.locator('.blog-logistics').count(),5);
@@ -163,6 +167,7 @@ try{
       assert.equal(await page.locator('.blog-parking').count(),0);
       assert(await page.getByRole('heading',{name:'The Torn Poster'}).isVisible());
       await filters.getByRole('button',{name:'Latest'}).click();
+      assert.equal(await page.locator('.blog-feed-item').first().innerText(),latest);
     }
     await reviewFooter(page, profile);
     if(profile==='desktop'||profile==='small-phone'){
