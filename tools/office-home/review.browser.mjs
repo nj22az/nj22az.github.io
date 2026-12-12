@@ -87,7 +87,7 @@ try{
   assert.equal(await toolsLink.getAttribute('href'),'#projects');
   await page.getByRole('link',{name:'Visit the studio'}).click();
   await page.waitForURL('**/animation-studio/');
-  assert.deepEqual(await page.locator('.studio-project h3').allTextContents(),['Chisum','Johansson World','Sakura Shōten','Limehouse Street']);
+  assert.deepEqual(await page.locator('.studio-project h3').allTextContents(),['Chisum','Harbour Island (Minato Island)','Sakura Shōten','Limehouse Street']);
   assert.deepEqual(await page.locator('.studio-actions a').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),['/ferry/','/johansson-world/','/johansson-town/','/johansson-world/#downloads','/johansson-world/sakura/play/','/johansson-world/sakura/','limehouse-street/']);
   for(const img of await page.locator('main img').all()) await img.scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>[...document.querySelectorAll('main img')].every(img=>img.complete&&img.naturalWidth>0));
