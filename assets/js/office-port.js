@@ -27,14 +27,14 @@
  function poster(){
   var version=revision,opening=version===0;
   var url=opening?'/assets/office-port/quay-opening.webp':'/assets/office-port/'+place.poster+'?v=wheelhouse-025';
-  caption.textContent=(opening?'Minato quay':place.title)+' · Johansson World';
+  caption.textContent=(opening?'Minato quay':place.title)+' · Harbour Island';
   if(posterRequested===url)return;
   posterRequested=url;
   var ready=new Image();
   ready.onload=function(){
    if(disposed||version!==revision)return;
    img.src=url;
-   img.alt=opening?'The Minato Maru moored beside the harbour buildings and quay in Johansson World':place.id==='bridge'?'View from the ferry bridge wing over the port and vehicle loading deck':'A finished view of Minato port';
+   img.alt=opening?'The Minato Maru moored beside the harbour buildings and quay on Harbour Island':place.id==='bridge'?'View from the ferry bridge wing over the port and vehicle loading deck':'A finished view of Minato port';
    window.requestAnimationFrame(function(){window.requestAnimationFrame(function(){if(disposed||version!==revision)return;posterReady=true;reconcile();});});
   };
   ready.onerror=function(){if(version===revision)posterRequested=null;};

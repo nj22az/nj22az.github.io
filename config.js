@@ -88,12 +88,12 @@ const CONFIG = {
       featured: true,
     },
     {
-      title: "Johansson World",
+      title: "Harbour Island (Minato Island)",
       description:
-        "A storytelling game set in Johansson Town, a 1997 Okinawan harbour town. Meet the residents and discover the shops, bathhouse and waterfront.",
+        "In Johansson World, walk from the ferry quay to Sakura Shōten, browse the shelves at J-Books and meet the neighbours.",
       url: "/johansson-world/",
       icon: "home",
-      tags: ["3D World", "Exploration", "Okinawa"],
+      tags: ["3D World", "Exploration", "Island life"],
       bento: "wide",
       featured: true,
     },
@@ -244,9 +244,9 @@ CONFIG.projectExplorer = [
   {
     "id": "world",
     "category": "create",
-    "title": "Johansson World",
-    "eyebrow": "A LITTLE ISLAND LIFE · 1997",
-    "summary": "Step into an Okinawan harbour town. Walk the waterfront, visit the shops and meet the people who live there.",
+    "title": "Harbour Island (Minato Island)",
+    "eyebrow": "JOHANSSON WORLD",
+    "summary": "Follow the harbour road to Sakura Shōten, stop at J-Books for the evening paper and find a Hawaiian shirt at J-Mart.",
     "url": "/johansson-town/",
     "action": "Start the game",
     "titleUrl": "/johansson-world/",
@@ -257,11 +257,11 @@ CONFIG.projectExplorer = [
     "format": "3D exploration",
     "language": "English",
     "status": "Work in progress",
-    "firstTry": "Start exploring, walk towards Sakura Konbini, then approach a resident or an object to see what you can do.",
+    "firstTry": "Visit J-Books and look for the green reading lamp and the honesty tin.",
     "features": [
-      "A walkable town with shops, homes and a waterfront",
-      "Residents, everyday routines and small discoveries",
-      "A harbour, ferry routes and places to explore"
+      "Pick up and inspect goods at Sakura Shōten and J-Mart",
+      "Meet the neighbours as they open and close their shops",
+      "Take the ferry to Kitano-jima"
     ],
     "preview": "world"
   },
