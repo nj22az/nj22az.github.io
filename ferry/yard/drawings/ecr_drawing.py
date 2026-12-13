@@ -26,6 +26,7 @@ from cadsheet import FAINT, INK, PAPER, RED, Sheet
 
 import ecr_place as E
 import spec as SP
+import ga
 
 bad = E.wrong()
 if bad:
@@ -188,6 +189,7 @@ def arrangement(png):
     s.text(px(A0) - 6, py(X0) + 3, 'CENTRE PASSAGE, x 0.9', 2.0, 'end', c=FAINT)
     s.text(px(A0) - 6, py(X1) + 3, 'SHIP\'S SIDE, PORT', 2.0, 'end', c=FAINT) if False else None
     s.text(px(A1) + t + 4, py(X0) + 12, 'ENGINE ROOM BEYOND', 2.0, c=FAINT)
+    s.text(px(A1) + t + 4, py(X0) + 21, 'WINDOWS: A-60 GLAZING', 2.0, weight='700')
     s.text(px(A1) + t + 4, py(X0) + 15, 'THE WINDOWS', 2.0, c=FAINT)
     s.line(px(A0) - 4, py(2.95), px(A1) + t + 4, py(2.95), 'thin', FAINT, dash='center')
     s.text(px(A0) - 6, py(2.95) + 1, 'B', 4.0, 'end', '700')
@@ -271,6 +273,7 @@ def arrangement(png):
         'Every measure on this sheet is read from ferry/blender/ecr_place.py, the numbers the 3D model is built from; change the room there and draw again.',
         'The room is an A-60 control station (SOLAS II-2/9): steel bulkheads, insulated; both doors are A-60 and watertight, so the room is also the dry citadel of the machinery spaces. Doors, escape and ventilation: sheet 4.',
         'Nothing stands within 300 mm of a window\'s glass (JSY-STD-405), so the panes can be cleaned and the engine room seen over the console.',
+        'The windows stand in the A-60 boundary to the engine room (SOLAS II-2/9.4.1.3): A-60 fire-rated glazing, type approved, in A-60 frames.',
         'Two means of escape from the room (SOLAS II-2/13.4.1.4): the main door to the centre passage, and the escape door to an A-60 trunk and ladder up to the main deck, the continuous fire shelter. Both open out of the room.',
         'The console of 1975 is kept: five bays, its lamps, gauges and push buttons; the refit added the screens, the AMS cabinet and the electrical mimic.',
         'Deck covering: vinyl on the platform\'s plates; floor loading 5 kN/m2.'], 2.1)
@@ -554,6 +557,7 @@ def walls(png):
         'Heights are from the platform\'s plates; the vinyl covering is 4 mm.',
         'The dashed line at 2250 is the underside of the light fittings: above it only the supply duct and diffusers, the return and relief grilles.',
         'Both doors: watertight hinged doors with a 150 mm sill, six dogs and a lever on each side, A-60; the dogs are drawn on the side away from the hinges.',
+        'The windows of the forward bulkhead: A-60 fire-rated glazing, type approved, in A-60 frames (SOLAS II-2/9.4.1.3).',
         'Safety signs to ISO 7010: F001 fire extinguisher over the extinguisher, E001 emergency exit beside the door, W012 electricity on every cabinet door.',
         'Wall-hung equipment on 40 x 40 x 4 angle grounds welded to the stiffeners, never to the plating between them.'], 2.1)
     s.frame()
@@ -570,6 +574,7 @@ def doors_vent(png):
     lad = next(l for l in SP.LADDERS if l['id'] == 'ladder-ecr-escape')
     hx0, hx1, hy0, hy1 = SP.hatch_opening(lad)
     t = 0.06 * k
+    C_X = ga.CASING
     XP = 9.6                                       # the plan's top edge: the port gallery, short of the ship's side
     # ---- the plan
     PX0, PY0 = 50.0, 66.0
@@ -663,7 +668,7 @@ def doors_vent(png):
     TOP = 4.6
     s.text(SX0, sy(TOP) - 12, 'SECTION C-C, LOOKING FORWARD: THE ESCAPE DOOR, THE TRUNK AND ITS LADDER', 3.2, weight='700')
     # the casing over (drawn first, under the rest): the engine room entrance on the main deck
-    s.rect(sx(9.8), sy(TOP), sx(7.5), sy(E.DECK_OVER), 'thin', FAINT, '#f5f4ee', 'hidden')
+    s.rect(sx(9.8), sy(TOP), sx(C_X), sy(E.DECK_OVER), 'medium', INK, '#eef3ee')
     s.rect(sx(XL), sy(0) , sx(XR), sy(0) + 0.012 * k, 'fine', INK, '#d9ddd8')
     s.hatch(sx(9.35), sy(0), sx(XR), sy(0) + 0.012 * k + 0.2, 1.4)
     s.rect(sx(XL), sy(E.DECK_OVER), sx(XR), sy(E.DECK_OVER) - 0.014 * k, 'fine', INK, '#d9ddd8')
@@ -693,9 +698,9 @@ def doors_vent(png):
     s.rect(sx(hx1), sy(E.DECK_OVER + (hy1 - hy0)), sx(hx0), sy(E.DECK_OVER), 'fine', INK, '#e3e6e2')
     s.text(sx(hx0) - 2, sy(E.DECK_OVER + 0.35), 'hatch, open', 1.8, 'end', c=FAINT)
     s.text(sx(hx0) - 2, sy(E.DECK_OVER + 0.35) + 2.6, f'{(hx1 - hx0) * 1000:.0f} x {(hy1 - hy0) * 1000:.0f}', 1.8, 'end', c=FAINT)
-    s.text(sx(9.65), sy(TOP) + 5, 'ENGINE ROOM ENTRANCE', 2.0, c=FAINT)
-    s.text(sx(9.65), sy(TOP) + 8, '(main deck casing): the safe place', 1.8, c=FAINT)
-    s.text(sx(9.65), sy(TOP) + 11, 'outside the machinery space', 1.8, c=FAINT)
+    s.text(sx(9.65), sy(TOP) + 5, 'ESCAPE LOBBY, MAIN DECK: A-60', 2.0, weight='700')
+    s.text(sx(9.65), sy(TOP) + 8, 'the safe position outside the machinery', 1.8, c=FAINT)
+    s.text(sx(9.65), sy(TOP) + 11, 'space; apart from the ER stair (inset)', 1.8, c=FAINT)
     s.line(sx(lx), sy(0.4), sx(lx), sy(E.DECK_OVER + 0.7), 'thin', '#00843d')
     s.arrow(sx(lx), sy(E.DECK_OVER + 0.7), -90, 2.2, '#00843d')
     s.balloon(sx(8.9) - 3, sy(1.2), NUM['OUT-69'], sx(8.4), sy(1.2), r=2.8, size=2.3)
@@ -705,6 +710,35 @@ def doors_vent(png):
     s.dim(sx(XR), sy(0), sx(XR), sy(E.DECK_OVER), -8, f'{E.DECK_OVER * 1000:.0f}', size=2.0)
     s.dim(sx(X1) + 3, sy(WD['sill']), sx(X1) + 3, sy(WD['head']), -14, f"{(WD['head'] - WD['sill']) * 1000:.0f}", size=2.0)
     s.dim(sx(X1) + 3, sy(0), sx(X1) + 3, sy(WD['sill']), -14, f"{WD['sill'] * 1000:.0f}", size=1.8)
+
+    # ---- inset: the main deck over the trunk, the escape lobby and the engine room stair beyond its A-60 bulkhead
+    lob = next(q for q in ga.SPACES if q['id'] == 'ecr-escape-lobby')
+    ere = next(q for q in ga.SPACES if q['id'] == 'er-entrance')
+    ki = 20.0
+    IX0, IY0 = 488.0, 92.0
+    ix = lambda yard: IX0 + (yard - 23.0) * ki
+    iy = lambda x: IY0 + (9.9 - x) * ki
+    s.text(IX0, IY0 - 14, 'INSET: MAIN DECK OVER THE TRUNK, 1:50', 3.0, weight='700')
+    s.text(IX0, IY0 - 10, 'the escape lobby and the engine room entrance', 2.0, c=FAINT)
+    s.rect(ix(lob['yard'][0]), iy(ga.HB), ix(ere['yard'][1]), iy(C_X), 'heavy', INK, '#fbfaf5')
+    s.rect(ix(lob['yard'][0]), iy(ga.HB), ix(lob['yard'][1]), iy(C_X), 'fine', INK, '#eef3ee')
+    s.rect(ix(lob['yard'][1]) - 0.6, iy(ga.HB), ix(lob['yard'][1]) + 0.6, iy(C_X), 'fine', INK, RED)
+    s.text(ix(lob['yard'][1]) + 1.5, iy(ga.HB) + 3.5, 'A-60 bulkhead', 1.7, c=RED)
+    w = next(st for st in SP.STAIRS if st['id'] == 'er-entrance')
+    s.rect(ix(27.38), iy(w['x'][1]), ix(29.8), iy(w['x'][0]), 'fine', INK, 'none')
+    s.hatch(ix(27.38), iy(w['x'][1]), ix(29.8), iy(w['x'][0]), 1.2)
+    s.text(ix(28.6), iy(w['x'][0]) + 4, 'ER STAIR, DOWN', 1.8, 'middle', c=FAINT)
+    s.rect(ix(hy0), iy(hx1), ix(hy1), iy(hx0), 'fine', INK, '#e3e6e2')
+    s.text(ix((hy0 + hy1) / 2), iy(hx0) + 4, 'HATCH', 1.7, 'middle', c=FAINT)
+    for (a_, b_, nm) in ((24.25, 24.95, 'LOBBY DOOR, A-60, self-closing'), (29.85, 30.55, 'ER ENTRANCE DOOR')):
+        s.rect(ix(a_), iy(C_X) - 0.8, ix(b_), iy(C_X) + 0.8, 'fine', PAPER, PAPER)
+        s.line(ix(a_), iy(C_X), ix(a_), iy(C_X) + (b_ - a_) * ki, 'medium')
+        s.arc(ix(a_), iy(C_X), (b_ - a_) * ki, 0, 90, 'thin', INK, dash='hidden')
+        s.text(ix(a_), iy(C_X) + (b_ - a_) * ki + 4, nm, 1.7, c=FAINT)
+    s.text(ix(24.1), iy(9.4), 'ESCAPE LOBBY', 1.9, 'middle', '700')
+    s.text(ix(27.8), iy(9.4), 'ENGINE ROOM ENTRANCE', 1.9, 'middle', '700')
+    s.line(ix((hy0 + hy1) / 2), iy(8.05), ix(24.6), iy(C_X) + 2, 'thin', '#00843d')
+    s.arrow(ix(24.6), iy(C_X) + 2, 90, 1.8, '#00843d')
 
     # ---- section D-D: along the supply duct, looking forward
     VX0, VY0 = 290.0, 420.0
@@ -767,7 +801,8 @@ def doors_vent(png):
     s.text(40, 446, 'DOORS AND HATCH', 3.0, weight='700')
     rows = [('ALM-63', 'Main door', 'inboard, x 0.9', f"{(E.ROOM_DOORS[0]['clear'][1] - E.ROOM_DOORS[0]['clear'][0]) * 1000:.0f} x {(WD['head'] - WD['sill']) * 1000:.0f}", f"{WD['sill'] * 1000:.0f}", 'out, to the passage', 'WT, A-60', 'dogs 6 a side; open lamp; to AMS and bridge'),
             ('ALM-64', 'Escape door', 'port, x 7.4', f"{(E.ROOM_DOORS[1]['clear'][1] - E.ROOM_DOORS[1]['clear'][0]) * 1000:.0f} x {(WD['head'] - WD['sill']) * 1000:.0f}", f"{WD['sill'] * 1000:.0f}", 'out, into the trunk', 'WT, A-60', 'as ALM-63; opens from both sides'),
-            ('OUT-69', 'Escape hatch', 'main deck', f'{(hx1 - hx0) * 1000:.0f} x {(hy1 - hy0) * 1000:.0f}', 'flush', 'up', 'steel', 'opens from both sides; handle below')]
+            ('OUT-69', 'Escape hatch', 'main deck', f'{(hx1 - hx0) * 1000:.0f} x {(hy1 - hy0) * 1000:.0f}', 'flush', 'up', 'steel', 'opens from both sides; handle below'),
+            ('', 'Lobby door', 'main deck, x 7.5', '700 x 2000', '-', 'out, to the lanes', 'A-60', 'self-closing; from the escape lobby')]
     y = s.table(40, 450, ('TAG', 'ITEM', 'WHERE', 'CLEAR', 'SILL', 'OPENS', 'CLASS', 'FITTINGS'), (14, 20, 22, 18, 9, 28, 14, 58), rows, 1.9)
     s.text(40, y + 8, 'THE AIR', 3.0, weight='700')
     rows = [('Room volume', f'{vol:.0f} m3', f'{X1 - X0:.1f} x {A1 - A0:.1f} x {E.DECK_OVER:.1f} m'),
@@ -787,8 +822,8 @@ def doors_vent(png):
             ('4', 'A split unit on the port wall: no fresh air, no ducts, nothing to close in a fire', 'SOLAS II-2/5.2, 9.7', 'Package unit outside; duct, two fire dampers, relief'),
             ('5', 'The fire plan hung where the escape door must go', '', 'Moved to the after bulkhead'),
             ('6', 'Settee and chart ran into the escape door\'s frame', '', 'Shortened: clear of the frame'),
-            ('7', 'The trunk ends in the ER entrance casing: it must be kept apart from the ER stair well to be a safe place', 'SOLAS II-2/13.4.1.4', 'OPEN: for the ER drawings'),
-            ('8', 'The windows to the engine room are in an A-60 boundary', 'SOLAS II-2/9.4.1.3', 'OPEN: glazing to be A-60 certified')]
+            ('7', 'The trunk ended in the ER entrance casing, open to the ER stair well: no safe position', 'SOLAS II-2/13.4.1.4', 'Escape lobby: A-60 bulkhead at yard 25.0, own self-closing A-60 door to the lanes (inset)'),
+            ('8', 'The windows to the engine room stand in an A-60 boundary', 'SOLAS II-2/9.4.1.3', 'A-60 fire-rated glazing, type approved, in A-60 frames (sheets 1 and 3)')]
     y = s.table(C.W - 186, 34, ('No.', 'FOUND', 'RULE', 'NOW'), (8, 72, 30, 66), rows, 1.9)
     s.note_box(C.W - 186, y + 8, 176, 'NOTES', [
         'Every measure here is read from ferry/blender/ecr_place.py (WT_DOOR, ROOM_DOORS, TRUNK, AIRCON, SUPPLY, RETURN, RELIEF) and spec.LADDERS; the 3D model is built from the same numbers.',
