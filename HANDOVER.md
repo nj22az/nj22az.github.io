@@ -1,6 +1,10 @@
-# Website handover · 12 December 2026
+# Website handover · 23 December 2026
 
-## Harbour Island website refresh
+## After the Rain Three.js WebGL 2 addition
+
+Published companion repository [`nj22az/after-the-rain`](https://github.com/nj22az/after-the-rain) with GitHub Pages live at `https://nj22az.github.io/after-the-rain/`. Added the **After the Rain** feature project card (`animation-studio/after-the-rain.webp`, 1200×630 WebP) to `animation-studio/index.html`, listed the project in `config.js` (`CONFIG.projects`) and `sitemap.xml`, referenced it in the homepage Studio callout (`index.html`), and updated the Studio card assertions in `tools/office-home/review.browser.mjs`. Verified `node --check config.js`, `node --check assets/js/project-explorer.js`, `python3 tools/office-home/build-css.py --check`, and Playwright viewport checks across desktop and mobile without horizontal overflow.
+
+## Harbour Island website refresh · 12 December 2026
 
 Office main `35aa892` on `08e0da5` updates home, config, Animation Studios, the Linux redirect and older install guide. The island header now leaves the date and menu room on phones. Companion johansson-world main `56df076` pushed from `ba0115b` features the new shops, fixes the credits ledger link and labels the historical guide. It shares the title images from johansson-town main `6eb7239`. Preserve the three separate projects, Sakura release and Linux 0.2.21 package. Direct main updates, no PR.
 

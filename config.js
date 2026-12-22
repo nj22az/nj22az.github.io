@@ -98,6 +98,16 @@ const CONFIG = {
       featured: true,
     },
     {
+      title: "After the Rain",
+      description:
+        "A walkable Japanese coastal shop and village in Three.js WebGL 2: explore Minato Shōten, inspect 41 products 360° in 3D, meet Thuận and Ruta, and walk out to the back lot, rear rice fields, R-WASH laundry and Minato Ferry Quay.",
+      url: "/after-the-rain/",
+      icon: "store",
+      tags: ["3D World", "Three.js", "WebGL"],
+      bento: "wide",
+      featured: true,
+    },
+    {
       title: "Chisum",
       description:
         "A 125 m ro-ro freight ferry as a 3D model, built as a yard builds a ship: turn her, lift her decks apart, cut her open, walk aboard from the lower hold to the wheelhouse, and see what every fitting on her bridge is and what feeds it.",
