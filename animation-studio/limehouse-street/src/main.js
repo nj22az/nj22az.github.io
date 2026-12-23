@@ -9,7 +9,7 @@ import { RouteWalker } from './walker.js';
 import { loadProps } from './props.js';
 import { populate } from './life.js';
 import { StreetSound } from './audio.js';
-import { loadCharacters } from './characters.js?v=lizzie-temple-r02';
+import { loadCharacters } from './characters.js?v=lizzie-eyes-r01';
 import { addLivedInDetails } from './livedin.js';
 import { populatePub } from './publife.js';
 import { createInteractions } from './interact.js';

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { PAVE_Y } from './layout.js';
-import { attachLizzieHair } from './lizzie-spring.mjs?v=lizzie-temple-r02';
+import { attachLizzieHair } from './lizzie-spring.mjs?v=lizzie-eyes-r01';
 
 import { applyBodySkin } from './body-skin.mjs';
 
@@ -16,7 +16,7 @@ export const CHARACTER_SPECS = [
   {
     id: 'lizzie',
     name: 'Lizzie',
-    file: 'lizzie-temple-r02.glb',
+    file: 'lizzie-eyes-r01.glb',
     x: 6.2,
     y: PAVE_Y,
     z: -4.15,
