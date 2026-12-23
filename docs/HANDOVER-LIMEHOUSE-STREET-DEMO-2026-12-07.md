@@ -141,3 +141,12 @@
 - **Rosie's Laundry brass equipment plate (`assets/signs/rosies-plate.jpg`, `src/main.js`):** Mounted the Johansson brass maker's plate (`SharedAssets/JohanssonEquipment/01-Rosies/Johansson-Table-Plate.png`) inside Rosie's Laundry.
 - **PWA & home-screen install (`manifest.webmanifest`, `sw.js`, `index.html`):** Added standalone web-app manifest and lightweight app-shell service worker (keeping large GLBs network-first).
 - **Checks run:** Desktop headless Chromium WebGL verification (`renders-jw-pass2/01..02`): `0` errors; verified 3D Pewter Tankard and Brass Hurricane Lantern studio views, then raised framing (`y: 0.075, dist: 1.05`) and studio rim/fill light so props sit cleanly above the bottom card. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone or Safari.
+
+**Update, 23 December 2026 (Blender-modelled 3D Victorian Studio Props):**
+- **Replaced procedural Three.js prop primitives with Blender 5.2.0 LTS `.glb` exports (`build_victorian_props.py` → `assets/props/studio_*.glb`):**
+  - `studio_tankard.glb` (`169 KB`): lathed satin-pewter pint tankard with stepped foot, twin beaded belly bands, S-scroll handle, welded thumb spur, brass VR badge, and porter foam head.
+  - `studio_lantern.glb` (`172 KB`): spun-brass hurricane ship's lantern with twin tubular air-draft pipes, blown-glass bulged globe, wire guard cage, knurled filler cap, wick wheel, and bail handle.
+  - `studio_flatiron.glb` (`86 KB`): bevelled cast-iron sad iron with polished soleplate, turned walnut barrel grip, brass ferrules, and riveted Johansson maker's plate (`rosies-plate.jpg`).
+  - `studio_watch.glb` (`238 KB`): lens-curved 18ct gold pocket watch with porcelain enamel dial, 10:10 blued-steel hands, sub-seconds dial, domed crystal, crown, and bow.
+- **Photographic Studio IBL (`src/inspect3d.js`):** Added a `PMREMGenerator` 4-softbox studio environment (`AgXToneMapping`) so metals gleam realistically during 360° inspection.
+- **Checks run:** 4-prop desktop headless Chromium WebGL verification (`renders-blender-props/01..04`): `0` errors; verified all four props after welding the tankard thumb spur and centering the pocket watch hands. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone or Safari.
