@@ -7,12 +7,16 @@ import { setupAtmosphere, LightPool, fogCards, lampHalos, makeComposer } from '.
 import { Player, Input } from './player.js';
 import { RouteWalker } from './walker.js';
 import { loadProps } from './props.js';
+import { populate } from './life.js';
+import { StreetSound } from './audio.js';
 
 const params = new URLSearchParams(location.search);
 // phones and tablets start in the light profile (no shadows or bloom, 1x pixels, nearer dressing); ?hifx forces full
 const COARSE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
 const LOWFX = params.has('lowfx') || (COARSE && !params.has('hifx'));
 const NOSETS = params.has('nosets');
+const DEBUG = params.has('debug');
+if (DEBUG) document.body.classList.add('debug');
 
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LOWFX, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('capture') });
@@ -54,6 +58,12 @@ const { composer, grade, bloomPass } = makeComposer(renderer, scene, camera, { b
 const player = new Player(world, camera, SPAWN);
 scene.add(player.pawn);
 
+// people, animals, chimney smoke and window flicker
+const life = populate(scene, world, built, { lowfx: LOWFX });
+// procedural street sound (starts on the first gesture; browsers block autoplay)
+const sound = new StreetSound();
+if (params.has('mute')) sound.enabled = false;
+
 // Blender-built props (local GLB files; the app still runs if they are missing)
 setStatus('Loading studio props…');
 const propReport = await loadProps(scene, loadedIds).catch((e) => ({ loaded: [], failed: [String(e)] }));
@@ -65,6 +75,8 @@ const ui = {
   panelTitle: document.getElementById('inspect-title'),
   panelBody: document.getElementById('inspect-body'),
   panelStatus: document.getElementById('inspect-status'),
+  panelNotes: document.getElementById('inspect-notes'),
+  panelNotesBody: document.getElementById('inspect-notes-body'),
   help: document.getElementById('help'),
   map: document.getElementById('minimap'),
   place: document.getElementById('place'),
@@ -95,8 +107,10 @@ function inspect() {
   if (!ui.panel.hidden) { closePanel(); return; }
   const p = current;
   if (!p) return;
-  ui.panelTitle.textContent = p.name;
-  ui.panelBody.textContent = p.text;
+  ui.panelTitle.textContent = p.name.replace(/ \((film|street) set r0\d\)$/, '');
+  ui.panelBody.textContent = p.desc || p.text;
+  ui.panelNotesBody.textContent = p.text;
+  ui.panelNotes.open = false;
   ui.panelStatus.textContent = { proposal: 'PROPOSAL · not owner-reviewed', placeholder: 'PLACEHOLDER · stand-in until art supplies it' }[p.status] || p.status;
   ui.panelStatus.dataset.kind = p.status;
   ui.panel.hidden = false;
@@ -111,16 +125,37 @@ const hooks = {
   toggleHelp: () => { ui.help.hidden = !ui.help.hidden; },
   toggleLens: () => { lens = lens > 0 ? 0 : 0.9; },
   close: () => { closePanel(); ui.help.hidden = true; },
+  toggleSound: () => {
+    if (!sound.ctx) { sound.enabled = true; sound.unlock(); }
+    else sound.setEnabled(!sound.enabled);
+    syncSoundUI();
+  },
 };
+const soundBtn = document.getElementById('btn-sound');
+const soundHint = document.getElementById('sound-hint');
+function syncSoundUI() {
+  const on = sound.enabled && !!sound.ctx;
+  soundBtn?.setAttribute('aria-pressed', String(on));
+  if (soundBtn) soundBtn.textContent = on ? 'Sound on' : 'Sound';
+  if (soundHint) soundHint.hidden = on || !sound.enabled;
+}
+// first gesture starts the soundscape (unless the visitor turned it off)
+const wake = (e) => {
+  if (e.target?.id === 'btn-sound' || (e.key && e.key.toLowerCase() === 'n')) return;
+  if (sound.enabled) { sound.unlock(); syncSoundUI(); }
+};
+for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, wake, { passive: true });
+window.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'n' && !e.repeat) hooks.toggleSound(); });
 const input = new Input(canvas, player, hooks);
 
-for (const [id, fn] of Object.entries({ 'btn-inspect': hooks.inspect, 'btn-cam': hooks.toggleCam, 'btn-reset': hooks.reset, 'btn-map': hooks.toggleMap, 'btn-help': hooks.toggleHelp, 'inspect-close': closePanel, 'help-close': hooks.toggleHelp, 'btn-lens': hooks.toggleLens })) {
+for (const [id, fn] of Object.entries({ 'btn-inspect': hooks.inspect, 'btn-cam': hooks.toggleCam, 'btn-reset': hooks.reset, 'btn-map': hooks.toggleMap, 'btn-help': hooks.toggleHelp, 'inspect-close': closePanel, 'help-close': hooks.toggleHelp, 'btn-lens': hooks.toggleLens, 'btn-sound': hooks.toggleSound })) {
   document.getElementById(id)?.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
 }
 ui.prompt.addEventListener('click', inspect);
 
 // teleports
 const GOTO = [
+  ['Limehouse Street (start)', SPAWN.x, SPAWN.z, SPAWN.yaw],
   ['Practice yard', -4, -23, 0], ["Rosie's Laundry", -15.2, -8.4, Math.PI], ['Tenement threshold', -8.4, -7.6, Math.PI], ['The Hound & Hen', 3.3, -8.6, Math.PI],
   ['Black Lantern foyer', -29, -7.5, Math.PI], ['Music hall', -31, 2.5, 0], ['Fog cabaret', -3, 7.6, 0],
   ['Ship chandlery', -38.6, -7.5, Math.PI], ['Eel and pie house', 9, 7.5, 0], ['Downstream branch', 33, 8, 0],
@@ -240,7 +275,9 @@ function frame(now) {
     input.apply();
   }
   player.step(dt);
+  life.update(dt, time, player);
   render(dt);
+  sound.update(dt, camera, player);
   frames++; fpsT += dt;
   if (fpsT > 0.5) { fps = Math.round(frames / fpsT); frames = 0; fpsT = 0; if (fpsEl) fpsEl.textContent = fps + ' fps'; }
   requestAnimationFrame(frame);
@@ -277,19 +314,21 @@ document.getElementById('btn-walk')?.addEventListener('click', () => {
 document.body.classList.add('ready');
 document.getElementById('loading')?.remove();
 if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
+setTimeout(() => document.getElementById('badge')?.classList.add('quiet'), 6000);
+syncSoundUI();
 requestAnimationFrame(frame);
 
 // ---------------------------------------------------------------- test / review hooks
 window.__LH = {
   ready: true,
-  scene, camera, _sets: setReport.sets, world, player, POIS, ROUTE, SET_TOUR, propReport, setReport: { loaded: [...loadedIds], failed: setReport.failed, lowfx: LOWFX },
+  scene, camera, _sets: setReport.sets, world, player, POIS, ROUTE, SET_TOUR, propReport, life, sound, setReport: { loaded: [...loadedIds], failed: setReport.failed, lowfx: LOWFX },
   renderInfo: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
   get state() { return { x: player.body.x, y: player.body.y, z: player.body.z, yaw: player.yaw, pitch: player.pitch, mode: player.mode, place: placeName(), prompt: current?.id || null, panelOpen: !ui.panel.hidden, fps, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }; },
   teleport: (x, z, yaw) => player.teleport(x, z, yaw),
   setView: (yaw, pitch) => { player.yaw = yaw; player.pitch = pitch; },
   setMode: (m) => { player.mode = m; player.camSmooth.set(0, 0, 0); },
   setLens: (v) => { lens = v; grade.uniforms.tilt.value = v; },
-  renderNow: () => { render(1 / 30); render(1 / 30); },
+  renderNow: () => { life.update(1 / 30, time, player); render(1 / 30); render(1 / 30); },
   /** Walk the acceptance route through Player.step (the same code path as the keys), fixed dt, no rendering. */
   walkRoute(route = ROUTE, dt = 1 / 60, maxTime = 400) {
     player.teleport(route[0].x, route[0].z, 0);

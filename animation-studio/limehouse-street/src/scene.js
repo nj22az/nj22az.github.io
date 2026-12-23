@@ -31,7 +31,7 @@ export function buildScene(scene) {
     cards.push(m);
   }
   const litCard = () => cards[Math.floor(rand() * 6)];
-  const anyCard = () => (rand() < 0.38 ? litCard() : cards[6 + Math.floor(rand() * 4)]);
+  const anyCard = () => (rand() < 0.3 ? litCard() : cards[6 + Math.floor(rand() * 4)]);
   const signMat = (text, o = {}) => {
     const m = new THREE.MeshStandardMaterial({ map: signboard(text, o), roughness: 0.6, emissive: 0xffffff, emissiveMap: null, emissiveIntensity: 0 });
     m.name = 'sign:' + text;
@@ -43,6 +43,11 @@ export function buildScene(scene) {
     ['STEAM PACKET', 'GRAVESEND', 'daily from the', 'Pier Stairs'],
     ['NOTICE', 'SAILORS', 'beware of crimps', 'and boarding-house', 'runners'],
     ['THE BLACK LANTERN', 'A NEW MUSICAL', 'PLAY', 'nightly'],
+    ['PUBLIC NOTICE', '£5 REWARD', 'for information', 'apply at the', 'Police Station'],
+    ['SACRED CONCERT', "St Anne's", 'Limehouse', 'Sunday next'],
+    ['TO LET', 'STABLING', 'for two horses', 'enquire within'],
+    ['PURE TEA', '2/- per lb', 'from the', 'East India Docks'],
+    ['LOST', 'a brindle dog', 'answers to', '"Gyp"'],
   ].map((lines, i) => {
     const m = new THREE.MeshStandardMaterial({ map: poster(lines, { seed: 30 + i }), roughness: 0.9, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide });
     m.name = 'poster' + i;
@@ -90,15 +95,18 @@ export function buildScene(scene) {
   // ---------------------------------------------------------------- buildings
   const backclothMat = new THREE.MeshStandardMaterial({ map: T.backcloth, roughness: 0.95 });
   backclothMat.name = 'backcloth';
-  const ctx = { backclothMat, B, M, T, cards, litCard, anyCard, signMat, posterMats, glassLit, leadedLit, lights, rand, scene, placeholders };
+  const smoke = [];
+  const ctx = { backclothMat, B, M, T, cards, litCard, anyCard, signMat, posterMats, glassLit, leadedLit, lights, rand, scene, placeholders, smoke, recordSmoke: true };
   const upperParts = new Batcher();
   for (const b of BUILDINGS) {
     if (b.set) {
       // procedural stand-in, kept only if the imported film set fails to load
       const main = ctx.B;
       ctx.B = placeholder(ctx, b.set);
+      ctx.recordSmoke = false;
       const nl = lights.length;
       buildBuilding(ctx, b);
+      ctx.recordSmoke = true;
       for (const l of lights.slice(nl)) l.placeholder = b.set;
       ctx.B = main;
     } else if (b.onlyWithSet) {
@@ -124,6 +132,9 @@ export function buildScene(scene) {
     }
   }
   props(ctx);
+  streetDressing(ctx);
+  tradeSigns(ctx);
+  endVistas(ctx);
 
   // far shore silhouettes, masts in the fog
   farShore(ctx);
@@ -145,7 +156,7 @@ export function buildScene(scene) {
   upperParts.build(upper);
   upper.visible = false;
   scene.add(upper);
-  return { M, T, lights, root, placeholders: stand, withSets: upper };
+  return { M, T, lights, root, placeholders: stand, withSets: upper, cards, smoke };
 }
 
 function placeholder(ctx, id) {
@@ -250,8 +261,11 @@ function pitchedRoof(ctx, L, { h, D, rise, chim = true, mat }) {
   const { B, M } = ctx;
   gableRoof(B, M, 0, L.W, 0.25, -D - 0.25, h, rise);
   if (chim) {
-    chimney(B, M, 0.65, h + rise * 0.3, -D / 2, { h: rise * 0.7 + 1.3, pots: 2 + Math.floor(ctx.rand() * 3), mat: mat || M.brickStock });
-    chimney(B, M, L.W - 0.65, h + rise * 0.3, -D / 2, { h: rise * 0.7 + 1.0 + ctx.rand() * 0.8, pots: 2 + Math.floor(ctx.rand() * 3), mat: mat || M.brickStock });
+    const h1 = rise * 0.7 + 1.3, h2 = rise * 0.7 + 1.0 + ctx.rand() * 0.8;
+    chimney(B, M, 0.65, h + rise * 0.3, -D / 2, { h: h1, pots: 2 + Math.floor(ctx.rand() * 3), mat: mat || M.brickStock });
+    chimney(B, M, L.W - 0.65, h + rise * 0.3, -D / 2, { h: h2, pots: 2 + Math.floor(ctx.rand() * 3), mat: mat || M.brickStock });
+    smokeAt(ctx, 0.65, h + rise * 0.3 + h1 + 0.6, -D / 2);
+    smokeAt(ctx, L.W - 0.65, h + rise * 0.3 + h2 + 0.6, -D / 2);
   }
 }
 
@@ -299,16 +313,23 @@ const STYLES = {
     const n = Math.max(1, Math.round(L.W / 5));
     const hw = L.W / n;
     const bricks = [M.brickYellow, M.brickStock, M.brickDark, M.brickRed];
+    const entryX = b.entry !== undefined ? L.toLocalX(b.entry) : null;
     for (let i = 0; i < n; i++) {
       const x0 = i * hw;
-      const h = L.h + (rand() - 0.5) * 1.6;
+      // houses were built one or two at a time: their fronts do not line up exactly
+      const off = rand() * 0.13;
+      B.push([0, 0, off]);
+      const h = L.h + (rand() - 0.5) * 2.2;
+      const hasEntry = entryX !== null && entryX > x0 + 0.8 && entryX < x0 + hw - 0.8;
       const brick = bricks[Math.floor(rand() * bricks.length)];
       const g = 3.2, s = 2.9;
       const storeys = Math.max(1, Math.floor((h - g - 0.6) / s));
       const bays = bayPositions(x0 + 0.3, x0 + hw - 0.3, 2);
       const ops = openingsGrid(L, { g, s, n: storeys, bays, w: 0.95, hh: 1.55, sill: 0.75 });
       const doorX = x0 + (i % 2 ? hw - 0.9 : 0.9);
-      if (b.shops) {
+      if (hasEntry) {
+        ops.push({ x0: entryX - 0.68, x1: entryX + 0.68, y0: 0, y1: 2.5 });
+      } else if (b.shops) {
         ops.push({ x0: x0 + 0.32, x1: x0 + hw - 0.32, y0: 0, y1: 2.95 });
       } else {
         ops.push({ x0: doorX - 0.5, x1: doorX + 0.5, y0: 0, y1: 2.5 });
@@ -322,7 +343,9 @@ const STYLES = {
         const r = rand();
         sashWindow(B, M, o, { card: ctx.anyCard(), style: r < 0.08 ? 'boarded' : 'sash', frame: r < 0.5 ? M.paintCream : M.paintBrown });
       }
-      if (b.shops) {
+      if (hasEntry) {
+        coveredEntry(ctx, entryX, L.D);
+      } else if (b.shops) {
         const paints = [M.paintGreen, M.paintRed, M.paintBlue, M.paintBrown, M.paintBlack];
         const signs = ['PAWNBROKER', 'CHEESEMONGER', 'COFFEE HOUSE', 'TOBACCONIST'];
         const ph = signs[i % signs.length];
@@ -330,15 +353,20 @@ const STYLES = {
       } else {
         doorLeaf(B, M, { x0: doorX - 0.5, x1: doorX + 0.5, y0: 0, y1: 2.5 }, { mat: [M.paintGreen, M.paintBlack, M.paintRed, M.paintBlue][i % 4] });
         B.box(doorX - 0.62, 2.5, -0.02, doorX + 0.62, 2.62, 0.08, M.stone);
+        // a whitened doorstep (scrubbed with hearthstone every morning)
+        if (rand() < 0.6) B.box(doorX - 0.56, 0.0, 0.02, doorX + 0.56, 0.035, 0.27, M.plasterWhite);
       }
       stringCourses(B, M, L.W, [], M.stone);
       B.box(x0, g - 0.1, -0.02, x0 + hw, g + 0.04, 0.05, M.stone);
       if (i < n - 1) drainpipe(B, M, x0 + hw, h);
-      if (rand() < 0.5 && !b.shops) posterOn(ctx, x0 + hw / 2, 1.5, i + 1);
+      if (rand() < 0.6 && !b.shops && !hasEntry) posterOn(ctx, x0 + hw / 2, 1.5, i + 1);
       // own roof
       B.push([x0, 0, 0]);
       gableRoof(B, M, 0, hw, 0.25, -L.D - 0.25, h, 2.6 + rand() * 1.4);
-      chimney(B, M, hw - 0.55, h + 0.8, -L.D / 2 + (rand() - 0.5), { h: 2.6 + rand() * 1.2, pots: 2 + Math.floor(rand() * 3), mat: brick });
+      const cz = -L.D / 2 + (rand() - 0.5), ch = 2.6 + rand() * 1.2;
+      chimney(B, M, hw - 0.55, h + 0.8, cz, { h: ch, pots: 2 + Math.floor(rand() * 3), mat: brick });
+      smokeAt(ctx, hw - 0.55, h + 0.8 + ch + 0.6, cz);
+      B.pop();
       B.pop();
     }
   },
@@ -872,4 +900,208 @@ function farShore(ctx) {
     B.box(x - 3, 9 + rand() * 4, z - 0.06, x + 3, 9.15 + rand() * 4, z + 0.06, M.timber);
     B.box(x - 6, -1.3, z - 2, x + 6, 0.8, z + 2, M.planksTar);
   }
+}
+
+
+// ------------------------------------------------------------------ life helpers, dressing, signs and vistas
+/** Record a chimney-pot position (local to the current Batcher frame) for the smoke particles. */
+function smokeAt(ctx, x, y, z) {
+  if (!ctx.recordSmoke || !ctx.smoke) return;
+  const v = new THREE.Vector3(x, y, z).applyMatrix4(ctx.B.m);
+  ctx.smoke.push({ x: v.x, y: v.y, z: v.z, kind: 'smoke' });
+}
+
+/** A covered entry to a court behind the terrace: dark passage, a far lit window, a locked iron gate. */
+function coveredEntry(ctx, x, D) {
+  const { B, M } = ctx;
+  const w = 0.68, h = 2.5, depth = Math.min(D - 0.6, 4.2);
+  B.box(x - w - 0.12, 0, -depth, x - w, h, -WALL, M.brickDark);
+  B.box(x + w, 0, -depth, x + w + 0.12, h, -WALL, M.brickDark);
+  B.box(x - w, h, -depth, x + w, h + 0.15, -WALL, M.brickDark);
+  B.box(x - w, -0.05, -depth, x + w, 0.03, 0, M.flags);
+  B.box(x - w, 0, -depth - 0.05, x + w, h, -depth, M.paintBlack);
+  // a lit window across the court, glimpsed through the passage
+  B.plane(x + 0.15, 1.35, -depth + 0.02, 0.55, 0.75, ctx.litCard());
+  // stone arch lintel and keystone
+  B.box(x - w - 0.14, h, -0.02, x + w + 0.14, h + 0.22, 0.06, M.stone);
+  B.box(x - 0.12, h - 0.05, -0.02, x + 0.12, h + 0.3, 0.09, M.stone);
+  // iron gate (closed) set just inside the arch
+  for (let gx = x - w + 0.08; gx < x + w - 0.04; gx += 0.12) B.cyl(gx, 0.02, -0.16, 0.011, 0.011, 2.0, M.iron, 5);
+  for (const yy of [0.12, 1.0, 1.95]) B.box(x - w + 0.03, yy, -0.18, x + w - 0.03, yy + 0.04, -0.14, M.iron);
+  posterOn(ctx, x - w - 0.55, 1.45, 5 + Math.floor(ctx.rand() * 5));
+}
+
+function blobTexture(seed, { size = 128, n = 9, dark = false, straw = false } = {}) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const x = c.getContext('2d');
+  const r = rng(seed);
+  if (straw) {
+    for (let i = 0; i < 70; i++) {
+      x.strokeStyle = `rgba(${110 + r() * 40},${95 + r() * 30},${60 + r() * 20},${0.35 + r() * 0.4})`;
+      x.lineWidth = 1 + r() * 1.5;
+      const cx = size * (0.2 + r() * 0.6), cy = size * (0.2 + r() * 0.6), a = r() * Math.PI, l = 8 + r() * 22;
+      x.beginPath(); x.moveTo(cx - Math.cos(a) * l, cy - Math.sin(a) * l); x.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); x.stroke();
+    }
+    for (let i = 0; i < 4; i++) {
+      x.fillStyle = `rgba(${45 + r() * 20},${32 + r() * 12},${18},0.95)`;
+      x.beginPath(); x.ellipse(size * (0.3 + r() * 0.4), size * (0.3 + r() * 0.4), 5 + r() * 7, 4 + r() * 5, r() * 3, 0, Math.PI * 2); x.fill();
+    }
+  } else {
+    for (let i = 0; i < n; i++) {
+      const g = x.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.7, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.save();
+      x.translate(size * (0.3 + r() * 0.4), size * (0.3 + r() * 0.4));
+      x.rotate(r() * Math.PI);
+      x.scale(size * (0.12 + r() * 0.2), size * (0.06 + r() * 0.12));
+      x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, Math.PI * 2); x.fill();
+      x.restore();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = dark ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Things underfoot: gully gratings, coal-hole covers, puddles, straw and dung, a horse trough. */
+function streetDressing(ctx) {
+  const { B, M, rand } = ctx;
+  // gully gratings in both gutters
+  for (let x = -51; x < 52; x += 11 + rand() * 3) {
+    for (const z of [ROAD.z0 + 0.125, ROAD.z1 - 0.125]) {
+      B.box(x - 0.24, -0.03, z - 0.13, x + 0.24, -0.012, z + 0.13, M.iron);
+      for (let k = -2; k <= 2; k++) B.box(x + k * 0.085 - 0.02, -0.0125, z - 0.1, x + k * 0.085 + 0.02, -0.011, z + 0.1, M.paintBlack);
+    }
+  }
+  // coal-hole covers in the pavement outside the procedural terraces
+  for (const b of BUILDINGS) {
+    if (b.set || b.onlyWithSet || (b.front !== FRONT_N && b.front !== FRONT_S) || !['terrace', 'tenement'].includes(b.style) || b.shops) continue;
+    const z = b.front + (b.side === 'N' ? 0.62 : -0.62);
+    for (let x = b.x0 + 1.6; x < b.x1 - 0.8; x += 4.6 + rand() * 1.4) {
+      if (LAMPS.some((l) => Math.hypot(l.x - x, l.z - z) < 0.7) || (b.entry !== undefined && Math.abs(b.entry - x) < 1)) continue;
+      B.cyl(x, PAVE_Y, z, 0.2, 0.2, 0.009, M.iron, 16);
+      B.cyl(x, PAVE_Y, z, 0.23, 0.23, 0.004, M.granite, 16);
+    }
+  }
+  // horse trough at the kerb
+  const tr = PROPS_SOLID.find((p) => p.tag === 'horse-trough');
+  if (tr) {
+    const x0 = tr.x - tr.hx, x1 = tr.x + tr.hx, z0 = tr.z - tr.hz, z1 = tr.z + tr.hz;
+    B.box(x0, PAVE_Y, z0, x1, PAVE_Y + 0.62, z0 + 0.1, M.granite);
+    B.box(x0, PAVE_Y, z1 - 0.1, x1, PAVE_Y + 0.62, z1, M.granite);
+    B.box(x0, PAVE_Y, z0, x0 + 0.1, PAVE_Y + 0.62, z1, M.granite);
+    B.box(x1 - 0.1, PAVE_Y, z0, x1, PAVE_Y + 0.62, z1, M.granite);
+    B.box(x0 + 0.1, PAVE_Y, z0 + 0.1, x1 - 0.1, PAVE_Y + 0.12, z1 - 0.1, M.granite);
+    B.box(x0 + 0.1, PAVE_Y + 0.5, z0 + 0.1, x1 - 0.1, PAVE_Y + 0.52, z1 - 0.1, M.water);
+    B.box(x0 - 0.05, PAVE_Y + 0.62, z0 - 0.05, x1 + 0.05, PAVE_Y + 0.68, z1 + 0.05, M.stone);
+  }
+  // puddles (mirror-smooth water picks up the gas lamps) and straw and dung on the setts
+  const puddle = new THREE.MeshStandardMaterial({ color: 0x07090c, roughness: 0.03, metalness: 0.0, transparent: true, depthWrite: false, alphaMap: blobTexture(71, { dark: true }), envMapIntensity: 1.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  puddle.name = 'puddle';
+  const straw = new THREE.MeshStandardMaterial({ map: blobTexture(83, { straw: true }), roughness: 1, alphaTest: 0.35, transparent: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  straw.name = 'straw';
+  const flat = (x, y, z, w, d, mat, rot) => {
+    const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.rotateY(rot); g.translate(x, y, z); B.add(g, mat);
+  };
+  for (let i = 0; i < 22; i++) {
+    const onPave = rand() < 0.3;
+    const x = -52 + rand() * 104;
+    const z = onPave ? (rand() < 0.5 ? -1 : 1) * (4.0 + rand() * 1.0) : (rand() - 0.5) * 6.2;
+    flat(x, (onPave ? PAVE_Y : 0) + 0.004, z, 0.9 + rand() * 1.6, 0.6 + rand() * 1.1, puddle, rand() * Math.PI);
+  }
+  // puddles at the foot of the lane and in the yard
+  flat(-3.2, 0.024, -8.5, 1.4, 0.9, puddle, 0.4);
+  flat(-6.5, 0.024, -20.5, 2.2, 1.2, puddle, 1.1);
+  for (let i = 0; i < 16; i++) flat(-50 + rand() * 100, 0.006, (rand() - 0.5) * 2.6, 0.45 + rand() * 0.4, 0.45 + rand() * 0.4, straw, rand() * Math.PI);
+}
+
+/** Hanging trade signs on brackets, a pawnbroker's three balls and a barber's pole. */
+function tradeSigns(ctx) {
+  const { B, M } = ctx;
+  const at = (x, front, side, fn) => { B.push([x, 0, front], side === 'N' ? 0 : Math.PI); fn(); B.pop(); };
+  const board = (text, o = {}) => ctx.signMat(text, { w: 512, h: 384, bg: o.bg || '#1b1a16', fg: o.fg || '#d9bf80', border: true, wear: 0.9, seed: o.seed || 5 });
+  // north side (fronts face south)
+  at(15.4, FRONT_N, 'N', () => hangingSign(B, M, 0, 3.55, board('BOOTS · SHOES', { seed: 7 }), { reach: 1.0, w: 0.72, h: 0.56 }));
+  at(24.6, FRONT_N, 'N', () => hangingSign(B, M, 0, 3.55, board('GOOD BEDS 4d', { seed: 9, bg: '#20160f' }), { reach: 1.05, w: 0.78, h: 0.58 }));
+  at(36.2, FRONT_N, 'N', () => hangingSign(B, M, 0, 3.4, board('MANGLING DONE HERE', { seed: 11, bg: '#152019' }), { reach: 0.95, w: 0.8, h: 0.52 }));
+  at(61.5, DOCK.z0, 'N', () => hangingSign(B, M, 0, 3.5, board("SAILORS' HOME", { seed: 13, bg: '#141c27' }), { reach: 1.05, w: 0.82, h: 0.6 }));
+  // south side (fronts face north)
+  at(25.9, FRONT_S, 'S', () => hangingSign(B, M, 0, 3.5, board("SEAMEN'S OUTFITTER", { seed: 15, bg: '#1d1713' }), { reach: 1.0, w: 0.86, h: 0.56 }));
+  // pawnbroker's three golden balls over the patched shopfronts
+  at(18.5, FRONT_S, 'S', () => {
+    B.box(-0.035, 3.85, 0, 0.035, 3.92, 1.05, M.iron);
+    B.box(-0.3, 3.6, 0.95, 0.3, 3.64, 0.99, M.iron);
+    for (const [bx, by] of [[-0.22, 3.18], [0.22, 3.18], [0, 2.86]]) {
+      B.cyl(bx, by + 0.12, 0.97, 0.006, 0.006, 3.6 - by - 0.12, M.iron, 4);
+      const g = new THREE.SphereGeometry(0.12, 14, 10); g.translate(bx, by, 0.97); B.add(g, M.brass);
+    }
+  });
+  // barber's pole
+  const stripes = document.createElement('canvas'); stripes.width = 64; stripes.height = 256;
+  const sx = stripes.getContext('2d');
+  for (let y = -64; y < 320; y += 48) {
+    sx.fillStyle = '#e8e2d2'; sx.fillRect(0, 0, 0, 0);
+    sx.save(); sx.translate(0, y); sx.transform(1, 0.55, 0, 1, 0, 0);
+    sx.fillStyle = '#e9e3d4'; sx.fillRect(0, 0, 64, 24); sx.fillStyle = '#8f1d18'; sx.fillRect(0, 24, 64, 24);
+    sx.restore();
+  }
+  const poleTex = new THREE.CanvasTexture(stripes); poleTex.colorSpace = THREE.SRGBColorSpace; poleTex.wrapS = poleTex.wrapT = THREE.RepeatWrapping;
+  const poleMat = new THREE.MeshStandardMaterial({ map: poleTex, roughness: 0.5 });
+  poleMat.name = 'barber-pole';
+  at(27.6, FRONT_S, 'S', () => {
+    B.box(-0.04, 2.15, 0, 0.04, 2.21, 0.42, M.iron);
+    B.box(-0.04, 3.25, 0, 0.04, 3.31, 0.42, M.iron);
+    B.cyl(0, 2.1, 0.42, 0.065, 0.065, 1.25, poleMat, 12);
+    B.lathe(0, 3.35, 0.42, [[0, 0], [0.08, 0], [0.06, 0.1], [0, 0.14]], M.brass, 10);
+  });
+}
+
+/** Close each end of the street with something real: St Anne's tower in the fog to the east, dock masts to the west. */
+function endVistas(ctx) {
+  const { B, M, rand } = ctx;
+  // posters on the end walls beside the dock gates
+  for (const [x, rot] of [[SPINE.x1 - 0.012, -Math.PI / 2], [SPINE.x0 + 0.012, Math.PI / 2]]) {
+    for (const [z, k] of [[-4.55, 6], [-5.15, 8], [4.35, 7], [5.0, 9]]) B.plane(x, 1.55 + rand() * 0.2, z, 0.58, 0.88, ctx.posterMats[k % ctx.posterMats.length], rot);
+  }
+  // ---- east: a Hawksmoor-style church tower beyond the gates (St Anne's, Limehouse, is the local landmark)
+  const tx = 80, tz = -0.5;
+  B.box(56, -0.4, -26, 112, 0, 24, M.setts);
+  B.box(tx - 3.6, 0, tz - 3.6, tx + 3.6, 23, tz + 3.6, M.stone);
+  for (const y of [8, 15.5, 23]) B.box(tx - 3.85, y - 0.35, tz - 3.85, tx + 3.85, y, tz + 3.85, M.stone);
+  // round-headed belfry openings on the face towards the street, and the clock below them
+  B.box(tx - 2.9, 23, tz - 2.9, tx + 2.9, 31, tz + 2.9, M.stone);
+  for (const oz of [-1.2, 1.2]) B.box(tx - 2.95, 24.6, tz + oz - 0.45, tx - 2.85, 29.2, tz + oz + 0.45, M.paintBlack);
+  const clockMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.25, 0.85) });
+  clockMat.name = 'tower-clock';
+  { const cg = new THREE.CircleGeometry(1.2, 32); cg.rotateY(-Math.PI / 2); cg.translate(tx - 3.62, 19.6, tz); B.add(cg, clockMat); }
+  { const rg = new THREE.TorusGeometry(1.25, 0.08, 6, 32); rg.rotateY(Math.PI / 2); rg.translate(tx - 3.63, 19.6, tz); B.add(rg, M.paintBlack); }
+  const h = new Date().getHours() % 12, mi = new Date().getMinutes();
+  for (const [ang, len, wd] of [[((h + mi / 60) / 12) * Math.PI * 2, 0.62, 0.09], [(mi / 60) * Math.PI * 2, 0.95, 0.06]]) {
+    const g = new THREE.BoxGeometry(0.03, len, wd); g.translate(0, len / 2, 0); g.rotateX(-ang); g.translate(tx - 3.66, 19.6, tz); B.add(g, M.paintBlack);
+  }
+  for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.cyl(tx + cx * 2.7, 31, tz + cz * 2.7, 0.18, 0.32, 3.4, M.stone, 6);
+  B.cyl(tx, 31, tz, 2.0, 2.3, 6.5, M.stone, 8);
+  B.cyl(tx, 37.5, tz, 1.25, 1.45, 3.2, M.stone, 8);
+  const cap = new THREE.ConeGeometry(1.35, 2.6, 8); cap.translate(tx, 42.0, tz); B.add(cap, M.lead);
+  B.cyl(tx, 43.3, tz, 0.06, 0.08, 2.4, M.iron, 6);
+  // the nave behind, and a churchyard wall
+  B.box(tx + 3.6, 0, tz - 6, tx + 28, 14, tz + 6, M.stone);
+  gableRoof(B, M, tx + 3.6, tx + 28, tz + 6.2, tz - 6.2, 14, 4.5);
+  B.box(60, 0, -18, 60.4, 2.2, 18, M.brickDark);
+  ctx.lights.push({ x: tx - 4.6, y: 19.6, z: tz, intensity: 2.5, color: 0xffd8a0, range: 9, kind: 'room' });
+  // ---- west: the dock basin beyond the gates, with ships' masts and a warehouse crane
+  const basin = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), M.water);
+  basin.rotation.x = -Math.PI / 2; basin.position.set(-102, -1.6, 0); basin.name = 'dock-basin';
+  ctx.scene.add(basin);
+  B.box(-60, -2, -40, -56, 0, 40, M.granite);
+  for (let i = 0; i < 5; i++) {
+    const x = -66 - i * 7 - rand() * 3, z = -7 + rand() * 14, hh = 22 + rand() * 9;
+    B.cyl(x, -1.6, z, 0.16, 0.26, hh, M.timber, 6);
+    for (const k of [0.55, 0.75, 0.9]) B.box(x - 4.5 * (1.1 - k), -1.6 + hh * k, z - 0.07, x + 4.5 * (1.1 - k), -1.4 + hh * k, z + 0.07, M.timber);
+    B.box(x - 7, -1.6, z - 2.2, x + 7, 1.2, z + 2.2, M.planksTar);
+  }
+  B.box(-78, 0, -30, -61, 19, -12, M.brickDark);
+  B.cyl(-62, 0, -10.5, 0.35, 0.45, 17, M.timber, 6);
+  const jib = new THREE.BoxGeometry(0.3, 0.3, 11); jib.rotateX(-0.55); jib.translate(-62, 19, -6.4); B.add(jib, M.timber);
 }

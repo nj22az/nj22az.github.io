@@ -40,13 +40,13 @@ export const BUILDINGS = [
   { id: 'hound-hen-upper', name: 'The Hound & Hen (upper storeys)', onlyWithSet: 'hound-hen', side: 'N', front: FRONT_N, x0: -1.5, x1: 6, depth: 10.5, h: 9.2, base0: 2.9, style: 'upper', sign: 'THE HOUND & HEN', piers: [[-1.5, -1.24], [5.26, 6]], backFill: 5.6, status: 'proposal' },
   { id: 'tea', name: 'Coffee & Dining Rooms', set: 'street-north', side: 'N', front: FRONT_N, x0: 6, x1: 12, depth: 10.5, h: 10, style: 'shop', sign: 'TEA · COFFEE · COCOA', door: { x: 10.6, w: 1.1 }, status: 'placeholder' },
   { id: 'terrace-n1', name: 'Terrace', side: 'N', front: FRONT_N, x0: 12, x1: 22, depth: 10.5, h: 11.5, style: 'terrace', status: 'proposal' },
-  { id: 'terrace-n2', name: 'Terrace', side: 'N', front: FRONT_N, x0: 22, x1: 40, depth: 10.5, h: 10, style: 'terrace', status: 'proposal' },
+  { id: 'terrace-n2', entry: 33.2, name: 'Terrace', side: 'N', front: FRONT_N, x0: 22, x1: 40, depth: 10.5, h: 10, style: 'terrace', status: 'proposal' },
   { id: 'warehouse-ne', name: 'Granary warehouse', side: 'N', front: FRONT_N, x0: 40, x1: 55, depth: 10.5, h: 16, style: 'warehouse', status: 'proposal' },
 
   // ---------------- south side, west -> east
   { id: 'warehouse-sw', name: 'Tea warehouse', side: 'S', front: FRONT_S, x0: -55, x1: -38, depth: 10.5, h: 15, style: 'warehouse', status: 'proposal' },
   { id: 'music-hall', name: 'Music hall', set: 'street-south', side: 'S', front: FRONT_S, x0: -38, x1: -24, depth: 10.5, h: 14, style: 'musichall', sign: 'PALACE OF VARIETIES', signPlaceholder: true, status: 'placeholder' },
-  { id: 'terrace-s1', name: 'Terrace', side: 'S', front: FRONT_S, x0: -24, x1: -10, depth: 18.5, h: 10.5, style: 'terrace', status: 'proposal' },
+  { id: 'terrace-s1', entry: -21.5, name: 'Terrace', side: 'S', front: FRONT_S, x0: -24, x1: -10, depth: 18.5, h: 10.5, style: 'terrace', status: 'proposal' },
   { id: 'fog-cabaret', name: 'Concert room (Fog cabaret)', set: 'street-south', side: 'S', front: FRONT_S, x0: -10, x1: 6, depth: 18.5, h: 11, style: 'cabaret', sign: 'CABARET', signPlaceholder: true, door: { x: -3, w: 2.4 }, room: { depth: 3.6 }, status: 'proposal' },
   // eel and pie house plot (pie-eel-house notes: south side x 6..12, facing north)
   { id: 'pie-plot', name: 'Eel and pie house', set: 'pie-eel', side: 'S', front: FRONT_S, x0: 6, x1: 12, depth: 10.5, h: 9.5, style: 'terrace', shops: true, status: 'placeholder' },
@@ -59,52 +59,52 @@ export const BUILDINGS = [
   { id: 'coffee-back', name: 'Back premises', onlyWithSet: 'street-north', side: 'N', front: -13.1, x0: 6, x1: 12, depth: 2.9, h: 7, style: 'rear', status: 'proposal' },
   { id: 'laundry-back', name: 'Back premises', onlyWithSet: 'laundry-home', side: 'N', front: -13.2, x0: -21, x1: -12, depth: 2.8, h: 6, style: 'rear', status: 'proposal' },
   { id: 'concert-east', name: 'Terrace', onlyWithSet: 'street-south', side: 'S', front: FRONT_S, x0: 4.3, x1: 6, depth: 18.5, h: 10, style: 'terrace', status: 'proposal' },
-  { id: 'terrace-s2', name: 'Terrace', side: 'S', front: FRONT_S, x0: 20, x1: 30, depth: 18.5, h: 9.5, style: 'terrace', status: 'proposal' },
+  { id: 'terrace-s2', entry: 22.8, name: 'Terrace', side: 'S', front: FRONT_S, x0: 20, x1: 30, depth: 18.5, h: 9.5, style: 'terrace', status: 'proposal' },
   { id: 'warehouse-se', name: 'Riverside warehouse', side: 'S', front: FRONT_S, x0: 36, x1: 55, depth: 18.5, h: 15, style: 'warehouse', status: 'proposal' },
 
   // ---------------- closing the imported dockside street (its own north side was outline only)
   { id: 'dock-end-w', name: 'Warehouse', side: 'S', front: DOCK.z0, x0: -27, x1: -21.5, depth: 23, h: 13, style: 'warehouse', status: 'proposal' },
-  { id: 'dock-n1', name: 'Terrace', side: 'N', front: DOCK.z0, x0: 55, x1: 76, depth: 10, h: 12.5, style: 'terrace', status: 'proposal' },
+  { id: 'dock-n1', entry: 66.0, name: 'Terrace', side: 'N', front: DOCK.z0, x0: 55, x1: 76, depth: 10, h: 12.5, style: 'terrace', status: 'proposal' },
   { id: 'dock-n2', name: 'Granary', side: 'N', front: DOCK.z0, x0: 76, x1: 98, depth: 10, h: 14, style: 'warehouse', status: 'proposal' },
   { id: 'dock-end-e', name: 'Warehouse', side: 'S', front: DOCK.z0, x0: 97.5, x1: 104, depth: 23, h: 14, style: 'warehouse', status: 'proposal' },
 ];
 
 // Points of interest: inspection targets and minimap labels.
 export const POIS = [
-  { id: 'yard', name: 'Practice yard', x: -4, z: -24, r: 3.2, kind: 'place', status: 'proposal',
+  { id: 'yard', desc: 'A walled yard behind the street, reached by the narrow lane. Washing hangs across it and a plank stage stands at the far end.', name: 'Practice yard', x: -4, z: -24, r: 3.2, kind: 'place', status: 'proposal',
     text: 'Practice yard behind the hero street, reached by the open lane. A raised plank stage with footlights stands in for the doll-on-stage rehearsal space. Proposal: not owner-reviewed.' },
-  { id: 'yard-stage', name: 'Rehearsal stage', x: -4, z: -27.2, y: 0.9, r: 2.6, kind: 'inspect', status: 'proposal',
+  { id: 'yard-stage', desc: "A rough plank stage with tin footlights. On wet nights the street's musicians rehearse here, out of the landlord's earshot.", name: 'Rehearsal stage', x: -4, z: -27.2, y: 0.9, r: 2.6, kind: 'inspect', status: 'proposal',
     text: 'Plank stage, 6 x 2.4 m, 0.55 m high, with tin footlights. Built for this preview as a nod to the physical doll-on-stage look. Proposal only.' },
-  { id: 'laundry', name: "Rosie's Laundry (film set r01)", x: -17.3, z: -8.2, y: 1.2, r: 2.6, kind: 'inspect', status: 'proposal',
+  { id: 'laundry', desc: "Rosie's Laundry: the receiving room with its mangle, the ironing room behind, and the wash-house where the copper is kept on the boil.", name: "Rosie's Laundry (film set r01)", x: -17.3, z: -8.2, y: 1.2, r: 2.6, kind: 'inspect', status: 'proposal',
     text: "Imported from the Rosie's Laundry r01 Blender set (night): receiving and mangling room, ironing room, wash-house with copper, and Rosie's house door with its broken step. Built from drawings rev A as approved; the model is not owner-reviewed. Web copy: decimated, materials baked to swatches; the collar stacks, linen piles and woven baskets are left out of the web copy." },
-  { id: 'tenement', name: "Su's home (film set r01)", x: -5.82, z: -7.0, y: 1.2, r: 2.4, kind: 'inspect', status: 'proposal',
+  { id: 'tenement', desc: "Su's home: a whitened step, a purple-brown door, and a front room with a hearth, a table, two cups and a kettle.", name: "Su's home (film set r01)", x: -5.82, z: -7.0, y: 1.2, r: 2.4, kind: 'inspect', status: 'proposal',
     text: "Imported from the Su's home r01 Blender set: whitened step, purple-brown door, the front room with hearth, table, two cups and kettle, and the covered entry to the lodgers' stair. Not owner-reviewed. Web copy: decimated, materials baked to swatches." },
-  { id: 'hound-hen', name: 'The Hound & Hen', x: 3.3, z: -8.6, y: 1.2, r: 2.6, kind: 'inspect', status: 'proposal',
+  { id: 'hound-hen', desc: 'The Hound & Hen. Gaslight through the leaded window, sawdust on the boards, and a piano that has not been tuned this year.', name: 'The Hound & Hen', x: 3.3, z: -8.6, y: 1.2, r: 2.6, kind: 'inspect', status: 'proposal',
     text: "Su's pub. Proportions follow the Hound & Hen Blender first-pass script in the studio reference notes (6 x 4.5 m room, timbered front, leaded diamond window, hanging sign). That script is an unreviewed draft, so this is too." },
-  { id: 'hound-hen-sign', name: 'Hound & Hen sign', x: 3.2, z: -4.6, y: 3.2, r: 2.2, kind: 'inspect', status: 'placeholder',
+  { id: 'hound-hen-sign', desc: "The pub's sign on its iron bracket. It creaks when the wind comes up from the river.", name: 'Hound & Hen sign', x: 3.2, z: -4.6, y: 3.2, r: 2.2, kind: 'inspect', status: 'placeholder',
     text: 'Hanging sign on an iron bracket. Lettering only: the painted hound-and-hen artwork is a PLACEHOLDER until art supplies it.' },
-  { id: 'black-lantern', name: 'The Black Lantern', x: -29, z: -7, y: 2.5, r: 3.2, kind: 'inspect', status: 'proposal',
+  { id: 'black-lantern', desc: 'The Black Lantern, a small theatre with a recessed foyer. Playbills for the new musical are pasted by the doors.', name: 'The Black Lantern', x: -29, z: -7, y: 2.5, r: 3.2, kind: 'inspect', status: 'proposal',
     text: 'The first musical’s house, kept separate from the music-hall facade across the street. Recessed foyer you can step into. Facade design is a proposal.' },
-  { id: 'music-hall', name: 'Music hall (street set r01)', x: -31, z: 5.8, y: 2.5, r: 3.2, kind: 'inspect', status: 'proposal',
+  { id: 'music-hall', desc: 'The Palace of Varieties. On a good night you can hear the band and the gallery from across the street.', name: 'Music hall (street set r01)', x: -31, z: 5.8, y: 2.5, r: 3.2, kind: 'inspect', status: 'proposal',
     text: 'Imported from the Limehouse Street r01 Blender set. Kept separate from the Black Lantern across the street. A proposal, not owner-reviewed.' },
-  { id: 'fog-cabaret', name: 'Concert room (street set r01)', x: -3, z: 7.4, y: 1.5, r: 2.6, kind: 'inspect', status: 'proposal',
+  { id: 'fog-cabaret', desc: 'A pub concert room. Singers come on between the comic turns, and the chairman keeps order with his gavel.', name: 'Concert room (street set r01)', x: -3, z: 7.4, y: 1.5, r: 2.6, kind: 'inspect', status: 'proposal',
     text: 'Imported from the Limehouse Street r01 Blender set: a pub concert room for The Fog Never Gave Him Back. "Cabaret" is not an 1888 word, so the set reads as a concert room; the name is still to be decided. Not owner-reviewed.' },
-  { id: 'chandler', name: 'Ship chandler', x: -40.5, z: -6.2, y: 1.6, r: 2.4, kind: 'inspect', status: 'placeholder',
+  { id: 'chandler', desc: "A ship chandler's window: coils of rope, hurricane lamps and tins of tallow for the boats on the river.", name: 'Ship chandler', x: -40.5, z: -6.2, y: 1.6, r: 2.4, kind: 'inspect', status: 'placeholder',
     text: 'Optional chandler front: rope, lamps and tins in the window. "J. Marlow" is a PLACEHOLDER name.' },
-  { id: 'tea', name: 'Coffee & Dining Rooms (street set r01)', x: 9, z: -6.2, y: 1.6, r: 2.4, kind: 'inspect', status: 'proposal',
+  { id: 'tea', desc: 'Coffee and dining rooms. Tea a penny, cocoa a penny, and a hot plate of something for the men off the wharves.', name: 'Coffee & Dining Rooms (street set r01)', x: 9, z: -6.2, y: 1.6, r: 2.4, kind: 'inspect', status: 'proposal',
     text: 'Imported from the Limehouse Street r01 Blender set, with the street furniture and costermongers\' stalls. A proposal, not owner-reviewed.' },
-  { id: 'fishmonger', name: 'Fishmonger (street set r01)', x: 15, z: 4.6, y: 1.2, r: 2.4, kind: 'inspect', status: 'proposal',
+  { id: 'fishmonger', desc: 'An open-fronted fishmonger with a wet stone slab. The ice comes up from the river in the morning.', name: 'Fishmonger (street set r01)', x: 15, z: 4.6, y: 1.2, r: 2.4, kind: 'inspect', status: 'proposal',
     text: 'Imported from the Limehouse Street r01 Blender set: open shop front with the ice slab and wet pavement. A proposal, not owner-reviewed.' },
   // ---- imported film sets (PROPOSAL builds from today's Blender scenes, not owner-reviewed)
-  { id: 'chandlery', name: 'Ship chandlery (film set r02)', x: -40.5, z: -8.5, y: 1.4, r: 2.6, kind: 'inspect', status: 'proposal',
+  { id: 'chandlery', desc: 'Inside the chandlery: a rope wall, iron hooks, the counter and a little stove. Everything smells of tar.', name: 'Ship chandlery (film set r02)', x: -40.5, z: -8.5, y: 1.4, r: 2.6, kind: 'inspect', status: 'proposal',
     text: 'Imported from the Chandlery r02 Blender set: rope wall, hooks, counter, stove and back shelves. The shopfront design was approved by the studio; the 3D model and dressing are not yet reviewed. "J. Marlow" is a placeholder name. Web copy: decimated, materials baked to swatches.' },
-  { id: 'pie-eel', name: 'Eel and pie house (film set r02)', x: 9, z: 8.5, y: 1.2, r: 2.6, kind: 'inspect', status: 'proposal',
+  { id: 'pie-eel', desc: 'The eel and pie house: pies, mash and liquor, and jellied eels in the window. Steam on the glass all evening.', name: 'Eel and pie house (film set r02)', x: 9, z: 8.5, y: 1.2, r: 2.6, kind: 'inspect', status: 'proposal',
     text: 'Imported from PieEel r02 with the Limehouse food props (pies, mash and liquor, jellied eels). Shopfront scheme A as chosen by the studio; the model is not owner-reviewed. "Harkness" is a placeholder name. Web copy: decimated, materials baked to swatches.' },
-  { id: 'dockside', name: 'Thames dockside (film set r02)', x: 33.4, z: 27.5, r: 4, kind: 'place', status: 'proposal',
+  { id: 'dockside', desc: 'Narrow Street on the river: a terrace, a barge yard, warehouses, and a public lane down to the river stairs.', name: 'Thames dockside (film set r02)', x: 33.4, z: 27.5, r: 4, kind: 'place', status: 'proposal',
     text: 'Imported from ThamesDockside r02: Narrow Street type terrace, barge yard, public lane to the river stairs, warehouses and the wharf apron. Composite, not a survey; not owner-reviewed.' },
-  { id: 'river-stairs', name: 'River stairs', x: 33.4, z: 43.2, y: 0.8, r: 2.4, kind: 'inspect', status: 'proposal',
+  { id: 'river-stairs', desc: 'Stone steps, then timber treads, down to the foreshore. At low water the causeway runs out to the boats.', name: 'River stairs', x: 33.4, z: 43.2, y: 0.8, r: 2.4, kind: 'inspect', status: 'proposal',
     text: 'Public lane and river stairs (stone top flight, timber treads) down to the foreshore and causeway, from the dockside set. The foreshore is walkable at film tide; the river is not.' },
-  { id: 'apron-crane', name: 'Wharf apron and hand crane', x: 58.5, z: 43, y: 2, r: 3, kind: 'inspect', status: 'proposal',
+  { id: 'apron-crane', desc: 'A hand post-crane on the wharf apron. A barge lies alongside, waiting for the morning tide.', name: 'Wharf apron and hand crane', x: 58.5, z: 43, y: 2, r: 3, kind: 'inspect', status: 'proposal',
     text: 'Hand post-crane on the warehouse apron, from the dockside set. Barge alongside the campshed.' },
 ];
 
@@ -166,7 +166,9 @@ export const SET_TOUR = [
   { x: 33.4, z: 43.0 },
 ];
 
-export const SPAWN = { x: -4, z: -23, yaw: 0 }; // yaw 0 looks south (+z) toward the lane
+// Start on the north pavement outside the coffee rooms, looking west along the lamps towards the Hound & Hen.
+// (yaw follows atan2(dx, dz): 0 looks south, -PI/2 looks west.) The practice yard is still on the Go to list.
+export const SPAWN = { x: 10.6, z: -4.0, yaw: -Math.PI / 2 - 0.06 };
 
 /** z range [a,b] measured inward from a building's front line. */
 export function depthToZ(b, a, c) {
@@ -267,6 +269,7 @@ export const PROPS_SOLID = [
   { tag: 'barrels-pub', x: 6.6, z: -4.6, hx: 0.45, hz: 0.45 },
   { tag: 'cart', x: -44, z: 2.0, hx: 1.6, hz: 0.8 },
   { tag: 'pump-street', x: 14, z: 4.5, hx: 0.25, hz: 0.25 },
+  { tag: 'horse-trough', x: -16.2, z: 4.12, hx: 1.05, hz: 0.32 },
 
 ];
 
@@ -279,6 +282,11 @@ export const LAMPS = [
   { x: -8.5, z: -16.0, type: 'bracket', face: 'n' },
   { x: 6, z: -28.6, type: 'post' },
   { x: 35.6, z: 14, type: 'bracket', face: 'w' },
+  // either side of the dock gates that close each end of the street
+  { x: SPINE.x1 - 0.22, z: -4.1, type: 'bracket', face: 'w' },
+  { x: SPINE.x1 - 0.22, z: 4.1, type: 'bracket', face: 'w' },
+  { x: SPINE.x0 + 0.02, z: -4.1, type: 'bracket', face: 'e' },
+  { x: SPINE.x0 + 0.02, z: 4.1, type: 'bracket', face: 'e' },
 ];
 
 export function lampSolids(w) {

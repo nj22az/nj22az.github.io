@@ -10,9 +10,65 @@ import { rng } from './textures.js';
 
 export const FOG_COLOR = new THREE.Color(0x161d28);
 
+// Height fog: dense river mist that lies in the street (knee to first-floor height) and thins above,
+// so rooflines, chimney pots and the church tower read as silhouettes against the sky glow.
+// Replaces three.js's FogExp2 maths globally (all built-in materials, including the film-set atlas).
+export const HEIGHT_FOG = { density: 0.026, floor: 0.0, falloff: 3.6, haze: 0.0065 };
+function installHeightFog() {
+  if (THREE.ShaderChunk.__lhHeightFog) return;
+  THREE.ShaderChunk.__lhHeightFog = true;
+  THREE.ShaderChunk.fog_pars_vertex = `#ifdef USE_FOG\n varying float vFogDepth;\n varying vec3 vFogWorld;\n#endif`;
+  THREE.ShaderChunk.fog_vertex = `#ifdef USE_FOG\n vFogDepth = - mvPosition.z;\n vFogWorld = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);\n#endif`;
+  THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG\n uniform vec3 fogColor;\n varying float vFogDepth;\n varying vec3 vFogWorld;\n #ifdef FOG_EXP2\n  uniform float fogDensity;\n #else\n  uniform float fogNear;\n  uniform float fogFar;\n #endif\n#endif`;
+  THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+  #ifdef FOG_EXP2
+    float lhDist = length(vFogWorld - cameraPosition);
+    float lhF = ${HEIGHT_FOG.falloff.toFixed(2)};
+    float lhH0 = max(cameraPosition.y - ${HEIGHT_FOG.floor.toFixed(2)}, 0.0);
+    float lhH1 = max(vFogWorld.y - ${HEIGHT_FOG.floor.toFixed(2)}, 0.0);
+    float lhDh = lhH1 - lhH0;
+    float lhAvg = abs(lhDh) > 0.05 ? (exp(-lhH0 / lhF) - exp(-lhH1 / lhF)) * lhF / lhDh : exp(-lhH0 / lhF);
+    float fogFactor = 1.0 - exp(-(fogDensity * lhAvg + ${HEIGHT_FOG.haze.toFixed(4)}) * lhDist);
+    vec3 lhFar = mix(fogColor, vec3(0.055, 0.075, 0.105), smoothstep(18.0, 70.0, lhDist));
+  #else
+    float fogFactor = smoothstep(fogNear, fogFar, vFogDepth);
+    vec3 lhFar = fogColor;
+  #endif
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, lhFar, clamp(fogFactor, 0.0, 1.0));
+#endif`;
+}
+
+/** Night sky dome: city/gas glow low on the horizon fading to near-black, so roofs read in silhouette. */
+function skyDome() {
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: {},
+    vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
+    fragmentShader: /* glsl */ `varying vec3 vDir;
+      void main(){
+        float h = clamp(vDir.y, -0.2, 1.0);
+        vec3 glow = vec3(0.20, 0.16, 0.13);   // gaslit London haze on the horizon
+        vec3 mid  = vec3(0.075, 0.085, 0.11);
+        vec3 top  = vec3(0.018, 0.022, 0.035);
+        vec3 c = mix(glow, mid, smoothstep(0.0, 0.18, h));
+        c = mix(c, top, smoothstep(0.18, 0.75, h));
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(240, 32, 16), mat);
+  m.name = 'sky';
+  m.frustumCulled = false;
+  m.renderOrder = -1;
+  m.onBeforeRender = (r, s, cam) => m.position.copy(cam.position);
+  return m;
+}
+
 export function setupAtmosphere(scene, renderer) {
-  scene.background = FOG_COLOR.clone();
-  scene.fog = new THREE.FogExp2(FOG_COLOR, 0.034);
+  installHeightFog();
+  scene.background = new THREE.Color(0x0a0d14);
+  scene.fog = new THREE.FogExp2(FOG_COLOR, HEIGHT_FOG.density);
+  scene.add(skyDome());
   const hemi = new THREE.HemisphereLight(0x3a4a66, 0x120e0a, 0.75);
   scene.add(hemi);
   // cool moonlight through the fog, the only shadow-casting light
@@ -94,7 +150,7 @@ export function fogCards(scene, tex, lightSources, count = 320) {
   const mat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { map: { value: tex }, time: { value: 0 }, fogColor: { value: FOG_COLOR }, opacity: { value: 0.2 } },
+    uniforms: { map: { value: tex }, time: { value: 0 }, fogColor: { value: FOG_COLOR }, opacity: { value: 0.16 } },
     vertexShader: /* glsl */ `
       attribute vec4 iData; // x,z offset handled by instanceMatrix; data: scale, phase, drift, alpha
       attribute vec3 iTint;
@@ -129,11 +185,14 @@ export function fogCards(scene, tex, lightSources, count = 320) {
   const tint = new Float32Array(count * 3);
   const r = rng(99);
   const areas = [
-    { x0: SPINE.x0, x1: SPINE.x1, z0: -5, z1: 5, w: 0.5 },
+    // low drifts hugging the kerbs and gutters rather than a wall across the walking line
+    { x0: SPINE.x0, x1: SPINE.x1, z0: -5, z1: -2.6, w: 0.16 },
+    { x0: SPINE.x0, x1: SPINE.x1, z0: 2.6, z1: 5, w: 0.16 },
+    { x0: SPINE.x0, x1: SPINE.x1, z0: -2.6, z1: 2.6, w: 0.08 },
     { x0: LANE.x0, x1: LANE.x1, z0: LANE.z0, z1: LANE.z1, w: 0.06 },
-    { x0: YARD.x0, x1: YARD.x1, z0: YARD.z0, z1: YARD.z1, w: 0.12 },
+    { x0: YARD.x0, x1: YARD.x1, z0: YARD.z0, z1: YARD.z1, w: 0.08 },
     { x0: BRANCH.x0, x1: BRANCH.x1, z0: BRANCH.z0, z1: BRANCH.z1, w: 0.07 },
-    { x0: DOCK.x0, x1: DOCK.x1, z0: DOCK.z0, z1: DOCK.wall + 12, w: 0.45 },
+    { x0: DOCK.x0, x1: DOCK.x1, z0: DOCK.wall - 2, z1: DOCK.wall + 14, w: 0.5 },
   ];
   const total = areas.reduce((s, a) => s + a.w, 0);
   const m4 = new THREE.Matrix4();
@@ -142,7 +201,7 @@ export function fogCards(scene, tex, lightSources, count = 320) {
     let k = r() * total, a = areas[0];
     for (const ar of areas) { if (k < ar.w) { a = ar; break; } k -= ar.w; }
     const x = a.x0 + r() * (a.x1 - a.x0), z = a.z0 + r() * (a.z1 - a.z0);
-    const y = 0.3 + Math.pow(r(), 1.8) * 4.5;
+    const y = 0.15 + Math.pow(r(), 2.4) * 2.6;
     m4.makeTranslation(x, y, z);
     mesh.setMatrixAt(i, m4);
     data.set([3 + r() * 6, r() * 6.28, 0.05 + r() * 0.12, 0.35 + r() * 0.65], i * 4);

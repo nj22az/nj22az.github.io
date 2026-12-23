@@ -405,7 +405,8 @@ export function gableRoof(B, M, x0, x1, zf, zb, y, rise, mat = M.slate) {
   const ang = Math.atan2(rise, half);
   for (const s of [1, -1]) {
     const g = boxGeo(x0 - 0.2, -0.06, 0, x1 + 0.2, 0.06, len, mat.userData.tile);
-    g.rotateX(-ang * s);
+    // both slopes fall from the ridge to the eaves (the front slope used to rise from the ridge, a hidden butterfly roof)
+    g.rotateX(ang);
     if (s < 0) g.rotateY(Math.PI), g.translate(x0 + x1, 0, 0);
     g.translate(0, y + rise, zm);
     B.add(g, mat);
