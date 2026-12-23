@@ -23,6 +23,7 @@ export const CHARACTER_SPECS = [
     lightIntensity: 2.2,
     lightOffset: [0.55, 2.05, 0.75],
     breathe: true,
+    lookAtYawRange: [-0.28, 0.28],
   },
   {
     id: 'thuan',
@@ -37,6 +38,13 @@ export const CHARACTER_SPECS = [
     lightIntensity: 2.0,
     lightOffset: [0.45, 2.05, 0.75],
     animate: true,
+    patrol: [
+      { x: 4.55, z: -4.15, pause: 5.5, restYaw: 0.55 },
+      { x: 3.15, z: -4.15, pause: 4.0, restYaw: 0.12 },
+      { x: 1.15, z: -4.22, pause: 5.0, restYaw: 0.25 },
+      { x: 3.15, z: -4.15, pause: 3.0, restYaw: -0.08 },
+    ],
+    walkSpeed: 0.85,
   },
   {
     id: 'polly',
@@ -51,6 +59,8 @@ export const CHARACTER_SPECS = [
     lightIntensity: 3.0,
     lightOffset: [0.6, 2.2, -0.8],
     animate: true,
+    breathe: true,
+    lookAtYawRange: [-0.22, 0.22],
   },
 ];
 
@@ -150,10 +160,19 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
         group.add(holder);
 
         let mixer = null;
+        let idleAction = null;
+        let walkAction = null;
         if (spec.animate && gltf.animations?.length) {
           mixer = new THREE.AnimationMixer(model);
-          const action = mixer.clipAction(gltf.animations[0]);
-          action.play();
+          const idleClip = gltf.animations.find((c) => /idle/i.test(c.name)) || gltf.animations[0];
+          const walkClip = gltf.animations.find((c) => /walk/i.test(c.name)) || null;
+          idleAction = mixer.clipAction(idleClip);
+          idleAction.play();
+          if (walkClip && walkClip !== idleClip) {
+            walkAction = mixer.clipAction(walkClip);
+            walkAction.setEffectiveWeight(0);
+            walkAction.play();
+          }
           mixers.push(mixer);
         }
 
@@ -171,7 +190,23 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
           });
         }
 
-        actors.push({ spec, holder, model, mixer, key, relaxedBones, baseY: model.position.y, baseYaw: spec.yaw });
+        actors.push({
+          spec,
+          holder,
+          model,
+          mixer,
+          idleAction,
+          walkAction,
+          walking: false,
+          walkBlend: 0,
+          wpIdx: 0,
+          wait: spec.patrol?.[0]?.pause || 0,
+          key,
+          relaxedBones,
+          baseY: model.position.y,
+          baseYaw: spec.yaw,
+          phase: Math.random() * 6.28,
+        });
         report.loaded.push({
           id: spec.id,
           name: spec.name,
@@ -185,24 +220,83 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
     }),
   );
 
+  function angleLerp(cur, target, t) {
+    const d = Math.atan2(Math.sin(target - cur), Math.cos(target - cur));
+    return cur + d * Math.min(1, t);
+  }
+
   let elapsed = 0;
-  function update(dt, player) {
+  function update(dt, player, pois = null) {
     elapsed += dt;
     const pb = player?.body;
     for (const m of mixers) m.update(dt);
     for (const a of actors) {
       if (a.key) {
-        a.key.visible = !pb || Math.hypot(pb.x - a.spec.x, pb.z - a.spec.z) < 16;
+        a.key.visible = !pb || Math.hypot(pb.x - a.holder.position.x, pb.z - a.holder.position.z) < 16;
       }
+
+      // Live gentle stroll + Idle/Walk crossfade for rigged characters with patrol waypoints (Thuan)
+      if (a.spec.patrol?.length) {
+        const pts = a.spec.patrol;
+        const curWp = pts[a.wpIdx];
+        if (a.wait > 0) {
+          a.wait -= dt;
+          a.walking = false;
+          const restYaw = (curWp.restYaw ?? a.baseYaw) + Math.sin(elapsed * 0.45 + a.phase) * 0.14;
+          a.holder.rotation.y = angleLerp(a.holder.rotation.y, restYaw, dt * 1.8);
+          if (a.wait <= 0) {
+            a.wpIdx = (a.wpIdx + 1) % pts.length;
+          }
+        } else {
+          const dx = curWp.x - a.holder.position.x;
+          const dz = curWp.z - a.holder.position.z;
+          const d = Math.hypot(dx, dz);
+          // Polite pause if player is standing right in front of her
+          const blocked = pb && Math.hypot(pb.x - a.holder.position.x, pb.z - a.holder.position.z) < 1.15;
+          if (d < 0.08) {
+            a.walking = false;
+            a.wait = curWp.pause || 4.0;
+          } else if (blocked) {
+            a.walking = false;
+            const toPlayer = Math.atan2(pb.x - a.holder.position.x, pb.z - a.holder.position.z);
+            a.holder.rotation.y = angleLerp(a.holder.rotation.y, toPlayer, dt * 2.5);
+          } else {
+            a.walking = true;
+            const step = Math.min(d, (a.spec.walkSpeed || 0.85) * dt);
+            a.holder.position.x += (dx / d) * step;
+            a.holder.position.z += (dz / d) * step;
+            const moveYaw = Math.atan2(dx, dz);
+            a.holder.rotation.y = angleLerp(a.holder.rotation.y, moveYaw, dt * 3.5);
+          }
+        }
+        // Smooth crossfade Idle <-> Walk
+        if (a.idleAction && a.walkAction) {
+          const target = a.walking ? 1 : 0;
+          a.walkBlend += (target - a.walkBlend) * Math.min(1, dt * 4.5);
+          a.walkAction.setEffectiveWeight(a.walkBlend);
+          a.idleAction.setEffectiveWeight(1 - a.walkBlend);
+        }
+        // Keep Inspect POI glued to her live position
+        if (pois) {
+          const poi = pois.find((p) => p.id === a.spec.id);
+          if (poi) {
+            poi.x = a.holder.position.x;
+            poi.z = a.holder.position.z;
+          }
+        }
+      }
+
       if (a.spec.breathe) {
-        // Subtle living breath and very slow gaze drift for static photoreal Lizzie
-        const s = Math.sin(elapsed * 1.15);
-        a.model.scale.y = (a.model.userData.baseScaleY ??= a.model.scale.y) * (1 + s * 0.0035);
-        a.holder.rotation.y = a.baseYaw + Math.sin(elapsed * 0.35) * 0.055;
+        // Subtle living breath + organic gaze/weight sway
+        const s = Math.sin(elapsed * 1.15 + a.phase);
+        a.model.scale.y = (a.model.userData.baseScaleY ??= a.model.scale.y) * (1 + s * 0.0045);
+        const amp = a.spec.lookAtYawRange ? a.spec.lookAtYawRange[1] : 0.08;
+        a.holder.rotation.y = a.baseYaw + Math.sin(elapsed * 0.38 + a.phase) * amp + Math.sin(elapsed * 0.17) * amp * 0.35;
+        a.holder.position.y = a.spec.y + Math.sin(elapsed * 0.72 + a.phase) * 0.003;
       }
       if (a.relaxedBones?.length) {
         // Keep relaxed stance after AnimationMixer writes the clip frame
-        const sway = Math.sin(elapsed * 1.1) * 0.025;
+        const sway = Math.sin(elapsed * 1.15 + a.phase) * 0.03;
         for (const rb of a.relaxedBones) {
           rb.bone.rotation.z = rb.baseZ + rb.dz + (rb.dz > 0 ? sway : -sway);
         }

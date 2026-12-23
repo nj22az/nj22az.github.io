@@ -318,85 +318,149 @@ export function roomCard({ lit = true, seed = 1, tint = [1, 0.62, 0.3] } = {}) {
   return t;
 }
 
-// ---------- painted signboard (gilt or cream letters on a dark ground)
+// ---------- painted signboard (aged Victorian gilt or cream letters on weathered timber)
 export function signboard(text, { w = 1024, h = 160, bg = '#14251c', fg = '#d8b25a', font = 'Georgia, "Times New Roman", serif', weight = 'bold', border = true, wear = 0.5, seed = 2, italic = false } = {}) {
   const c = canvas(w, h);
   const x = c.getContext('2d');
+  const r = rng(seed);
+  // Base coat with subtle top-to-bottom soot & damp vignette
   x.fillStyle = bg;
   x.fillRect(0, 0, w, h);
-  // grain + weathering
-  const r = rng(seed);
-  for (let i = 0; i < 900 * wear; i++) {
-    x.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,240,220'},${r() * 0.06})`;
-    x.fillRect(r() * w, r() * h, 2 + r() * 40, 1 + r() * 2);
+  const vig = x.createLinearGradient(0, 0, 0, h);
+  vig.addColorStop(0, 'rgba(0,0,0,0.42)');
+  vig.addColorStop(0.22, 'rgba(0,0,0,0.04)');
+  vig.addColorStop(0.78, 'rgba(0,0,0,0.08)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.46)');
+  x.fillStyle = vig;
+  x.fillRect(0, 0, w, h);
+  // Painted woodgrain planks
+  for (let i = 0; i < 1200 * Math.max(0.5, wear); i++) {
+    x.fillStyle = `rgba(${r() < 0.55 ? '0,0,0' : '255,236,204'},${r() * 0.055})`;
+    x.fillRect(r() * w, r() * h, 8 + r() * 90, 1 + r() * 2);
+  }
+  // Vertical London rain-soot streaks from upper moulding
+  for (let i = 0; i < 48 * Math.max(0.5, wear); i++) {
+    const sx = r() * w;
+    const sw = 1 + r() * 5;
+    const sh = h * (0.25 + r() * 0.7);
+    const rg = x.createLinearGradient(sx, 0, sx, sh);
+    rg.addColorStop(0, `rgba(12,10,8,${0.08 + r() * 0.16})`);
+    rg.addColorStop(1, 'rgba(12,10,8,0)');
+    x.fillStyle = rg;
+    x.fillRect(sx, 0, sw, sh);
   }
   if (border) {
+    // Double ornamental Victorian gilt frame with corner notches
+    const pad = h * 0.085;
+    const pad2 = h * 0.13;
     x.strokeStyle = fg;
-    x.globalAlpha = 0.8;
-    x.lineWidth = h * 0.03;
-    x.strokeRect(h * 0.08, h * 0.08, w - h * 0.16, h - h * 0.16);
+    x.globalAlpha = 0.86;
+    x.lineWidth = Math.max(2, h * 0.026);
+    x.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+    x.globalAlpha = 0.52;
+    x.lineWidth = Math.max(1, h * 0.012);
+    x.strokeRect(pad2, pad2, w - pad2 * 2, h - pad2 * 2);
+    x.fillStyle = fg;
+    x.globalAlpha = 0.78;
+    const dr = Math.max(2.5, h * 0.022);
+    for (const [cx, cy] of [[pad2, pad2], [w - pad2, pad2], [pad2, h - pad2], [w - pad2, h - pad2]]) {
+      x.beginPath();
+      x.arc(cx, cy, dr, 0, Math.PI * 2);
+      x.fill();
+    }
     x.globalAlpha = 1;
   }
   let size = h * 0.56;
   x.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`;
-  while (x.measureText(text).width > w * 0.88 && size > 8) { size -= 2; x.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`; }
+  while (x.measureText(text).width > w * 0.84 && size > 8) { size -= 2; x.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${font}`; }
   x.textAlign = 'center';
   x.textBaseline = 'middle';
-  x.fillStyle = 'rgba(0,0,0,0.55)';
-  x.fillText(text, w / 2 + size * 0.05, h / 2 + size * 0.07);
+  // Deep shadow + subtle warm gilt bevel highlight
+  x.fillStyle = 'rgba(0,0,0,0.68)';
+  x.fillText(text, w / 2 + size * 0.055, h / 2 + size * 0.075);
+  x.fillStyle = 'rgba(255,246,214,0.28)';
+  x.fillText(text, w / 2 - size * 0.018, h / 2 + size * 0.012);
   x.fillStyle = fg;
   x.fillText(text, w / 2, h / 2 + size * 0.03);
-  // chips
-  for (let i = 0; i < 160 * wear; i++) {
+  // Subtle edge wear & flaking varnish
+  for (let i = 0; i < 220 * wear; i++) {
     x.fillStyle = bg;
-    x.globalAlpha = 0.6;
-    x.fillRect(r() * w, r() * h, 1 + r() * 6, 1 + r() * 3);
+    x.globalAlpha = 0.45 + r() * 0.35;
+    x.fillRect(r() * w, r() * h, 1 + r() * 5.5, 1 + r() * 2.5);
   }
   x.globalAlpha = 1;
   return toTex(c, { repeat: false });
 }
 
-// ---------- playbill poster (letterpress look)
+// ---------- playbill poster (1888 Victorian letterpress woodblock look)
 export function poster(lines, { seed = 4, paper = '#cfc1a0', ink = '#1c1410', accent = '#7a1f17' } = {}) {
   const c = canvas(256, 384);
   const x = c.getContext('2d');
   const r = rng(seed);
   x.fillStyle = paper;
   x.fillRect(0, 0, 256, 384);
-  let y = 30;
+  // Aged paper vignette
+  const pv = x.createRadialGradient(128, 192, 40, 128, 192, 240);
+  pv.addColorStop(0, 'rgba(255,248,230,0.12)');
+  pv.addColorStop(1, 'rgba(42,28,16,0.34)');
+  x.fillStyle = pv;
+  x.fillRect(0, 0, 256, 384);
+  // Double woodcut border
+  x.strokeStyle = ink;
+  x.lineWidth = 4;
+  x.strokeRect(10, 10, 236, 364);
+  x.lineWidth = 1.5;
+  x.strokeRect(16, 16, 224, 352);
+  let y = 32;
   for (const [i, line] of lines.entries()) {
     const big = i === 1;
-    const size = big ? 40 : i === 0 ? 18 : 20 - (i % 2) * 4;
+    const size = big ? 38 : i === 0 ? 16 : 20 - (i % 2) * 3;
     x.font = `${big ? 'bold ' : ''}${size}px Georgia, serif`;
     x.fillStyle = big ? accent : ink;
     x.textAlign = 'center';
     let s = size;
-    while (x.measureText(line).width > 236 && s > 8) { s -= 1; x.font = `${big ? 'bold ' : ''}${s}px Georgia, serif`; }
+    while (x.measureText(line).width > 206 && s > 8) { s -= 1; x.font = `${big ? 'bold ' : ''}${s}px Georgia, serif`; }
     x.fillText(line, 128, y + s);
-    y += s * 1.5 + 6;
-    if (i === 1) { x.fillRect(30, y, 196, 3); y += 14; }
+    y += s * 1.48 + 6;
+    if (i === 0) {
+      x.fillStyle = ink;
+      x.fillRect(58, y - 4, 140, 1.5);
+      y += 8;
+    } else if (i === 1) {
+      x.fillStyle = accent;
+      x.fillRect(28, y, 200, 3);
+      x.fillStyle = ink;
+      x.fillRect(46, y + 6, 164, 1.5);
+      y += 18;
+    }
   }
-  // tears, damp and paste stains
-  for (let i = 0; i < 70; i++) {
+  // Subtle fold creases
+  x.strokeStyle = 'rgba(52,36,20,0.18)';
+  x.lineWidth = 1.5;
+  x.beginPath();
+  x.moveTo(0, 192);
+  x.lineTo(256, 192);
+  x.stroke();
+  // Damp, foxing & paste stains
+  for (let i = 0; i < 85; i++) {
     x.fillStyle = `rgba(60,40,20,${r() * 0.1})`;
     x.beginPath();
-    x.arc(r() * 256, r() * 384, 4 + r() * 30, 0, Math.PI * 2);
+    x.arc(r() * 256, r() * 384, 3 + r() * 28, 0, Math.PI * 2);
     x.fill();
   }
-  x.fillStyle = 'rgba(0,0,0,0)';
+  // Torn corner/edges
   x.globalCompositeOperation = 'destination-out';
   for (let i = 0; i < 5; i++) {
     x.beginPath();
     const ex = r() < 0.5 ? 0 : 256, ey = r() * 384;
     x.moveTo(ex, ey);
-    x.lineTo(ex + (ex ? -1 : 1) * (10 + r() * 40), ey + r() * 30);
-    x.lineTo(ex, ey + 20 + r() * 40);
+    x.lineTo(ex + (ex ? -1 : 1) * (10 + r() * 36), ey + r() * 28);
+    x.lineTo(ex, ey + 18 + r() * 38);
     x.fillStyle = 'rgba(0,0,0,1)';
     x.fill();
   }
   x.globalCompositeOperation = 'source-over';
-  const t = toTex(c, { repeat: false });
-  return t;
+  return toTex(c, { repeat: false });
 }
 
 // ---------- leaded diamond quarries (alpha-tested lead over glass)

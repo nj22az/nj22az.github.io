@@ -287,7 +287,7 @@ function frame(now) {
   life.update(dt, time, player);
   livedIn.update(dt, time, player);
   pubLife.update(dt, time, player);
-  characters.update(dt, player);
+  characters.update(dt, player, POIS);
   render(dt);
   sound.update(dt, camera, player);
   frames++; fpsT += dt;
@@ -340,7 +340,7 @@ window.__LH = {
   setView: (yaw, pitch) => { player.yaw = yaw; player.pitch = pitch; },
   setMode: (m) => { player.mode = m; player.camSmooth.set(0, 0, 0); },
   setLens: (v) => { lens = v; grade.uniforms.tilt.value = v; },
-  renderNow: () => { life.update(1 / 30, time, player); livedIn.update(1 / 30, time, player); pubLife.update(1 / 30, time, player); characters.update(1 / 30, player); render(1 / 30); render(1 / 30); },
+  renderNow: () => { life.update(1 / 30, time, player); livedIn.update(1 / 30, time, player); pubLife.update(1 / 30, time, player); characters.update(1 / 30, player, POIS); render(1 / 30); render(1 / 30); },
   /** Walk the acceptance route through Player.step (the same code path as the keys), fixed dt, no rendering. */
   walkRoute(route = ROUTE, dt = 1 / 60, maxTime = 400) {
     player.teleport(route[0].x, route[0].z, 0);

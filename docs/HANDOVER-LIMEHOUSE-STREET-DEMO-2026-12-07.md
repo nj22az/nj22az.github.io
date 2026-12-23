@@ -55,3 +55,14 @@
 - **Placeholder wooden dolls removed (`src/life.js`, `src/publife.js`):** Removed all 9 static street dolls, 3 walkers, and the 3 wooden pub figures (keeping cat, dog, gulls, smoke/steam, window flicker, hearth fire, menu, candles, and bar glow).
 - **Thuan added (`assets/characters/thuan.glb`, `src/characters.js`, `src/layout.js`):** Replaced earlier `thuan_face_v2.glb` with real photoreal **`AfterTheRain/Web/assets/models/thuan.glb`** (`907 KB`, `93.9k` tris, rigged, 2 animations, meshopt-compressed — added `MeshoptDecoder` to `src/characters.js`) placed outside the Hound & Hen beside Lizzie (`x: 4.55, z: -4.15`), matching Ruta R05's photoreal style.
 - **Checks run:** Headless Chromium WebGL captures (`renders-real-thuan/01-real-thuan-closeup.png`, `02-thuan-and-lizzie.png`): `0` console/page errors, all 3 cast characters loaded (`thuan`, `lizzie`, `polly`). Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone/Safari.
+
+**Update, 23 December 2026 (animated cast + weathered Victorian signs):**
+- **Animated cast (`src/characters.js`, `src/main.js`):**
+  - **Thuan** now strolls gently along the north pavement outside The Hound & Hen (`x: 4.55 → 3.15 → 1.15 → 3.15`), smoothly crossfading between her native **`Walk`** and **`Idle`** animation clips, pausing politely if the player stands close, and keeping her `Inspect Thuan` POI synced to her live position.
+  - **Lizzie** and **Polly** have organic breathing, subtle weight-shift motion, and wider gentle gaze-turning cycles.
+- **Sign & poster texture upgrade (`src/textures.js`, `src/publife.js`):**
+  - Upgraded `signboard()` with woodgrain planks, soot/damp vignette, vertical rain streaks, double ornamental gilt border with corner notches, embossed shadow/highlight lettering, and edge wear.
+  - Upgraded `poster()` with double woodcut borders, aged paper vignette, divider rules, fold creases, damp stains, and torn edges.
+  - Upgraded The Hound & Hen chalkboard menu (`768×576`) with dusty slate grain, bevelled oak frame, inner chalk border, and italic subtitle (`Fine Ales, Spirits & Hot Suppers`).
+  - *Nano Banana note:* All 4 parallel `image-generator` (`gemini-nano-banana-3`) calls returned HTTP `503 UNAVAILABLE` (server capacity exhausted) and were not retried per policy; upgraded procedural canvas textures shipped instead.
+- **Checks run:** Headless Chromium WebGL (`renders-signs-anim/01..03`): `0` errors; confirmed `thuan` actively walking (`x: 3.22, walking: true, walkBlend: 1`). Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone/Safari.

@@ -8,25 +8,46 @@ import * as THREE from 'three';
 
 function makeMenuTexture() {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 384;
+  c.width = 768;
+  c.height = 576;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#181a18';
+  // Dusty slate base with chalk smudge patches
+  ctx.fillStyle = '#171918';
   ctx.fillRect(0, 0, c.width, c.height);
-  ctx.strokeStyle = '#6f5534';
-  ctx.lineWidth = 18;
-  ctx.strokeRect(9, 9, c.width - 18, c.height - 18);
-  ctx.fillStyle = '#e7dcc5';
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 40px Georgia, serif';
-  ctx.fillText('THE HOUND & HEN', 256, 72);
-  ctx.strokeStyle = 'rgba(231,220,197,0.45)';
+  for (let i = 0; i < 160; i++) {
+    const sx = (i * 97) % c.width;
+    const sy = (i * 53) % c.height;
+    ctx.fillStyle = `rgba(215,212,204,${0.015 + (i % 5) * 0.008})`;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 18 + (i % 40), 10 + (i % 24), (i % 7) * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Bevelled dark oak frame
+  ctx.strokeStyle = '#4e3922';
+  ctx.lineWidth = 34;
+  ctx.strokeRect(17, 17, c.width - 34, c.height - 34);
+  ctx.strokeStyle = '#785a36';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(34, 34, c.width - 68, c.height - 68);
+  // Subtle inner chalk border
+  ctx.strokeStyle = 'rgba(232,220,194,0.35)';
   ctx.lineWidth = 2;
+  ctx.strokeRect(56, 56, c.width - 112, c.height - 112);
+
+  ctx.fillStyle = '#ece2cc';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 56px Georgia, serif';
+  ctx.fillText('THE HOUND & HEN', 384, 124);
+  ctx.font = 'italic 24px Georgia, serif';
+  ctx.fillStyle = '#d7c39a';
+  ctx.fillText('Fine Ales, Spirits & Hot Suppers', 384, 162);
+  ctx.strokeStyle = 'rgba(231,220,197,0.45)';
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(76, 92);
-  ctx.lineTo(436, 92);
+  ctx.moveTo(116, 184);
+  ctx.lineTo(652, 184);
   ctx.stroke();
-  ctx.font = '26px Georgia, serif';
+  ctx.font = '36px Georgia, serif';
   const rows = [
     ['MILD ALE', '2d'],
     ['OLD PORTER', '2d'],
@@ -36,11 +57,13 @@ function makeMenuTexture() {
     ['BREAD & CHEESE', '1d'],
   ];
   rows.forEach(([item, price], i) => {
-    const y = 142 + i * 36;
+    const y = 244 + i * 48;
+    ctx.fillStyle = '#e7dcc5';
     ctx.textAlign = 'left';
-    ctx.fillText(item, 80, y);
+    ctx.fillText(item, 114, y);
+    ctx.fillStyle = '#e0c68c';
     ctx.textAlign = 'right';
-    ctx.fillText(price, 432, y);
+    ctx.fillText(price, 654, y);
   });
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
