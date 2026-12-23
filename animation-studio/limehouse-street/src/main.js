@@ -10,6 +10,7 @@ import { loadProps } from './props.js';
 import { populate } from './life.js';
 import { StreetSound } from './audio.js';
 import { loadCharacters } from './characters.js';
+import { addLivedInDetails } from './livedin.js';
 
 const params = new URLSearchParams(location.search);
 // phones and tablets start in the light profile (no shadows or bloom, 1x pixels, nearer dressing); ?hifx forces full
@@ -61,6 +62,8 @@ scene.add(player.pawn);
 
 // people, animals, chimney smoke and window flicker
 const life = populate(scene, world, built, { lowfx: LOWFX });
+// everyday clutter, braziers, washing lines, rolling handcart, barge & pigeons
+const livedIn = addLivedInDetails(scene, world, { lowfx: LOWFX });
 // featured characters (Lizzie and Polly) loaded asynchronously from assets/characters/
 const characters = loadCharacters(scene, { lowfx: LOWFX });
 // procedural street sound (starts on the first gesture; browsers block autoplay)
@@ -279,6 +282,7 @@ function frame(now) {
   }
   player.step(dt);
   life.update(dt, time, player);
+  livedIn.update(dt, time, player);
   characters.update(dt);
   render(dt);
   sound.update(dt, camera, player);
@@ -332,7 +336,7 @@ window.__LH = {
   setView: (yaw, pitch) => { player.yaw = yaw; player.pitch = pitch; },
   setMode: (m) => { player.mode = m; player.camSmooth.set(0, 0, 0); },
   setLens: (v) => { lens = v; grade.uniforms.tilt.value = v; },
-  renderNow: () => { life.update(1 / 30, time, player); characters.update(1 / 30); render(1 / 30); render(1 / 30); },
+  renderNow: () => { life.update(1 / 30, time, player); livedIn.update(1 / 30, time, player); characters.update(1 / 30); render(1 / 30); render(1 / 30); },
   /** Walk the acceptance route through Player.step (the same code path as the keys), fixed dt, no rendering. */
   walkRoute(route = ROUTE, dt = 1 / 60, maxTime = 400) {
     player.teleport(route[0].x, route[0].z, 0);

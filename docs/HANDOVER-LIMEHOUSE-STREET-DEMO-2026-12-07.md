@@ -27,3 +27,14 @@
   - **Polly** (`polly.glb`, 6.78 MB): web-optimised copy of `singer_rigged.glb` with 100% of rig, skin weights, and Idle animation preserved (`4096px` PNGs resized to `1024px` JPEG). Placed under the Concert Room archway (`x: -2.6, z: 4.15`) with `LeftArm`/`RightArm` relaxed gently beside her skirt (`-0.52`/`+0.52` rad) and a warm stage accent light so she pops in the fog.
 - **POIs (`src/layout.js`):** Added `lizzie` and `polly` inspectable POIs.
 - **Checks run:** Headless Chromium WebGL close-ups (`renders-chars-v3/02-lizzie-closeup.png`, `04-polly-closeup.png`): both loaded (`height: 1.66` / `1.70`, `animations: 0` / `1`), both Inspect prompts triggered, `0` console/page errors. Synced to `nj22az/Animation` branch `preview/limehouse-street` (keeping its private `src/layout.js` wording).
+
+**Update, 23 December 2026 (lived-in street pass):**
+- **New module (`src/livedin.js`, wired in `src/main.js`):**
+  - Cast-iron kerb bollards lining the hero block corners and river lane mouth.
+  - Everyday shopfront & dockside clutter (crates, barrels, burlap sacks, milk churns, coiled hemp rope) tucked flush against walls and corners outside the Coffee Rooms, Hound & Hen, Chandler, Rosie's Laundry, Fishmonger, Eel & Pie House, Pawnbroker, and dockside apron.
+  - Two glowing watchman's coke braziers with flickering firelight and rising ember particles (`-33.5, 2.8` near the west gate and `30.8, 6.2` at the river lane branch).
+  - Three swaying overhead washing lines strung across the main street (`x: -14.8`, `x: 23.6`) and the narrow river lane (`z: 14.5`).
+  - Rolling lit costermonger's handcart with rotating spoked wheels, cargo crates/sacks/tarp, and a flickering brass carriage lantern gliding slowly through the cobbles and fog.
+  - Slow-drifting Thames coal barge beyond the river stairs (`z ≈ 54`) with glowing red port lantern and cabin window.
+  - Five pecking street pigeons near the horse trough and Coffee Rooms that bob and scatter-hop when the player steps close.
+- **Checks run:** 5 desktop headless Chromium WebGL captures (`renders-livedin/01..05`): `0` console/page errors, all elements grounded and framed cleanly. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone/Safari.
