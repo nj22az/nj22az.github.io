@@ -32,9 +32,22 @@ export function buildScene(scene) {
   }
   const litCard = () => cards[Math.floor(rand() * 6)];
   const anyCard = () => (rand() < 0.3 ? litCard() : cards[6 + Math.floor(rand() * 4)]);
+  const texLoader = new THREE.TextureLoader();
+  const signBase = new URL('../assets/signs/', import.meta.url);
+  const loadSignArt = (file, mat) => {
+    texLoader.load(new URL(file, signBase).href, (tx) => {
+      tx.colorSpace = THREE.SRGBColorSpace;
+      tx.anisotropy = 4;
+      mat.map = tx;
+      mat.needsUpdate = true;
+    });
+  };
   const signMat = (text, o = {}) => {
-    const m = new THREE.MeshStandardMaterial({ map: signboard(text, o), roughness: 0.6, emissive: 0xffffff, emissiveMap: null, emissiveIntensity: 0 });
+    const m = new THREE.MeshStandardMaterial({ map: signboard(text, o), roughness: 0.62, emissive: 0xffffff, emissiveMap: null, emissiveIntensity: 0 });
     m.name = 'sign:' + text;
+    const key = String(text || '').toUpperCase();
+    if (key.includes('HOUND & HEN')) loadSignArt('hound-hen-sign.jpg', m);
+    else if (key === 'PAWNBROKER') loadSignArt('pawnbroker-sign.jpg', m);
     return m;
   };
   const posterMats = [
@@ -49,7 +62,9 @@ export function buildScene(scene) {
     ['PURE TEA', '2/- per lb', 'from the', 'East India Docks'],
     ['LOST', 'a brindle dog', 'answers to', '"Gyp"'],
   ].map((lines, i) => {
-    const m = new THREE.MeshStandardMaterial({ map: poster(lines, { seed: 30 + i }), roughness: 0.9, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide });
+    const isNano = i === 4;
+    const m = new THREE.MeshStandardMaterial({ map: poster(lines, { seed: 30 + i }), roughness: 0.88, transparent: !isNano, alphaTest: isNano ? 0 : 0.5, side: THREE.DoubleSide });
+    if (isNano) loadSignArt('black-lantern-poster.jpg', m);
     m.name = 'poster' + i;
     return m;
   });

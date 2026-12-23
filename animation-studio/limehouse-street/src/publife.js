@@ -186,8 +186,14 @@ export function populatePub(scene, { lowfx = false, hasPubSet = true } = {}) {
   barGlow.castShadow = false;
   g.add(barGlow);
 
-  // Chalkboard tavern menu mounted on the east wall above the fireplace mantle
+  // Chalkboard tavern menu mounted on the east wall above the fireplace mantle (Nano Banana art with canvas fallback)
   const menuMat = new THREE.MeshStandardMaterial({ map: makeMenuTexture(), roughness: 0.72, metalness: 0.02 });
+  new THREE.TextureLoader().load(new URL('../assets/signs/pub-menu.jpg', import.meta.url).href, (tx) => {
+    tx.colorSpace = THREE.SRGBColorSpace;
+    tx.anisotropy = 4;
+    menuMat.map = tx;
+    menuMat.needsUpdate = true;
+  });
   const menu = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 0.76), menuMat);
   menu.position.set(4.52, 1.98, -7.125);
   menu.rotation.y = -Math.PI / 2;

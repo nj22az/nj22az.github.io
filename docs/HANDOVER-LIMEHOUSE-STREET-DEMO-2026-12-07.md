@@ -108,3 +108,12 @@
 - **Storefront fascia lighting (`src/scene.js`):** Added subtle warm gaslight fascia washes for Marlow's Coffee & Dining Rooms, Rosie's Laundry, Su's Home, T. Whittle Fishmonger, Music Hall arches, and the Dockside terrace.
 - **Black Lantern facade & street tweaks (`src/scene.js`, `src/sets.js`, `src/layout.js`):** Replaced stark white horizontal plaster stripes on The Black Lantern with soot-dark brick (`M.brickDark`), weathered stone dressings, twin brass entrance sconces, and four framed playbills; toned down `street-south` `EMIT_warm_*` upper-window glow (`1.6` → `0.72`); nudged the horse trough flush to the south kerb (`z: 3.78`).
 - **Checks run:** 8-angle desktop headless Chromium WebGL verification (`renders-street-fix-2026-12-23/01..08`): `0` errors; confirmed zero fog ground-seams and crisp storefront legibility across the entire hero block and Music Hall. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone or Safari.
+
+**Update, 23 December 2026 (Nano Banana Victorian signs, poster & pub menu):**
+- **Generated & wired 4 Nano Banana (`gemini-nano-banana-3`) Victorian textures (`assets/signs/`, `src/scene.js`, `src/publife.js`):**
+  - `hound-hen-sign.jpg` (center-cropped `1024×288` for wide fascia aspect): weathered dark plank signboard with tarnished gold `THE HOUND & HEN` lettering and folk-art hound & hen emblems.
+  - `pawnbroker-sign.jpg` (`1024×576`): soot-stained timber fascia reading `PAWNBROKER · MONEY LENT · PLATE · WATCHES`.
+  - `black-lantern-poster.jpg` (`682×1024`): aged sepia-cream 1888 woodcut playbill for `THE BLACK LANTERN — A NEW MUSICAL PLAY`.
+  - `pub-menu.jpg` (`1024×768`): oak-framed dusty slate chalkboard menu mounted above the Hound & Hen fireplace mantle.
+  - *(Note: a second batch of 3 additional signs/posters hit HTTP `503` server capacity and was not retried; procedural Victorian textures remain active for the remaining street posters.)*
+- **Checks run:** 4-angle desktop headless Chromium WebGL verification (`renders-nano-signs/01..04`): `0` errors; verified crisp signage, poster, and pub chalkboard rendering. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone or Safari.
