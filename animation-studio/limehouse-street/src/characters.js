@@ -63,6 +63,35 @@ export const CHARACTER_SPECS = [
   },
 ];
 
+function makeIrisTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  // Dark limbal ring
+  ctx.fillStyle = '#1b2f45';
+  ctx.fillRect(0, 0, 128, 128);
+  const g = ctx.createRadialGradient(64, 64, 14, 64, 64, 62);
+  g.addColorStop(0.0, '#0a0c10');
+  g.addColorStop(0.32, '#0a0c10');
+  g.addColorStop(0.35, '#2d4d6b');
+  g.addColorStop(0.68, '#4e7396');
+  g.addColorStop(0.92, '#243b52');
+  g.addColorStop(1.0, '#162536');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(64, 64, 62, 0, Math.PI * 2);
+  ctx.fill();
+  // Crisp gaslight catchlight
+  ctx.fillStyle = 'rgba(255,248,232,0.92)';
+  ctx.beginPath();
+  ctx.arc(48, 46, 8, 0, Math.PI * 2);
+  ctx.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 function tuneMaterials(root, id) {
   root.traverse((obj) => {
     if (!obj.isMesh) return;
@@ -74,51 +103,56 @@ function tuneMaterials(root, id) {
       if (!mat) continue;
       // Keep eyes bright and skin gently warm in gaslight
       const mn = (mat.name || '').toLowerCase();
-      if (id === 'lizzie' && (mn.includes('strip') || mn.includes('blonde') || obj.name === 'Ruta_035')) {
-        mat.side = THREE.DoubleSide;
-        mat.roughness = 0.58;
-        mat.metalness = 0.04;
-      } else if (id === 'lizzie' && mn.includes('iris')) {
-        mat.roughness = 0.18;
-      } else if (id === 'lizzie' && mn.includes('sclera')) {
-        mat.roughness = 0.2;
-      } else if (id === 'lizzie' && mn.includes('catchlight')) {
-        mat.emissive = new THREE.Color(0xfff4df);
-        mat.emissiveIntensity = 1.2;
-      } else if (id === 'lizzie') {
+      if (id === 'lizzie') {
         const on = (obj.name || '').toLowerCase();
         if (mn.includes('hair') || mn.includes('blonde')) {
           mat.side = THREE.DoubleSide;
           mat.roughness = 0.58;
         } else if (mn.includes('soft peach')) {
-          // Drop grey exported skin map/vertexColors so shoulders/arms match warm peach face
           mat.map = null;
           mat.vertexColors = false;
-          mat.color.setHex(0xe2b59c);
+          mat.color.setHex(0xddb096);
           mat.emissive.setHex(0x000000);
           mat.roughness = 0.58;
+        } else if (mn.includes('stocking')) {
+          mat.color.setHex(0x16161d);
+          mat.roughness = 0.78;
         } else if (mn.includes('silk jacquard')) {
           mat.color.setHex(0x161926);
-          mat.roughness = 0.45;
-          mat.metalness = 0.12;
+          mat.roughness = 0.44;
+          mat.metalness = 0.14;
         } else if (mn.includes('fitted stretch velvet')) {
           mat.side = THREE.DoubleSide;
           mat.color.setHex(0x121218);
           mat.roughness = 0.72;
-        } else if (on.includes('iris') || mn.includes('iris')) {
-          mat.color.setHex(0x3a5d7d);
+        } else if (on.includes('pupil') || mn.includes('pupil')) {
+          mat.map = null;
           mat.vertexColors = false;
-          mat.roughness = 0.18;
+          mat.color.setHex(0x0a0a0c);
+          mat.roughness = 0.1;
+          mat.side = THREE.DoubleSide;
+        } else if (on.includes('iris') || mn.includes('iris')) {
+          mat.map = null;
+          mat.vertexColors = false;
+          mat.color.setHex(0x284d6f);
+          mat.roughness = 0.16;
           mat.transparent = false;
+          mat.side = THREE.DoubleSide;
         } else if (on.includes('globe') || mn.includes('sclera')) {
-          mat.color.setHex(0xebe6e0);
-          mat.roughness = 0.22;
+          mat.map = null;
+          mat.vertexColors = false;
+          mat.color.setHex(0xd4ccc2);
+          mat.roughness = 0.28;
           mat.transparent = false;
+          obj.renderOrder = 1;
+        } else if (mn.includes('reference albedo') || mn.includes('skin   |   neck')) {
+          mat.color.setHex(0xd8a88e);
+          mat.roughness = 0.58;
         } else if (on.includes('reflection') || mn.includes('reflection')) {
           obj.visible = false;
         } else if (on.includes('catchlight') || mn.includes('catchlight')) {
           mat.emissive = new THREE.Color(0xfff4df);
-          mat.emissiveIntensity = 0.35;
+          mat.emissiveIntensity = 0.5;
         }
       } else if (id === 'polly') {
         mat.roughness = Math.min(mat.roughness ?? 0.75, 0.8);
