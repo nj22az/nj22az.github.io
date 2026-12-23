@@ -47,7 +47,10 @@
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="15.8,8.2 13.5,13.5 8.2,15.8 10.5,10.5"/></svg>
         <span id="lbl-map">Map</span>
       </button>
-      <button id="btn-lens" class="apple-pill pill-circle-40 glass-pill" type="button" title="Miniature lens (T)" aria-label="Miniature lens" aria-pressed="false">
+      <button id="btn-weather" class="apple-pill pill-circle-40 glass-pill" type="button" title="Toggle Fog / Drizzle (G)" aria-label="Toggle Drizzle" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 15.5A4.5 4.5 0 0 1 7 6.6a5.5 5.5 0 0 1 10.6 1.7A3.8 3.8 0 0 1 17.5 15.5H6.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.5 18.5l-1 2.2M12.5 18.5l-1 2.2M16.5 18.5l-1 2.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-photo" class="apple-pill pill-circle-40 glass-pill" type="button" title="1888 Pocket Camera (C)" aria-label="1888 Pocket Camera">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="14" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       </button>
       <button id="btn-reset" class="apple-pill pill-circle-40 glass-pill" type="button" title="Back to start (R)" aria-label="Reset position">
@@ -60,6 +63,7 @@
   </header>
 
   <div id="sound-hint" class="toast-pill" hidden>Tap or press a key to hear the street</div>
+  <div id="toast-pill" class="toast-pill activity-toast" role="status" aria-live="polite"></div>
 
   <canvas id="minimap" width="236" height="150" aria-label="Minimap"></canvas>
   <div id="fps"></div>
@@ -93,11 +97,73 @@
       </button>
     </header>
     <p id="inspect-body" class="sheet-copy"></p>
+    <div id="inspect-actions" class="sheet-actions" hidden></div>
     <details id="inspect-notes">
       <summary>Production notes</summary>
       <div id="inspect-status"></div>
       <p id="inspect-notes-body"></p>
     </details>
+  </section>
+
+  <!-- Cast Character Dialogue Sheet (Johansson World style) -->
+  <section id="talk-sheet" class="modal-sheet talk-sheet" hidden role="dialog" aria-labelledby="talk-title">
+    <div class="sheet-grabber"></div>
+    <header class="sheet-header">
+      <div class="talk-hdr">
+        <span id="talk-dot" class="dot"></span>
+        <div>
+          <h2 id="talk-title" class="sheet-title">Lizzie</h2>
+          <p id="talk-role" class="sheet-subtitle">Cabaret Singer · Limehouse</p>
+        </div>
+      </div>
+      <button id="btn-talk-close" class="apple-pill pill-circle-34 tertiary-pill" type="button" aria-label="Close">
+        <svg class="ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <p id="talk-body" class="sheet-copy talk-quote"></p>
+    <div class="sheet-actions">
+      <button id="btn-talk-next" class="apple-pill pill-34 tertiary-pill" type="button">Next line</button>
+      <button id="btn-talk-action" class="apple-pill pill-34 amber-pill" type="button"></button>
+    </div>
+  </section>
+
+  <!-- 1888 Pocket Camera Viewfinder Overlay -->
+  <section id="camera-layer" class="camera-layer" hidden aria-label="1888 Pocket Camera">
+    <div id="cam-grid" class="cam-grid">
+      <span class="gl-v1"></span><span class="gl-v2"></span>
+      <span class="gl-h1"></span><span class="gl-h2"></span>
+    </div>
+    <div id="cam-flash" class="cam-flash"></div>
+    <div class="cam-top-bar">
+      <div class="apple-pill pill-40 glass-pill">
+        <span class="dot dot-amber"></span>
+        <span id="cam-badge-lbl">1888 CAMERA · 35mm · Gaslight</span>
+      </div>
+      <div class="toolbar-cluster">
+        <button id="btn-cam-freeze" class="apple-pill pill-40 glass-pill" type="button" aria-pressed="false">Freeze</button>
+        <button id="btn-cam-grid" class="apple-pill pill-40 glass-pill" type="button" aria-pressed="true">Grid</button>
+        <button id="btn-cam-exit" class="apple-pill pill-circle-40 tertiary-pill" type="button" aria-label="Close Camera">
+          <svg class="ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <button id="btn-cam-shutter" class="cam-shutter" type="button" aria-label="Take Photo">
+      <span class="cam-shutter-inner"></span>
+    </button>
+    <div class="cam-bottom-bar glass-pill">
+      <div class="cam-seg-group" id="cam-lenses">
+        <button type="button" data-fov="78" data-lbl="24mm" class="apple-pill pill-34 tertiary-pill">24mm</button>
+        <button type="button" data-fov="60" data-lbl="35mm" class="apple-pill pill-34 amber-pill">35mm</button>
+        <button type="button" data-fov="42" data-lbl="50mm" class="apple-pill pill-34 tertiary-pill">50mm</button>
+      </div>
+      <span class="cam-div"></span>
+      <div class="cam-seg-group" id="cam-looks">
+        <button type="button" data-look="gaslight" data-lbl="Gaslight" class="apple-pill pill-34 amber-pill">Gaslight</button>
+        <button type="button" data-look="sepia" data-lbl="Sepia" class="apple-pill pill-34 tertiary-pill">Sepia</button>
+        <button type="button" data-look="silver" data-lbl="Silver Gelatin" class="apple-pill pill-34 tertiary-pill">Silver</button>
+        <button type="button" data-look="plate" data-lbl="Wet Plate" class="apple-pill pill-34 tertiary-pill">Plate</button>
+      </div>
+    </div>
   </section>
 
   <!-- Frosted Help & Go-To Sheet -->
@@ -120,7 +186,7 @@
           <li><kbd>W A S D</kbd> walk, <kbd>Shift</kbd> run</li>
           <li>Drag to look · Double-click for Pointer Lock</li>
           <li><kbd>E</kbd> inspect · <kbd>V</kbd> 1st/3rd person</li>
-          <li><kbd>M</kbd> map · <kbd>N</kbd> sound · <kbd>T</kbd> lens · <kbd>R</kbd> reset</li>
+          <li><kbd>M</kbd> map · <kbd>N</kbd> sound · <kbd>G</kbd> drizzle · <kbd>C</kbd> camera · <kbd>R</kbd> reset</li>
         </ul>
       </div>
       <div class="ctrl-card">

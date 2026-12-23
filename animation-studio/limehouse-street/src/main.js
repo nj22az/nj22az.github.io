@@ -12,6 +12,8 @@ import { StreetSound } from './audio.js';
 import { loadCharacters } from './characters.js';
 import { addLivedInDetails } from './livedin.js';
 import { populatePub } from './publife.js';
+import { createInteractions } from './interact.js';
+import { createWeather } from './weather.js';
 
 const params = new URLSearchParams(location.search);
 // phones and tablets start in the light profile (no shadows or bloom, 1x pixels, nearer dressing); ?hifx forces full
@@ -67,6 +69,8 @@ const life = populate(scene, world, built, { lowfx: LOWFX });
 const livedIn = addLivedInDetails(scene, world, { lowfx: LOWFX });
 // Hound & Hen pub interior life (hearth fire, landlord, regulars, candles, tavern menu)
 const pubLife = populatePub(scene, { lowfx: LOWFX, hasPubSet: loadedIds.has('hound-hen') });
+// toggleable 1888 London drizzle & animated puddle ripples
+const weather = createWeather(scene, { lowfx: LOWFX });
 // featured characters (Lizzie and Polly) loaded asynchronously from assets/characters/
 const characters = loadCharacters(scene, { lowfx: LOWFX });
 // procedural street sound (starts on the first gesture; browsers block autoplay)
@@ -97,11 +101,76 @@ const ui = {
   place: document.getElementById('place'),
   lblSound: document.getElementById('lbl-sound'),
   lblCam: document.getElementById('lbl-cam'),
-  btnLens: document.getElementById('btn-lens'),
+  btnWeather: document.getElementById('btn-weather'),
+  topToolbar: document.getElementById('top-toolbar'),
+  toast: document.getElementById('toast-pill'),
+  cameraLayer: document.getElementById('camera-layer'),
+  camGrid: document.getElementById('cam-grid'),
+  camFlash: document.getElementById('cam-flash'),
+  camBadgeLbl: document.getElementById('cam-badge-lbl'),
 };
 if (window.innerWidth <= 640) ui.map.hidden = true;
 let lens = 0.0;
 let current = null;
+let toastTimer = null;
+let photoMode = false;
+let photoFrozen = false;
+let photoFov = 60;
+let photoLensLbl = '35mm';
+let photoLook = 'gaslight';
+let photoLookLbl = 'Gaslight';
+let savedPhotoCount = 0;
+
+function showToast(msg, ms = 3200) {
+  if (!ui.toast) return;
+  ui.toast.textContent = msg;
+  ui.toast.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ui.toast.classList.remove('visible'), ms);
+}
+
+const interact = createInteractions({
+  onTeleport: (x, z, yaw) => player.teleport(x, z, yaw),
+  onToast: (msg) => showToast(msg),
+  onOpenCamera: () => setPhotoMode(true),
+});
+
+function syncCameraUI() {
+  if (ui.camBadgeLbl) ui.camBadgeLbl.textContent = `1888 CAMERA · ${photoLensLbl} · ${photoLookLbl}`;
+  document.body.dataset.look = photoMode ? photoLook : '';
+  camera.fov = photoMode ? photoFov : 68;
+  camera.updateProjectionMatrix();
+}
+
+function setPhotoMode(on) {
+  photoMode = !!on;
+  if (!photoMode) photoFrozen = false;
+  if (photoMode) { closePanel(); interact.closeTalk(); ui.help.hidden = true; }
+  if (ui.cameraLayer) ui.cameraLayer.hidden = !photoMode;
+  if (ui.topToolbar) ui.topToolbar.hidden = photoMode;
+  if (photoMode) ui.map.hidden = true;
+  document.getElementById('btn-cam-freeze')?.setAttribute('aria-pressed', String(photoFrozen));
+  syncCameraUI();
+}
+
+function takePhoto() {
+  if (ui.camFlash) {
+    ui.camFlash.classList.add('on');
+    setTimeout(() => ui.camFlash.classList.remove('on'), 60);
+  }
+  render(0);
+  try {
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    savedPhotoCount++;
+    a.href = url;
+    a.download = `limehouse-1888-${photoLook}-${savedPhotoCount}.png`;
+    a.click();
+    showToast(`Saved 1888 photo (${photoLensLbl} · ${photoLookLbl})`);
+  } catch {
+    showToast('Photo captured');
+  }
+}
 
 function nearestInspect() {
   const b = player.body;
@@ -123,36 +192,42 @@ function nearestInspect() {
 }
 
 function inspect() {
+  if (interact.isTalkOpen()) { interact.closeTalk(); return; }
   if (!ui.panel.hidden) { closePanel(); return; }
   const p = current;
   if (!p) return;
+  if (interact.openTalk(p.id)) return;
   ui.panelTitle.textContent = p.name.replace(/ \((film|street) set r0\d\)$/, '');
   ui.panelBody.textContent = p.desc || p.text;
   ui.panelNotesBody.textContent = p.text;
   ui.panelNotes.open = false;
   ui.panelStatus.textContent = { proposal: 'PROPOSAL · not owner-reviewed', placeholder: 'PLACEHOLDER · stand-in until art supplies it' }[p.status] || p.status;
   ui.panelStatus.dataset.kind = p.status;
+  interact.populateInspectActions(p.id);
   ui.panel.hidden = false;
 }
 function closePanel() { ui.panel.hidden = true; }
 
 const hooks = {
   inspect,
-  isModalOpen: () => !ui.panel.hidden || !ui.help.hidden,
+  isModalOpen: () => !ui.panel.hidden || !ui.help.hidden || interact.isTalkOpen(),
   toggleCam: () => {
     player.mode = player.mode === 'first' ? 'third' : 'first';
     document.body.dataset.cam = player.mode;
     if (ui.lblCam) ui.lblCam.textContent = player.mode === 'first' ? '1st' : '3rd';
     player.camSmooth.set(0, 0, 0);
   },
-  reset: () => { player.reset(); closePanel(); },
+  reset: () => { player.reset(); closePanel(); interact.closeTalk(); },
   toggleMap: () => { ui.map.hidden = !ui.map.hidden; },
   toggleHelp: () => { ui.help.hidden = !ui.help.hidden; },
-  toggleLens: () => {
-    lens = lens > 0 ? 0 : 0.9;
-    ui.btnLens?.setAttribute('aria-pressed', String(lens > 0));
+  toggleLens: () => { lens = lens > 0 ? 0 : 0.9; showToast(lens > 0 ? 'Miniature tilt-shift lens on' : 'Miniature lens off'); },
+  toggleWeather: () => {
+    const on = weather.toggle();
+    ui.btnWeather?.setAttribute('aria-pressed', String(on));
+    showToast(on ? 'Weather: 1888 London Drizzle' : 'Weather: Thames River Fog');
   },
-  close: () => { closePanel(); ui.help.hidden = true; },
+  togglePhoto: () => setPhotoMode(!photoMode),
+  close: () => { if (photoMode) setPhotoMode(false); closePanel(); interact.closeTalk(); ui.help.hidden = true; },
   toggleSound: () => {
     if (!sound.ctx) { sound.enabled = true; sound.unlock(); }
     else sound.setEnabled(!sound.enabled);
@@ -173,12 +248,46 @@ const wake = (e) => {
   if (sound.enabled) { sound.unlock(); syncSoundUI(); }
 };
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, wake, { passive: true });
-window.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'n' && !e.repeat) hooks.toggleSound(); });
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k === 'n') hooks.toggleSound();
+  if (k === 'g') hooks.toggleWeather();
+  if (k === 'c') hooks.togglePhoto();
+});
 const input = new Input(canvas, player, hooks);
 
-for (const [id, fn] of Object.entries({ 'btn-location': hooks.toggleHelp, 'btn-cam': hooks.toggleCam, 'btn-reset': hooks.reset, 'btn-map': hooks.toggleMap, 'btn-help': hooks.toggleHelp, 'inspect-close': closePanel, 'help-close': hooks.toggleHelp, 'btn-lens': hooks.toggleLens, 'btn-sound': hooks.toggleSound })) {
+for (const [id, fn] of Object.entries({ 'btn-location': hooks.toggleHelp, 'btn-cam': hooks.toggleCam, 'btn-reset': hooks.reset, 'btn-map': hooks.toggleMap, 'btn-help': hooks.toggleHelp, 'inspect-close': closePanel, 'help-close': hooks.toggleHelp, 'btn-weather': hooks.toggleWeather, 'btn-photo': hooks.togglePhoto, 'btn-sound': hooks.toggleSound, 'btn-cam-exit': () => setPhotoMode(false), 'btn-cam-shutter': takePhoto })) {
   document.getElementById(id)?.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
 }
+document.getElementById('btn-cam-freeze')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  photoFrozen = !photoFrozen;
+  e.currentTarget.setAttribute('aria-pressed', String(photoFrozen));
+});
+document.getElementById('btn-cam-grid')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (ui.camGrid) ui.camGrid.hidden = !ui.camGrid.hidden;
+  e.currentTarget.setAttribute('aria-pressed', String(!ui.camGrid?.hidden));
+});
+document.querySelectorAll('#cam-lenses button').forEach((b) => {
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    photoFov = Number(b.dataset.fov) || 60;
+    photoLensLbl = b.dataset.lbl || '35mm';
+    document.querySelectorAll('#cam-lenses button').forEach((x) => { x.classList.toggle('amber-pill', x === b); x.classList.toggle('tertiary-pill', x !== b); });
+    syncCameraUI();
+  });
+});
+document.querySelectorAll('#cam-looks button').forEach((b) => {
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    photoLook = b.dataset.look || 'gaslight';
+    photoLookLbl = b.dataset.lbl || 'Gaslight';
+    document.querySelectorAll('#cam-looks button').forEach((x) => { x.classList.toggle('amber-pill', x === b); x.classList.toggle('tertiary-pill', x !== b); });
+    syncCameraUI();
+  });
+});
 ui.prompt.addEventListener('click', inspect);
 
 // teleports
@@ -302,11 +411,14 @@ function frame(now) {
   } else {
     input.apply();
   }
-  player.step(dt);
-  life.update(dt, time, player);
-  livedIn.update(dt, time, player);
-  pubLife.update(dt, time, player);
-  characters.update(dt, player, POIS);
+  if (!photoFrozen) {
+    player.step(dt);
+    life.update(dt, time, player);
+    livedIn.update(dt, time, player);
+    pubLife.update(dt, time, player);
+    characters.update(dt, player, POIS);
+    weather.update(dt, player);
+  }
   render(dt);
   sound.update(dt, camera, player);
   frames++; fpsT += dt;
@@ -325,13 +437,14 @@ function render(dt = 0.016) {
   atmo.moon.position.set(player.body.x - 18, 30, player.body.z + 22);
   atmo.moon.target.position.set(player.body.x, 0, player.body.z);
   current = nearestInspect();
-  const modalOpen = !ui.panel.hidden || !ui.help.hidden;
+  const modalOpen = !ui.panel.hidden || !ui.help.hidden || interact.isTalkOpen() || photoMode;
   if (ui.crosshairLayer) ui.crosshairLayer.hidden = modalOpen;
   if (ui.thumbstick) ui.thumbstick.hidden = modalOpen;
   if (current && !modalOpen) {
     const cleanName = current.name.replace(/ \((film|street) set r0\d\)$/, '');
+    const isCast = ['lizzie', 'thuan', 'polly'].includes(current.id);
     ui.prompt.hidden = false;
-    ui.prompt.querySelector('span').textContent = cleanName;
+    ui.prompt.innerHTML = `<kbd>E</kbd> ${isCast ? 'Talk to' : 'Inspect'} <span>${cleanName}</span>`;
     ui.reticle?.classList.add('focused');
     if (ui.lookTitle) ui.lookTitle.textContent = cleanName;
     if (ui.lookSub) ui.lookSub.textContent = (current.desc || '').slice(0, 74) + ((current.desc || '').length > 74 ? '…' : '');
