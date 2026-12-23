@@ -1028,13 +1028,13 @@ function tradeSigns(ctx) {
   at(61.5, DOCK.z0, 'N', () => hangingSign(B, M, 0, 3.5, board("SAILORS' HOME", { seed: 13, bg: '#141c27' }), { reach: 1.05, w: 0.82, h: 0.6 }));
   // south side (fronts face north)
   at(25.9, FRONT_S, 'S', () => hangingSign(B, M, 0, 3.5, board("SEAMEN'S OUTFITTER", { seed: 15, bg: '#1d1713' }), { reach: 1.0, w: 0.86, h: 0.56 }));
-  // pawnbroker's three golden balls over the patched shopfronts
+  // pawnbroker's three golden balls mounted above the fascia sign
   at(18.5, FRONT_S, 'S', () => {
-    B.box(-0.035, 3.85, 0, 0.035, 3.92, 1.05, M.iron);
-    B.box(-0.3, 3.6, 0.95, 0.3, 3.64, 0.99, M.iron);
-    for (const [bx, by] of [[-0.22, 3.18], [0.22, 3.18], [0, 2.86]]) {
-      B.cyl(bx, by + 0.12, 0.97, 0.006, 0.006, 3.6 - by - 0.12, M.iron, 4);
-      const g = new THREE.SphereGeometry(0.12, 14, 10); g.translate(bx, by, 0.97); B.add(g, M.brass);
+    B.box(-0.035, 4.55, 0, 0.035, 4.62, 1.26, M.iron);
+    B.box(-0.3, 4.3, 1.16, 0.3, 4.34, 1.2, M.iron);
+    for (const [bx, by] of [[-0.22, 3.88], [0.22, 3.88], [0, 3.56]]) {
+      B.cyl(bx, by + 0.12, 1.18, 0.006, 0.006, 4.3 - by - 0.12, M.iron, 4);
+      const g = new THREE.SphereGeometry(0.12, 14, 10); g.translate(bx, by, 1.18); B.add(g, M.brass);
     }
   });
   // barber's pole
