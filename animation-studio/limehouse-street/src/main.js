@@ -11,6 +11,7 @@ import { populate } from './life.js';
 import { StreetSound } from './audio.js';
 import { loadCharacters } from './characters.js';
 import { addLivedInDetails } from './livedin.js';
+import { populatePub } from './publife.js';
 
 const params = new URLSearchParams(location.search);
 // phones and tablets start in the light profile (no shadows or bloom, 1x pixels, nearer dressing); ?hifx forces full
@@ -64,6 +65,8 @@ scene.add(player.pawn);
 const life = populate(scene, world, built, { lowfx: LOWFX });
 // everyday clutter, braziers, washing lines, rolling handcart, barge & pigeons
 const livedIn = addLivedInDetails(scene, world, { lowfx: LOWFX });
+// Hound & Hen pub interior life (hearth fire, landlord, regulars, candles, tavern menu)
+const pubLife = populatePub(scene, { lowfx: LOWFX, hasPubSet: loadedIds.has('hound-hen') });
 // featured characters (Lizzie and Polly) loaded asynchronously from assets/characters/
 const characters = loadCharacters(scene, { lowfx: LOWFX });
 // procedural street sound (starts on the first gesture; browsers block autoplay)
@@ -162,7 +165,7 @@ ui.prompt.addEventListener('click', inspect);
 // teleports
 const GOTO = [
   ['Limehouse Street (start)', SPAWN.x, SPAWN.z, SPAWN.yaw],
-  ['Practice yard', -4, -23, 0], ["Rosie's Laundry", -15.2, -8.4, Math.PI], ['Tenement threshold', -8.4, -7.6, Math.PI], ['The Hound & Hen', 3.3, -8.6, Math.PI],
+  ['Practice yard', -4, -23, 0], ["Rosie's Laundry", -15.2, -8.4, Math.PI], ['Tenement threshold', -8.4, -7.6, Math.PI], ['The Hound & Hen', 1.55, -7.25, Math.PI / 2],
   ['Black Lantern foyer', -29, -7.5, Math.PI], ['Music hall', -31, 2.5, 0], ['Fog cabaret', -3, 7.6, 0],
   ['Ship chandlery', -38.6, -7.5, Math.PI], ['Eel and pie house', 9, 7.5, 0], ['Downstream branch', 33, 8, 0],
   ['Dockside street', 33.4, 27.4, 0], ['River stairs', 33.4, 42.5, 0], ['Wharf apron', 56, 43.5, Math.PI / 2],
@@ -283,6 +286,7 @@ function frame(now) {
   player.step(dt);
   life.update(dt, time, player);
   livedIn.update(dt, time, player);
+  pubLife.update(dt, time);
   characters.update(dt);
   render(dt);
   sound.update(dt, camera, player);
@@ -336,7 +340,7 @@ window.__LH = {
   setView: (yaw, pitch) => { player.yaw = yaw; player.pitch = pitch; },
   setMode: (m) => { player.mode = m; player.camSmooth.set(0, 0, 0); },
   setLens: (v) => { lens = v; grade.uniforms.tilt.value = v; },
-  renderNow: () => { life.update(1 / 30, time, player); livedIn.update(1 / 30, time, player); characters.update(1 / 30); render(1 / 30); render(1 / 30); },
+  renderNow: () => { life.update(1 / 30, time, player); livedIn.update(1 / 30, time, player); pubLife.update(1 / 30, time); characters.update(1 / 30); render(1 / 30); render(1 / 30); },
   /** Walk the acceptance route through Player.step (the same code path as the keys), fixed dt, no rendering. */
   walkRoute(route = ROUTE, dt = 1 / 60, maxTime = 400) {
     player.teleport(route[0].x, route[0].z, 0);

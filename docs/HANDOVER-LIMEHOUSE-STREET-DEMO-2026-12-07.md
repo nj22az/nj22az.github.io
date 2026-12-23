@@ -38,3 +38,8 @@
   - Slow-drifting Thames coal barge beyond the river stairs (`z ≈ 54`) with glowing red port lantern and cabin window.
   - Five pecking street pigeons near the horse trough and Coffee Rooms that bob and scatter-hop when the player steps close.
 - **Checks run:** 5 desktop headless Chromium WebGL captures (`renders-livedin/01..05`): `0` console/page errors, all elements grounded and framed cleanly. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone/Safari.
+
+**Update, 23 December 2026 (The Hound & Hen pub interior pass):**
+- **New module (`src/publife.js`, wired in `src/main.js`):** Activates when `hound-hen` set loads. Adds an animated crackling hearth fire inside the fireplace grate with flame tongues, rising sparks, and flickering orange light; a warm back-bar amber glow behind the `ALES`/`WINES` bottle shelves; a hand-lettered chalkboard tavern menu above the mantle; two flickering saucer candles; a landlord in apron behind the four beer pulls; and two regulars (window bench and hearth side).
+- **Quick jump (`GOTO` in `src/main.js`):** Updated `The Hound & Hen` jump to `(1.55, -7.25)` facing east toward the hearth fire, chalkboard menu, beer pulls, and doorway.
+- **Checks run:** 3 interior headless Chromium WebGL captures (`renders-pub-v2/01..03`): `0` console/page errors. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone/Safari.
