@@ -1,6 +1,6 @@
 // Featured characters on Limehouse Street:
-// - Lizzie (photoreal Ruta R05 web copy, assets/characters/lizzie.glb)
-// - Thuan (rigged candidate upper-face build, assets/characters/thuan.glb)
+// - Lizzie (rigged 1888 cabaret singer with native Walk animation, assets/characters/lizzie.glb)
+// - Thuan (rigged photoreal AfterTheRain web GLB with Idle/Walk, assets/characters/thuan.glb)
 // - Polly (rigged cabaret singer web copy with Idle animation, assets/characters/polly.glb)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -17,13 +17,19 @@ export const CHARACTER_SPECS = [
     x: 6.1,
     y: PAVE_Y,
     z: -4.15,
-    yaw: Math.PI / 2 + 0.16,
-    targetHeight: 1.66,
+    yaw: Math.PI / 2,
+    targetHeight: 1.70,
     lightColor: 0xffd7a8,
-    lightIntensity: 2.2,
+    lightIntensity: 2.6,
     lightOffset: [0.55, 2.05, 0.75],
-    breathe: true,
-    lookAtYawRange: [-0.28, 0.28],
+    animate: true,
+    patrol: [
+      { x: 6.1, z: -4.15, pause: 1.5, restYaw: Math.PI / 2 },
+      { x: 9.8, z: -4.15, pause: 1.5, restYaw: Math.PI / 2 },
+      { x: 12.6, z: -4.22, pause: 2.0, restYaw: -Math.PI / 2 },
+      { x: 9.2, z: -4.15, pause: 1.0, restYaw: -Math.PI / 2 },
+    ],
+    walkSpeed: 0.92,
   },
   {
     id: 'thuan',
@@ -86,6 +92,8 @@ function tuneMaterials(root, id) {
       } else if (id === 'lizzie' && mn.includes('catchlight')) {
         mat.emissive = new THREE.Color(0xfff4df);
         mat.emissiveIntensity = 1.2;
+      } else if (id === 'lizzie') {
+        mat.roughness = Math.min(mat.roughness ?? 0.75, 0.8);
       } else if (id === 'polly') {
         mat.roughness = Math.min(mat.roughness ?? 0.75, 0.8);
       } else if (id === 'thuan') {

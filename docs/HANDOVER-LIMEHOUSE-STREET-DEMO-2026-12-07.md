@@ -66,3 +66,8 @@
   - Upgraded The Hound & Hen chalkboard menu (`768×576`) with dusty slate grain, bevelled oak frame, inner chalk border, and italic subtitle (`Fine Ales, Spirits & Hot Suppers`).
   - *Nano Banana note:* All 4 parallel `image-generator` (`gemini-nano-banana-3`) calls returned HTTP `503 UNAVAILABLE` (server capacity exhausted) and were not retried per policy; upgraded procedural canvas textures shipped instead.
 - **Checks run:** Headless Chromium WebGL (`renders-signs-anim/01..03`): `0` errors; confirmed `thuan` actively walking (`x: 3.22, walking: true, walkBlend: 1`). Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone/Safari.
+
+**Update, 23 December 2026 (animated 1888 Lizzie):**
+- **Replaced unrigged photoreal Ruta R05 (`lizzie.glb`, `16.22 MB`, static ~550k tris)** with web-optimised rigged **`lizzie_walking.glb`** (`7.87 MB`, `93k` tris, `4096px` PNGs downscaled to `1024px` JPEG, native walk cycle preserved).
+- **Live stroll (`src/characters.js`, `src/layout.js`):** Lizzie now walks smoothly along the north pavement past the Coffee & Dining Rooms (`x: 6.1 → 9.8 → 12.6 → 9.2`, clear of Thuan's patrol) with her `Inspect Lizzie` POI following her live position.
+- **Checks run:** Headless Chromium WebGL (`renders-lizzie-walk/01-lizzie-closeup.png`): `0` errors, all 3 cast characters rigged and animated (`lizzie`, `thuan`, `polly`), confirmed Lizzie mid-stride at `x: 7.57`. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone/Safari.
