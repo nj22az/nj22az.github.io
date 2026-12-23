@@ -131,9 +131,9 @@ function tuneMaterials(root, id) {
         } else if (mn.includes('soft peach')) {
           mat.map = null;
           mat.vertexColors = false;
-          mat.color.setHex(0xdcb096);
+          mat.color.setHex(0xc69278);
           mat.emissive.setHex(0x000000);
-          mat.roughness = 0.56;
+          mat.roughness = 0.54;
         } else if (mn.includes('stocking')) {
           mat.color.setHex(0x16161d);
           mat.roughness = 0.78;
@@ -198,7 +198,7 @@ function tuneMaterials(root, id) {
           mat.emissiveMap = null;
           mat.emissive.setHex(0x000000);
           mat.emissiveIntensity = 0;
-          mat.color.setHex(0xf2dfd3);
+          mat.color.setHex(0xfff5ee);
           mat.roughness = 0.52;
         } else if (on.includes('reflection') || mn.includes('reflection')) {
           obj.visible = false;
