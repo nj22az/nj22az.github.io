@@ -4,6 +4,7 @@
 // - Polly (rigged cabaret singer web copy with Idle animation, assets/characters/polly.glb)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { PAVE_Y } from './layout.js';
 
 const BASE = new URL('../assets/characters/', import.meta.url);
@@ -78,14 +79,14 @@ function tuneMaterials(root, id) {
       } else if (id === 'polly') {
         mat.roughness = Math.min(mat.roughness ?? 0.75, 0.8);
       } else if (id === 'thuan') {
-        if (mn.includes('facepaint')) {
-          obj.visible = false;
-        } else if (mn.includes('brow') || mn.includes('eyes') || mn.includes('mouth')) {
-          mat.transparent = true;
-          mat.alphaTest = 0.45;
-          mat.depthWrite = false;
+        if (mn.includes('iris')) {
+          mat.roughness = 0.18;
+        } else if (mn.includes('sclera')) {
+          mat.roughness = 0.2;
+        } else if (mn.includes('catchlight')) {
+          mat.emissive = new THREE.Color(0xfff4df);
+          mat.emissiveIntensity = 1.2;
         }
-        mat.roughness = 0.68;
       }
       mat.needsUpdate = true;
     }
@@ -113,6 +114,7 @@ function groundAndScale(root, targetHeight) {
 /** Load Lizzie and Polly asynchronously so the street boots immediately even if a file is missing. */
 export function loadCharacters(scene, { lowfx = false } = {}) {
   const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
   const group = new THREE.Group();
   group.name = 'characters';
   scene.add(group);
