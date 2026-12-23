@@ -124,3 +124,8 @@
   - Mounted the framed `THE HOUND & HEN` Nano Banana fascia board inside gold rules with three curved swan-neck enamel sign-lamps, plus a tall portrait double-sided swinging hanging pub sign featuring a new Nano Banana antique oil painting of a Victorian hound & hen by the misty Thames docks (`hound-hen-hanging.jpg`).
   - Filtered out `street_bounce` from `hound-hen.lights.json` in `src/sets.js` to eliminate the bright white pavement specular hotspot outside the leaded window.
 - **Checks run:** 2-angle desktop headless Chromium WebGL verification (`renders-hound-hen-exterior/01..02`): `0` errors; confirmed clean architectural trim, hanging sign, and doorway clearance. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone or Safari.
+
+**Update, 23 December 2026 (Volumetric fog & gaslamp light-shaft upgrade):**
+- **3D spatial mist & warm gaslight scatter (`src/atmosphere.js`):** Upgraded the global height-fog shader with subtle 3D spatial mist wisps and low-altitude warm amber gaslight in-scattering (fading to cool Thames indigo-slate above rooflines); lowered billboard fog-card opacity (`0.078` → `0.044`) so street mist reads smoothly with zero card edges.
+- **Volumetric-style gaslamp light shafts (`lampHalos()`):** Added soft `FrontSide` Fresnel-faded additive light cones beneath street gaslamps (`pow(ndv, 3.2)` edge rolloff) so lamps cast velvety beams through the fog.
+- **Checks run:** 3-angle desktop headless Chromium WebGL verification (`renders-fog-v2/01..03`): `0` errors; refined close-range cone Fresnel rolloff after inspecting `03-dockside-fog.png`. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone or Safari.

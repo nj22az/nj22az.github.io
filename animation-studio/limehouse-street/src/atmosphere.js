@@ -13,7 +13,7 @@ export const FOG_COLOR = new THREE.Color(0x161d28);
 // Height fog: dense river mist that lies in the street (knee to first-floor height) and thins above,
 // so rooflines, chimney pots and the church tower read as silhouettes against the sky glow.
 // Replaces three.js's FogExp2 maths globally (all built-in materials, including the film-set atlas).
-export const HEIGHT_FOG = { density: 0.026, floor: 0.0, falloff: 3.6, haze: 0.0065 };
+export const HEIGHT_FOG = { density: 0.025, floor: 0.0, falloff: 3.8, haze: 0.0055 };
 function installHeightFog() {
   if (THREE.ShaderChunk.__lhHeightFog) return;
   THREE.ShaderChunk.__lhHeightFog = true;
@@ -28,8 +28,14 @@ function installHeightFog() {
     float lhH1 = max(vFogWorld.y - ${HEIGHT_FOG.floor.toFixed(2)}, 0.0);
     float lhDh = lhH1 - lhH0;
     float lhAvg = abs(lhDh) > 0.05 ? (exp(-lhH0 / lhF) - exp(-lhH1 / lhF)) * lhF / lhDh : exp(-lhH0 / lhF);
-    float fogFactor = 1.0 - exp(-(fogDensity * lhAvg + ${HEIGHT_FOG.haze.toFixed(4)}) * lhDist);
-    vec3 lhFar = mix(fogColor, vec3(0.055, 0.075, 0.105), smoothstep(18.0, 70.0, lhDist));
+    // Subtle 3D spatial mist wisps so the river fog breathes organically down the street
+    float lhWisp = 0.86 + 0.14 * sin(vFogWorld.x * 0.13 + vFogWorld.z * 0.09) * cos(vFogWorld.z * 0.19 - vFogWorld.y * 0.35);
+    float fogFactor = 1.0 - exp(-(fogDensity * lhAvg * lhWisp + ${HEIGHT_FOG.haze.toFixed(4)}) * lhDist);
+    // Warm gaslit amber in-scattering low in the street, cooling to deep Thames indigo-slate above roofs
+    float lhLow = exp(-lhH1 * 0.32) * smoothstep(4.0, 26.0, lhDist);
+    vec3 lhCool = mix(fogColor, vec3(0.052, 0.070, 0.102), smoothstep(18.0, 72.0, lhDist));
+    vec3 lhWarm = vec3(0.185, 0.138, 0.092);
+    vec3 lhFar = mix(lhCool, lhWarm, lhLow * 0.42);
   #else
     float fogFactor = smoothstep(fogNear, fogFar, vFogDepth);
     vec3 lhFar = fogColor;
@@ -150,7 +156,7 @@ export function fogCards(scene, tex, lightSources, count = 320) {
   const mat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { map: { value: tex }, time: { value: 0 }, fogColor: { value: FOG_COLOR }, opacity: { value: 0.078 } },
+    uniforms: { map: { value: tex }, time: { value: 0 }, fogColor: { value: FOG_COLOR }, opacity: { value: 0.044 } },
     vertexShader: /* glsl */ `
       attribute vec4 iData; // x,z offset handled by instanceMatrix; data: scale, phase, drift, alpha
       attribute vec3 iTint;
@@ -224,13 +230,51 @@ export function fogCards(scene, tex, lightSources, count = 320) {
 
 export function lampHalos(scene, tex, sources) {
   const g = new THREE.Group();
-  const mat = new THREE.SpriteMaterial({ map: tex, color: 0xffc080, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55, fog: false });
+  const mat = new THREE.SpriteMaterial({ map: tex, color: 0xffc080, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.52, fog: false });
+  // Volumetric-style gaslamp light shafts (Fresnel + vertical + distance fade, super cheap GPU cost)
+  const coneGeo = new THREE.ConeGeometry(2.15, 3.6, 18, 1, true);
+  coneGeo.translate(0, -1.8, 0);
+  const coneMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.FrontSide,
+    blending: THREE.AdditiveBlending,
+    fog: false,
+    uniforms: { uColor: { value: new THREE.Color(0xffb866) } },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv; varying vec3 vNormalV; varying vec3 vViewDir; varying float vDist;
+      void main() {
+        vUv = uv;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vNormalV = normalize(normalMatrix * normal);
+        vViewDir = normalize(-mv.xyz);
+        vDist = -mv.z;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      varying vec2 vUv; varying vec3 vNormalV; varying vec3 vViewDir; varying float vDist;
+      void main() {
+        float ndv = clamp(dot(normalize(vNormalV), normalize(vViewDir)), 0.0, 1.0);
+        float fres = pow(ndv, 3.2);
+        float vFade = smoothstep(0.0, 0.72, vUv.y) * smoothstep(1.0, 0.84, vUv.y);
+        float dFade = smoothstep(2.0, 5.5, vDist) * (1.0 - smoothstep(32.0, 56.0, vDist));
+        float a = fres * vFade * dFade * 0.085;
+        gl_FragColor = vec4(uColor, a);
+        #include <colorspace_fragment>
+      }`,
+  });
   for (const s of sources) {
     if (s.kind !== 'lamp') continue;
     const sp = new THREE.Sprite(mat);
     sp.position.set(s.x, s.y, s.z);
-    sp.scale.setScalar(2.4);
+    sp.scale.setScalar(2.2);
     g.add(sp);
+    if (s.y > 2.6) {
+      const cone = new THREE.Mesh(coneGeo, coneMat);
+      cone.position.set(s.x, s.y - 0.05, s.z);
+      g.add(cone);
+    }
   }
   g.name = 'halos';
   scene.add(g);
