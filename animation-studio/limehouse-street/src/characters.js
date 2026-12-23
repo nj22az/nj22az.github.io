@@ -1,5 +1,5 @@
 // Featured characters on Limehouse Street:
-// - Lizzie (rigged 1888 cabaret singer with native Walk animation, assets/characters/lizzie.glb)
+// - Ruta in the 1888 Lizzie dress (rigged R07 web export with Chorus animation, assets/characters/lizzie.glb)
 // - Thuan (rigged photoreal AfterTheRain web GLB with Idle/Walk, assets/characters/thuan.glb)
 // - Polly (rigged cabaret singer web copy with Idle animation, assets/characters/polly.glb)
 import * as THREE from 'three';
@@ -12,24 +12,17 @@ const BASE = new URL('../assets/characters/', import.meta.url);
 export const CHARACTER_SPECS = [
   {
     id: 'lizzie',
-    name: 'Lizzie',
+    name: 'Ruta',
     file: 'lizzie.glb',
-    x: 6.1,
+    x: 6.2,
     y: PAVE_Y,
     z: -4.15,
-    yaw: Math.PI / 2,
-    targetHeight: 1.70,
+    yaw: 0.18,
+    targetHeight: 1.68,
     lightColor: 0xffd7a8,
-    lightIntensity: 2.6,
-    lightOffset: [0.55, 2.05, 0.75],
+    lightIntensity: 0.78,
+    lightOffset: [0.55, 1.95, 1.2],
     animate: true,
-    patrol: [
-      { x: 6.1, z: -4.15, pause: 1.5, restYaw: Math.PI / 2 },
-      { x: 9.8, z: -4.15, pause: 1.5, restYaw: Math.PI / 2 },
-      { x: 12.6, z: -4.22, pause: 2.0, restYaw: -Math.PI / 2 },
-      { x: 9.2, z: -4.15, pause: 1.0, restYaw: -Math.PI / 2 },
-    ],
-    walkSpeed: 0.92,
   },
   {
     id: 'thuan',
@@ -93,7 +86,40 @@ function tuneMaterials(root, id) {
         mat.emissive = new THREE.Color(0xfff4df);
         mat.emissiveIntensity = 1.2;
       } else if (id === 'lizzie') {
-        mat.roughness = Math.min(mat.roughness ?? 0.75, 0.8);
+        const on = (obj.name || '').toLowerCase();
+        if (mn.includes('hair') || mn.includes('blonde')) {
+          mat.side = THREE.DoubleSide;
+          mat.roughness = 0.58;
+        } else if (mn.includes('soft peach')) {
+          // Drop grey exported skin map/vertexColors so shoulders/arms match warm peach face
+          mat.map = null;
+          mat.vertexColors = false;
+          mat.color.setHex(0xe2b59c);
+          mat.emissive.setHex(0x000000);
+          mat.roughness = 0.58;
+        } else if (mn.includes('silk jacquard')) {
+          mat.color.setHex(0x161926);
+          mat.roughness = 0.45;
+          mat.metalness = 0.12;
+        } else if (mn.includes('fitted stretch velvet')) {
+          mat.side = THREE.DoubleSide;
+          mat.color.setHex(0x121218);
+          mat.roughness = 0.72;
+        } else if (on.includes('iris') || mn.includes('iris')) {
+          mat.color.setHex(0x3a5d7d);
+          mat.vertexColors = false;
+          mat.roughness = 0.18;
+          mat.transparent = false;
+        } else if (on.includes('globe') || mn.includes('sclera')) {
+          mat.color.setHex(0xebe6e0);
+          mat.roughness = 0.22;
+          mat.transparent = false;
+        } else if (on.includes('reflection') || mn.includes('reflection')) {
+          obj.visible = false;
+        } else if (on.includes('catchlight') || mn.includes('catchlight')) {
+          mat.emissive = new THREE.Color(0xfff4df);
+          mat.emissiveIntensity = 0.35;
+        }
       } else if (id === 'polly') {
         mat.roughness = Math.min(mat.roughness ?? 0.75, 0.8);
       } else if (id === 'thuan') {
