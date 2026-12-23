@@ -1,5 +1,6 @@
 // Featured characters on Limehouse Street:
 // - Lizzie (photoreal Ruta R05 web copy, assets/characters/lizzie.glb)
+// - Thuan (rigged candidate upper-face build, assets/characters/thuan.glb)
 // - Polly (rigged cabaret singer web copy with Idle animation, assets/characters/polly.glb)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -21,6 +22,20 @@ export const CHARACTER_SPECS = [
     lightIntensity: 2.2,
     lightOffset: [0.55, 2.05, 0.75],
     breathe: true,
+  },
+  {
+    id: 'thuan',
+    name: 'Thuan',
+    file: 'thuan.glb',
+    x: 4.55,
+    y: PAVE_Y,
+    z: -4.15,
+    yaw: 0.42,
+    targetHeight: 1.72,
+    lightColor: 0xffd7a8,
+    lightIntensity: 2.0,
+    lightOffset: [0.45, 2.05, 0.75],
+    animate: true,
   },
   {
     id: 'polly',
@@ -62,6 +77,15 @@ function tuneMaterials(root, id) {
         mat.emissiveIntensity = 1.2;
       } else if (id === 'polly') {
         mat.roughness = Math.min(mat.roughness ?? 0.75, 0.8);
+      } else if (id === 'thuan') {
+        if (mn.includes('facepaint')) {
+          obj.visible = false;
+        } else if (mn.includes('brow') || mn.includes('eyes') || mn.includes('mouth')) {
+          mat.transparent = true;
+          mat.alphaTest = 0.45;
+          mat.depthWrite = false;
+        }
+        mat.roughness = 0.68;
       }
       mat.needsUpdate = true;
     }

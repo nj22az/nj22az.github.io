@@ -98,7 +98,19 @@ export async function loadSets(scene, opts = {}) {
           const geo = o.geometry;
           if (geo.attributes.color) { geo.setAttribute('cellData', geo.attributes.color); geo.deleteAttribute('color'); }
           const mats = Array.isArray(o.material) ? o.material : [o.material];
-          for (const m of mats) prepMaterial(m, atlas, opts);
+          // Remove bright red/blue/orange party bunting emitters baked into street-south detail
+          if (s.id === 'street-south' && mats.some((m) => /^EMIT_warm_[4-8]$/.test(m?.name || ''))) {
+            o.visible = false;
+            o.userData.hidden = true;
+            return;
+          }
+          for (const m of mats) {
+            prepMaterial(m, atlas, opts);
+            // Soften Concert Room transom hot-emit bloom so signage stays legible
+            if (s.id === 'street-south' && /^EMIT_hot_[13]$/.test(m?.name || '') && m.emissiveIntensity > 1.8) {
+              m.emissiveIntensity = 1.8;
+            }
+          }
           o.castShadow = !!opts.shadows && g === 'shell';
           o.receiveShadow = !!opts.shadows;
           o.matrixAutoUpdate = false;
@@ -107,7 +119,7 @@ export async function loadSets(scene, opts = {}) {
         root.updateMatrixWorld(true);
         // per-mesh bounds for distance culling (fog hides far geometry anyway)
         root.traverse((o) => {
-          if (!o.isMesh) return;
+          if (!o.isMesh || o.userData.hidden) return;
           o.geometry.computeBoundingSphere();
           const bs = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);
           meshes.push({ o, c: bs.center, r: bs.radius });

@@ -265,43 +265,8 @@ export function populate(scene, world, built, { lowfx = false } = {}) {
   const live = new THREE.Group(); live.name = 'life'; scene.add(live);
   const yAt = (x, z) => world.heightAt(x, z) ?? 0;
   const statics = [];
-  const place = (f, x, z, yaw, pose, solid = true) => {
-    f.position.set(x, yAt(x, z), z); f.rotation.y = yaw; poseFigure(f, pose); live.add(f);
-    if (solid && world.penetration(x, z, 0.22) === 0) world.addSolid(x - 0.2, z - 0.2, x + 0.2, z + 0.2, 'figure');
-    statics.push(f);
-    return f;
-  };
-  // yaw follows atan2(dx, dz): 0 faces south (+z), PI faces north, PI/2 east, -PI/2 west
-  // the lamplighter at his lamp in front of the music hall, pole raised to the burner
-  const ll = place(makeFigure('man', { hat: 'cap', coat: mats().coatBrown }), -25.55, 4.3, 0.75, 'reach');
-  const pole = mesh(new THREE.CylinderGeometry(0.014, 0.018, 2.5, 6), mats().pole, 0.24, 2.55, 0.18);
-  pole.rotation.x = -0.32; pole.rotation.z = -0.1; ll.add(pole);
-  // two neighbours talking under the lamp outside the patched shopfronts
-  place(makeFigure('woman'), 19.35, 4.35, Math.PI / 2 + 0.25, 'basket');
-  place(makeFigure('man', { hat: 'bowler', coat: mats().coatGrey }), 20.45, 4.3, -Math.PI / 2 - 0.2, 'talk');
-  // a man leaning on the west corner of the pub front (clear of Lizzie)
-  place(makeFigure('man', { hat: 'cap' }), -0.8, -5.12, 0.15, 'lean');
-  // a woman with her basket at the fishmonger's slab
-  place(makeFigure('woman'), 16.3, 4.55, 0.0, 'basket');
-  // a sailor watching the river from the top of the stairs
-  place(makeFigure('man', { hat: 'cap', coat: mats().cape }), 34.25, 40.4, 0.15, 'hands-back');
-  // a drunk asleep against the bonded warehouse
-  place(makeFigure('man', { hat: 'bowler', coat: mats().coatBrown }), -50.6, -5.12, 0.0, 'sit-slump');
-  // a child sitting on the kerb
-  place(makeFigure('child', { hat: 'cap', scale: 0.68 }), -11.2, -3.98, 0.0, 'sit');
-  // a woman in a doorway on the dockside
-  place(makeFigure('woman'), 58.2, 24.6, 0.0, 'look-down');
-
-  // walkers
   const walkers = [];
-  const pc = makeFigure('constable'); live.add(pc); poseFigure(pc, 'hands-back');
-  walkers.push(new Walker(pc, [[-15, -4.45], [5.6, -4.45], [6.3, -3.95], [7.4, -3.95], [8.1, -4.35], [38, -4.35]], { speed: 0.95, pauses: { 0: 6, 5: 7, 2: 2 } }));
-  const nw = makeFigure('man', { hat: 'topper' }); live.add(nw);
-  walkers.push(new Walker(nw, [[-3.25, -15.5], [-3.25, -6.2], [-2.6, -3.0], [1.8, 3.9], [12.8, 3.85], [15.0, 3.75], [18.2, 3.7], [21.8, 3.7], [29.6, 4.0], [33.0, 6.5], [33.0, 21.5]], { speed: 1.25, pingpong: false, hideAt: true }));
-  if (!lowfx) {
-    const ww = makeFigure('woman'); live.add(ww);
-    walkers.push(new Walker(ww, [[-44, 4.3], [-36, 4.35], [-26.4, 3.75], [-24.4, 3.75], [-17.8, 3.45], [-14.4, 3.45], [-9, 4.3]], { speed: 0.85, pauses: { 0: 9, 6: 9 } }));
-  }
+  // Placeholder wooden-doll street figures removed in favour of cast characters (Thuan, Lizzie/Ruta, Polly).
 
   // animals
   const cat = makeCat(); cat.position.set(-16.55, yAt(-16.55, -5.32), -5.32); cat.rotation.y = 0.3; live.add(cat);

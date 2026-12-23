@@ -108,6 +108,8 @@ export const POIS = [
     text: 'Hand post-crane on the warehouse apron, from the dockside set. Barge alongside the campshed.' },
   { id: 'lizzie', desc: 'Lizzie pauses under the gaslamp outside the Hound & Hen, taking the evening air before the room fills.', name: 'Lizzie', x: 6.1, z: -4.15, y: 1.5, r: 2.2, kind: 'inspect', status: 'proposal',
     text: 'Featured photoreal character (Ruta R05, web-optimised with intact subsampled hair strips and original face/eye meshes) placed in Limehouse as Lizzie.' },
+  { id: 'thuan', desc: 'Thuan stands beside Lizzie beneath the Hound & Hen gaslamp, watching the fog roll east toward the church.', name: 'Thuan', x: 4.55, z: -4.15, y: 1.5, r: 2.2, kind: 'inspect', status: 'proposal',
+    text: 'Featured character (rigged Thuan upper-face build, 1.87 MB, 26.8k tris) placed outside the Hound & Hen alongside Lizzie.' },
   { id: 'polly', desc: 'Polly waits outside the Concert Room in her crimson stage dress, listening for the band to strike up.', name: 'Polly', x: -2.6, z: 4.15, y: 1.5, r: 2.2, kind: 'inspect', status: 'proposal',
     text: 'Featured cabaret singer character (rigged Idle animation preserved, textures downscaled to 1024px JPEG for web delivery).' },
 ];

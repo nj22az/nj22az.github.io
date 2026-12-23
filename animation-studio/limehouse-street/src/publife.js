@@ -5,7 +5,6 @@
 // - Table candles in brass saucers, amber pint glasses & warm bar back-glow
 // - Hand-lettered chalkboard tavern menu above the fireplace wall
 import * as THREE from 'three';
-import { makeFigure, poseFigure } from './life.js';
 
 function makeMenuTexture() {
   const c = document.createElement('canvas');
@@ -177,32 +176,7 @@ export function populatePub(scene, { lowfx = false, hasPubSet = true } = {}) {
     addCandle(g, 4.38, 1.24, -6.72, lowfx),
   ];
 
-  // Landlord behind the bar counter (white apron over dark waistcoat)
-  const landlord = makeFigure('man', { hat: 'cap' });
-  landlord.position.set(2.45, 0.04, -10.15);
-  landlord.rotation.y = 0.08;
-  poseFigure(landlord, 'talk');
-  const apron = new THREE.Mesh(
-    new THREE.BoxGeometry(0.30, 0.56, 0.03),
-    new THREE.MeshStandardMaterial({ color: 0xcbc2b0, roughness: 0.9 }),
-  );
-  apron.position.set(0, 0.96, 0.215);
-  landlord.add(apron);
-  g.add(landlord);
-
-  // Regular seated on the bench beneath the leaded window looking out onto Limehouse
-  const regular1 = makeFigure('man', { hat: 'bowler' });
-  regular1.position.set(-0.35, 0.04, -6.32);
-  regular1.rotation.y = Math.PI / 2 + 0.18;
-  poseFigure(regular1, 'sit');
-  g.add(regular1);
-
-  // Second regular seated near the warm bar end facing the fireplace
-  const regular2 = makeFigure('woman');
-  regular2.position.set(3.25, 0.04, -6.58);
-  regular2.rotation.y = Math.PI / 2 + 0.35;
-  poseFigure(regular2, 'sit');
-  g.add(regular2);
+  // Placeholder wooden-doll pub figures removed in favour of cast characters.
 
   function update(dt, time, player) {
     // Distance culling for pub interior lights when walking far down Limehouse Street
@@ -236,11 +210,6 @@ export function populatePub(scene, { lowfx = false, hasPubSet = true } = {}) {
       }
     }
 
-    // Gentle living idle sway for the landlord behind the bar
-    landlord.rotation.y = 0.08 + Math.sin(time * 0.6) * 0.12;
-    if (landlord.userData?.armR) {
-      landlord.userData.armR.rotation.x = -0.55 + Math.sin(time * 1.4) * 0.08;
-    }
   }
 
   return { group: g, update };
