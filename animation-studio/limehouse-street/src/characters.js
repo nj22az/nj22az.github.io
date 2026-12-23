@@ -1,12 +1,14 @@
 // Featured characters on Limehouse Street:
-// - Lizzie (photoreal 1888 cast build exported from Ruta-Lizzie-R07.blend with Chorus animation, assets/characters/lizzie.glb)
+// - Lizzie (1888 performer, with the R02 temple groom and opera gloves)
 // - Thuan (rigged photoreal AfterTheRain web GLB with Idle/Walk, assets/characters/thuan.glb)
 // - Polly (rigged cabaret singer web copy with Idle animation, assets/characters/polly.glb)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { PAVE_Y } from './layout.js';
-import { attachLizzieHair } from './lizzie-spring.mjs';
+import { attachLizzieHair } from './lizzie-spring.mjs?v=lizzie-temple-r02';
+
+import { applyBodySkin } from './body-skin.mjs';
 
 const BASE = new URL('../assets/characters/', import.meta.url);
 
@@ -14,7 +16,7 @@ export const CHARACTER_SPECS = [
   {
     id: 'lizzie',
     name: 'Lizzie',
-    file: 'lizzie-street-l02.glb',
+    file: 'lizzie-temple-r02.glb',
     x: 6.2,
     y: PAVE_Y,
     z: -4.15,
@@ -121,6 +123,7 @@ function tuneMaterials(root, id) {
       // Keep eyes bright and skin gently warm in gaslight
       const mn = (mat.name || '').toLowerCase();
       if (id === 'lizzie') {
+        if (mn.startsWith('c10 ')) continue; // Authored face, eyes and hair materials.
         const on = (obj.name || '').toLowerCase();
         if (mn.includes('hair') || mn.includes('blonde')) {
           mat.side = THREE.DoubleSide;
@@ -134,6 +137,7 @@ function tuneMaterials(root, id) {
           mat.color.setHex(0xc69278);
           mat.emissive.setHex(0x000000);
           mat.roughness = 0.54;
+          if (!new URLSearchParams(location.search).has('original-skin')) applyBodySkin(mat, 'lizzie');
         } else if (mn.includes('stocking')) {
           mat.color.setHex(0x16161d);
           mat.roughness = 0.78;
@@ -336,8 +340,9 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
         const url = new URL(spec.file, BASE).href;
         const gltf = await loader.loadAsync(url).catch((error) => {
           if (spec.id !== 'lizzie') throw error;
-          console.warn('Lizzie L02 unavailable. Loading the retained R07 model.', error);
-          return loader.loadAsync(new URL('lizzie.glb', BASE).href);
+          console.warn('Updated Lizzie unavailable. Loading the last published asset.', error);
+          return loader.loadAsync(new URL('lizzie-street-l02.glb', BASE).href)
+            .catch(() => loader.loadAsync(new URL('lizzie.glb', BASE).href));
         });
         const holder = new THREE.Group();
         holder.name = 'character:' + spec.id;

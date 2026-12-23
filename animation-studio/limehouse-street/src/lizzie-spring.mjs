@@ -1,6 +1,6 @@
 export function attachLizzieHair(T,root){
  let mesh;root.traverse(o=>{if(o.isSkinnedMesh&&o.material?.name==='WheatBlondeHair')mesh=o});
- if(!mesh||mesh.geometry.attributes.position.count!==16650)return null; // preserved legacy fallback
+ if(!mesh||![16650,18960].includes(mesh.geometry.attributes.position.count))return null; // preserved legacy fallback
  const head=mesh.skeleton.bones[44],geo=mesh.geometry,orig=geo.attributes.position;
  if(head.name!=='Head'||orig.array.constructor!==Float32Array||geo.userData.lizzieSpring)throw Error('Lizzie needs a unique skinned geometry');
  const xyz=new Float32Array(3*orig.count),w=[],mm=1000;
