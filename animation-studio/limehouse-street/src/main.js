@@ -80,6 +80,12 @@ const propReport = await loadProps(scene, loadedIds).catch((e) => ({ loaded: [],
 // ---------------------------------------------------------------- UI
 const ui = {
   prompt: document.getElementById('prompt'),
+  reticle: document.getElementById('reticle'),
+  lookPill: document.getElementById('look-pill'),
+  lookTitle: document.getElementById('look-title'),
+  lookSub: document.getElementById('look-sub'),
+  crosshairLayer: document.getElementById('crosshair-layer'),
+  thumbstick: document.getElementById('thumbstick'),
   panel: document.getElementById('inspect'),
   panelTitle: document.getElementById('inspect-title'),
   panelBody: document.getElementById('inspect-body'),
@@ -89,7 +95,11 @@ const ui = {
   help: document.getElementById('help'),
   map: document.getElementById('minimap'),
   place: document.getElementById('place'),
+  lblSound: document.getElementById('lbl-sound'),
+  lblCam: document.getElementById('lbl-cam'),
+  btnLens: document.getElementById('btn-lens'),
 };
+if (window.innerWidth <= 640) ui.map.hidden = true;
 let lens = 0.0;
 let current = null;
 
@@ -128,11 +138,20 @@ function closePanel() { ui.panel.hidden = true; }
 
 const hooks = {
   inspect,
-  toggleCam: () => { player.mode = player.mode === 'first' ? 'third' : 'first'; document.body.dataset.cam = player.mode; player.camSmooth.set(0, 0, 0); },
+  isModalOpen: () => !ui.panel.hidden || !ui.help.hidden,
+  toggleCam: () => {
+    player.mode = player.mode === 'first' ? 'third' : 'first';
+    document.body.dataset.cam = player.mode;
+    if (ui.lblCam) ui.lblCam.textContent = player.mode === 'first' ? '1st' : '3rd';
+    player.camSmooth.set(0, 0, 0);
+  },
   reset: () => { player.reset(); closePanel(); },
   toggleMap: () => { ui.map.hidden = !ui.map.hidden; },
   toggleHelp: () => { ui.help.hidden = !ui.help.hidden; },
-  toggleLens: () => { lens = lens > 0 ? 0 : 0.9; },
+  toggleLens: () => {
+    lens = lens > 0 ? 0 : 0.9;
+    ui.btnLens?.setAttribute('aria-pressed', String(lens > 0));
+  },
   close: () => { closePanel(); ui.help.hidden = true; },
   toggleSound: () => {
     if (!sound.ctx) { sound.enabled = true; sound.unlock(); }
@@ -145,19 +164,19 @@ const soundHint = document.getElementById('sound-hint');
 function syncSoundUI() {
   const on = sound.enabled && !!sound.ctx;
   soundBtn?.setAttribute('aria-pressed', String(on));
-  if (soundBtn) soundBtn.textContent = on ? 'Sound on' : 'Sound';
+  if (ui.lblSound) ui.lblSound.textContent = on ? 'Sound on' : 'Sound';
   if (soundHint) soundHint.hidden = on || !sound.enabled;
 }
 // first gesture starts the soundscape (unless the visitor turned it off)
 const wake = (e) => {
-  if (e.target?.id === 'btn-sound' || (e.key && e.key.toLowerCase() === 'n')) return;
+  if (e.target?.closest?.('#btn-sound') || (e.key && e.key.toLowerCase() === 'n')) return;
   if (sound.enabled) { sound.unlock(); syncSoundUI(); }
 };
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, wake, { passive: true });
 window.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'n' && !e.repeat) hooks.toggleSound(); });
 const input = new Input(canvas, player, hooks);
 
-for (const [id, fn] of Object.entries({ 'btn-inspect': hooks.inspect, 'btn-cam': hooks.toggleCam, 'btn-reset': hooks.reset, 'btn-map': hooks.toggleMap, 'btn-help': hooks.toggleHelp, 'inspect-close': closePanel, 'help-close': hooks.toggleHelp, 'btn-lens': hooks.toggleLens, 'btn-sound': hooks.toggleSound })) {
+for (const [id, fn] of Object.entries({ 'btn-location': hooks.toggleHelp, 'btn-cam': hooks.toggleCam, 'btn-reset': hooks.reset, 'btn-map': hooks.toggleMap, 'btn-help': hooks.toggleHelp, 'inspect-close': closePanel, 'help-close': hooks.toggleHelp, 'btn-lens': hooks.toggleLens, 'btn-sound': hooks.toggleSound })) {
   document.getElementById(id)?.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
 }
 ui.prompt.addEventListener('click', inspect);
@@ -306,14 +325,24 @@ function render(dt = 0.016) {
   atmo.moon.position.set(player.body.x - 18, 30, player.body.z + 22);
   atmo.moon.target.position.set(player.body.x, 0, player.body.z);
   current = nearestInspect();
-  if (current && ui.panel.hidden) {
+  const modalOpen = !ui.panel.hidden || !ui.help.hidden;
+  if (ui.crosshairLayer) ui.crosshairLayer.hidden = modalOpen;
+  if (ui.thumbstick) ui.thumbstick.hidden = modalOpen;
+  if (current && !modalOpen) {
+    const cleanName = current.name.replace(/ \((film|street) set r0\d\)$/, '');
     ui.prompt.hidden = false;
-    ui.prompt.querySelector('span').textContent = current.name;
+    ui.prompt.querySelector('span').textContent = cleanName;
+    ui.reticle?.classList.add('focused');
+    if (ui.lookTitle) ui.lookTitle.textContent = cleanName;
+    if (ui.lookSub) ui.lookSub.textContent = (current.desc || '').slice(0, 74) + ((current.desc || '').length > 74 ? '…' : '');
+    ui.lookPill?.classList.add('visible');
   } else {
     ui.prompt.hidden = true;
+    ui.reticle?.classList.remove('focused');
+    ui.lookPill?.classList.remove('visible');
   }
-  ui.place.textContent = placeName();
-  drawMap();
+  ui.place.textContent = placeName().replace(/^Limehouse Street — /, '');
+  if (!ui.map.hidden) drawMap();
   composer.render(dt);
 }
 

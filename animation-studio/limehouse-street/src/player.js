@@ -1,4 +1,4 @@
-// Player: body state, input (keyboard, mouse drag, touch), first/third-person camera.
+// Player: body state, dual input (WASD + PointerLock/drag look + After the Rain frosted virtual thumbstick), first/third-person camera.
 import * as THREE from 'three';
 import { PLAYER } from './physics.js';
 
@@ -55,7 +55,6 @@ export class Player {
     const moved = Math.hypot(this.body.x - px, this.body.z - pz);
     this.speed = dt > 0 ? moved / dt : 0;
     this.bob += moved * 2.2;
-    // smooth the eye over the small steps (kerbs, thresholds)
     const targetEye = this.body.y + PLAYER.eye;
     this.eyeY += (targetEye - this.eyeY) * Math.min(1, dt * 10);
   }
@@ -70,7 +69,6 @@ export class Player {
       this.pawn.visible = false;
       return;
     }
-    // stable third person: orbit behind, collide against walls, damped
     this.pawn.visible = true;
     this.pawn.position.set(this.body.x, this.body.y, this.body.z);
     this.pawn.rotation.y = this.yaw;
@@ -85,7 +83,6 @@ export class Player {
     const cy = ty - Math.sin(pitch) * this.camDist * k + 0.25;
     const want = new THREE.Vector3(cx, cy, cz);
     if (this.camSmooth.lengthSq() === 0) this.camSmooth.copy(want);
-    // pull in instantly (never through walls), ease out slowly
     const wantD = Math.hypot(cx - tx, cz - tz), curD = Math.hypot(this.camSmooth.x - tx, this.camSmooth.z - tz);
     const a = wantD < curD ? 1 : Math.min(1, dt * 4);
     this.camSmooth.lerp(want, a);
@@ -94,40 +91,119 @@ export class Player {
   }
 }
 
-// ---------------------------------------------------------------- input
+// ---------------------------------------------------------------- After the Rain Dual Input System
 export class Input {
   constructor(el, player, hooks) {
     this.p = player;
     this.keys = new Set();
     this.hooks = hooks;
-    this.drag = null;
-    this.touchMove = null;
-    this.touchLook = null;
     this.joy = { x: 0, y: 0 };
+    this.stickPointerId = null;
+    this.lookPointerId = null;
+    this.lookStart = { x: 0, y: 0, t: 0, moved: false };
+    this.activePointers = new Map();
+
+    // Keyboard
     window.addEventListener('keydown', (e) => this.key(e, true));
     window.addEventListener('keyup', (e) => this.key(e, false));
     window.addEventListener('blur', () => this.keys.clear());
+
+    // Reveal frosted thumbstick on hybrid touch devices on first touch
+    window.addEventListener('touchstart', () => document.body.classList.add('has-touch'), { once: true, passive: true });
+
+    // Bottom-Left Frosted Virtual Thumbstick (pointer-captured, identical to After the Rain)
+    this.stick = document.getElementById('thumbstick');
+    this.knob = document.getElementById('thumbstick-knob');
+    if (this.stick && this.knob) {
+      this.stick.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        this.stickPointerId = e.pointerId;
+        this.stick.setPointerCapture(e.pointerId);
+        this.stick.classList.add('active');
+        this.updateStick(e);
+      });
+      this.stick.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== this.stickPointerId) return;
+        this.updateStick(e);
+      });
+      const releaseStick = (e) => {
+        if (e.pointerId !== this.stickPointerId) return;
+        this.stickPointerId = null;
+        this.joy.x = 0;
+        this.joy.y = 0;
+        this.knob.style.transform = 'translate(0px, 0px)';
+        this.stick.classList.remove('active');
+      };
+      this.stick.addEventListener('pointerup', releaseStick);
+      this.stick.addEventListener('pointercancel', releaseStick);
+    }
+
+    // Desktop double-click Pointer Lock (Escape exits cleanly)
+    el.addEventListener('dblclick', () => {
+      if (!this.hooks.isModalOpen?.()) el.requestPointerLock?.();
+    });
+    document.addEventListener('mousemove', (e) => {
+      if (document.pointerLockElement === el && !this.hooks.isModalOpen?.()) {
+        this.look(e.movementX * 0.72, e.movementY * 0.72);
+      }
+    });
+
+    // Unified Pointer Drag Look & Quick-Tap Inspect (works identically on mouse, trackpad, iPhone & iPad)
     el.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch') return;
-      this.drag = { x: e.clientX, y: e.clientY };
       el.setPointerCapture(e.pointerId);
+      this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.activePointers.size === 1 && this.lookPointerId === null) {
+        this.lookPointerId = e.pointerId;
+        this.lookStart = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+      }
     });
     el.addEventListener('pointermove', (e) => {
-      if (!this.drag || e.pointerType === 'touch') return;
-      this.look(e.clientX - this.drag.x, e.clientY - this.drag.y);
-      this.drag = { x: e.clientX, y: e.clientY };
+      const prev = this.activePointers.get(e.pointerId);
+      if (!prev) return;
+      const dx = e.clientX - prev.x;
+      const dy = e.clientY - prev.y;
+      prev.x = e.clientX;
+      prev.y = e.clientY;
+      if (e.pointerId === this.lookPointerId && document.pointerLockElement !== el) {
+        if (Math.hypot(e.clientX - this.lookStart.x, e.clientY - this.lookStart.y) > 9) {
+          this.lookStart.moved = true;
+        }
+        if (this.lookStart.moved && !this.hooks.isModalOpen?.()) {
+          const sens = e.pointerType === 'touch' ? 1.15 : 0.92;
+          this.look(dx * sens, dy * sens);
+        }
+      }
     });
-    el.addEventListener('pointerup', () => (this.drag = null));
+    const endPointer = (e) => {
+      this.activePointers.delete(e.pointerId);
+      if (e.pointerId === this.lookPointerId) {
+        if (!this.lookStart.moved && (performance.now() - this.lookStart.t) < 320 && !this.hooks.isModalOpen?.()) {
+          this.hooks.inspect();
+        }
+        this.lookPointerId = null;
+      }
+    };
+    el.addEventListener('pointerup', endPointer);
+    el.addEventListener('pointercancel', endPointer);
+
+    // Wheel adjusts third-person follow distance
     el.addEventListener('wheel', (e) => {
       this.p.camDist = THREE.MathUtils.clamp(this.p.camDist + Math.sign(e.deltaY) * 0.3, 1.8, 5);
     }, { passive: true });
-    // touch: left half = joystick, right half = look
-    el.addEventListener('touchstart', (e) => this.touch(e, 'start'), { passive: false });
-    el.addEventListener('touchmove', (e) => this.touch(e, 'move'), { passive: false });
-    el.addEventListener('touchend', (e) => this.touch(e, 'end'), { passive: false });
-    el.addEventListener('touchcancel', (e) => this.touch(e, 'end'), { passive: false });
-    this.stick = document.getElementById('stick');
-    this.knob = document.getElementById('knob');
+  }
+
+  updateStick(e) {
+    const rect = this.stick.getBoundingClientRect();
+    const cx = rect.left + rect.width * 0.5;
+    const cy = rect.top + rect.height * 0.5;
+    const maxR = rect.width * 0.36;
+    let dx = (e.clientX - cx) / maxR;
+    let dy = (e.clientY - cy) / maxR;
+    const mag = Math.hypot(dx, dy);
+    if (mag > 1) { dx /= mag; dy /= mag; }
+    this.joy.x = dx;
+    this.joy.y = dy; // down is +y, up is -y (inverted to forward in apply())
+    this.knob.style.transform = `translate(${dx * maxR}px, ${dy * maxR}px)`;
   }
 
   key(e, down) {
@@ -153,50 +229,6 @@ export class Input {
     this.p.pitch = THREE.MathUtils.clamp(this.p.pitch - dy * 0.0036, -1.2, 1.1);
   }
 
-  touch(e, phase) {
-    e.preventDefault();
-    const w = window.innerWidth;
-    for (const t of e.changedTouches) {
-      if (phase === 'start') {
-        if (t.clientX < w * 0.45 && !this.touchMove) {
-          this.touchMove = { id: t.identifier, ox: t.clientX, oy: t.clientY };
-          this.showStick(t.clientX, t.clientY);
-        } else if (!this.touchLook) {
-          this.touchLook = { id: t.identifier, x: t.clientX, y: t.clientY };
-        }
-      } else if (phase === 'move') {
-        if (this.touchMove && t.identifier === this.touchMove.id) {
-          const R = 56;
-          let dx = t.clientX - this.touchMove.ox, dy = t.clientY - this.touchMove.oy;
-          const d = Math.hypot(dx, dy);
-          if (d > R) { dx *= R / d; dy *= R / d; }
-          this.joy = { x: dx / R, y: dy / R };
-          if (this.knob) this.knob.style.transform = `translate(${dx}px, ${dy}px)`;
-        } else if (this.touchLook && t.identifier === this.touchLook.id) {
-          this.look((t.clientX - this.touchLook.x) * 1.3, (t.clientY - this.touchLook.y) * 1.3);
-          this.touchLook.x = t.clientX; this.touchLook.y = t.clientY;
-        }
-      } else {
-        if (this.touchMove && t.identifier === this.touchMove.id) {
-          this.touchMove = null;
-          this.joy = { x: 0, y: 0 };
-          this.hideStick();
-        }
-        if (this.touchLook && t.identifier === this.touchLook.id) this.touchLook = null;
-      }
-    }
-  }
-
-  showStick(x, y) {
-    if (!this.stick) return;
-    this.stick.style.left = x - 60 + 'px';
-    this.stick.style.top = y - 60 + 'px';
-    this.stick.classList.add('on');
-    this.knob.style.transform = 'translate(0,0)';
-  }
-
-  hideStick() { this.stick?.classList.remove('on'); }
-
   /** Write this frame's intent into player.input (unless the autopilot owns it). */
   apply() {
     const k = this.keys;
@@ -208,7 +240,7 @@ export class Input {
     if (k.has('a')) s -= 1;
     if (k.has('arrowright')) turn += 1;
     if (k.has('arrowleft')) turn -= 1;
-    const dz = 0.15;
+    const dz = 0.14;
     const jx = Math.abs(this.joy.x) > dz ? this.joy.x : 0;
     const jy = Math.abs(this.joy.y) > dz ? this.joy.y : 0;
     f += -jy;
@@ -216,13 +248,11 @@ export class Input {
     i.forward = THREE.MathUtils.clamp(f, -1, 1);
     i.strafe = THREE.MathUtils.clamp(s, -1, 1);
     i.turn = turn;
-    i.run = k.has('shift') || Math.hypot(this.joy.x, this.joy.y) > 0.92;
+    i.run = k.has('shift') || Math.hypot(this.joy.x, this.joy.y) > 0.90;
   }
 }
 
 // ---------------------------------------------------------------- placeholder pawn
-// Generic jointed artist's mannequin for the third-person view. PLACEHOLDER:
-// not a cast member, not a character design, and not motion-reviewed.
 function makePawn() {
   const wood = new THREE.MeshStandardMaterial({ color: 0xb08a5a, roughness: 0.55 });
   const joint = new THREE.MeshStandardMaterial({ color: 0x6a4a2a, roughness: 0.5 });
