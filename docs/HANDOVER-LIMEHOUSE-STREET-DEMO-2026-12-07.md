@@ -150,3 +150,8 @@
   - `studio_watch.glb` (`238 KB`): lens-curved 18ct gold pocket watch with porcelain enamel dial, 10:10 blued-steel hands, sub-seconds dial, domed crystal, crown, and bow.
 - **Photographic Studio IBL (`src/inspect3d.js`):** Added a `PMREMGenerator` 4-softbox studio environment (`AgXToneMapping`) so metals gleam realistically during 360° inspection.
 - **Checks run:** 4-prop desktop headless Chromium WebGL verification (`renders-blender-props/01..04`): `0` errors; verified all four props after welding the tankard thumb spur and centering the pocket watch hands. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone or Safari.
+
+**Update, 23 December 2026 (Lizzie skin-tone match + new Betsy-Polly-r03g):**
+- **Lizzie face & body match (`src/characters.js`):** Matched `Body • soft peach` (`0xc69278`) and `01 Skin | reference albedo` (`0xfff5ee`) so Lizzie's face, neck, and shoulders share one seamless warm peach tone (`renders-lizzie-skin/01-lizzie-skin-match.png`).
+- **New Polly (`assets/characters/polly.glb`):** Downloaded `Betsy-Polly-r03g.blend` (`part-00..09`) from Google Drive, downscaled packed 4K maps to `1024px` JPEG, decimated the high-poly kid-leather glove hand meshes (`97k` → `~19k` each) for mobile weight, and replaced the old Meshy `singer_rigged.glb` under the Concert Room arch.
+- **Checks run:** Desktop headless Chromium WebGL verification (`renders-new-polly/01-polly-full.png`, `02-polly-closeup.png`): `0` errors. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone or Safari.
