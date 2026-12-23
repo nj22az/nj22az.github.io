@@ -48,7 +48,24 @@ function makeMenuTexture() {
   return tex;
 }
 
-function addCandle(parent, x, y, z) {
+function makeFlameTexture() {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 92, 2, 32, 74, 48);
+  g.addColorStop(0, 'rgba(255,248,200,0.98)');
+  g.addColorStop(0.28, 'rgba(255,176,54,0.85)');
+  g.addColorStop(0.65, 'rgba(230,78,12,0.34)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(32, 76, 22, 48, 0, 0, Math.PI * 2);
+  ctx.fill();
+  return new THREE.CanvasTexture(c);
+}
+
+function addCandle(parent, x, y, z, lowfx) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   const saucer = new THREE.Mesh(
@@ -63,16 +80,19 @@ function addCandle(parent, x, y, z) {
   );
   wax.position.y = 0.065;
   g.add(wax);
-  const flame = new THREE.Mesh(
-    new THREE.ConeGeometry(0.016, 0.055, 8),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.9, 1.85, 0.65) }),
+  const flame = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: makeFlameTexture(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }),
   );
-  flame.position.y = 0.145;
+  flame.position.y = 0.15;
+  flame.scale.set(0.055, 0.095, 1);
   g.add(flame);
-  const light = new THREE.PointLight(0xffa44a, 0.9, 3.2, 2.0);
-  light.position.y = 0.22;
-  light.castShadow = false;
-  g.add(light);
+  let light = null;
+  if (!lowfx) {
+    light = new THREE.PointLight(0xffa44a, 0.9, 3.2, 2.0);
+    light.position.y = 0.22;
+    light.castShadow = false;
+    g.add(light);
+  }
   parent.add(g);
   return { flame, light, phase: Math.random() * 10 };
 }
@@ -91,18 +111,22 @@ function addHearthFire(parent, x, y, z, lowfx) {
   coals.position.y = 0.06;
   g.add(coals);
 
-  // animated flame tongues
+  // soft additive flame sprites replacing geometric cones
   const flames = [];
-  const flameMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 1.35, 0.22), transparent: true, opacity: 0.9 });
-  for (const [fx, fz, h, r] of [
-    [-0.02, -0.1, 0.24, 0.07],
-    [0.02, 0.02, 0.3, 0.085],
-    [-0.01, 0.14, 0.22, 0.065],
+  const fTex = makeFlameTexture();
+  for (const [fx, fz, w, h] of [
+    [-0.02, -0.11, 0.22, 0.34],
+    [0.02, 0.01, 0.28, 0.44],
+    [-0.01, 0.13, 0.2, 0.32],
+    [0.0, 0.0, 0.46, 0.38],
   ]) {
-    const f = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), flameMat);
-    f.position.set(fx, 0.08 + h / 2, fz);
+    const f = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: fTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.85 }),
+    );
+    f.position.set(fx, 0.06 + h * 0.45, fz);
+    f.scale.set(w, h, 1);
     g.add(f);
-    flames.push({ m: f, baseH: h, phase: Math.random() * 6.28 });
+    flames.push({ m: f, baseW: w, baseH: h, phase: Math.random() * 6.28 });
   }
 
   // rising chimney sparks
@@ -149,8 +173,8 @@ export function populatePub(scene, { lowfx = false, hasPubSet = true } = {}) {
 
   // Candles in saucers on the window table & near the hearth
   const candles = [
-    addCandle(g, 0.35, 0.78, -6.95),
-    addCandle(g, 4.38, 1.24, -6.72),
+    addCandle(g, 0.35, 0.78, -6.95, lowfx),
+    addCandle(g, 4.38, 1.24, -6.72, lowfx),
   ];
 
   // Landlord behind the bar counter (white apron over dark waistcoat)
@@ -180,13 +204,19 @@ export function populatePub(scene, { lowfx = false, hasPubSet = true } = {}) {
   poseFigure(regular2, 'sit');
   g.add(regular2);
 
-  function update(dt, time) {
+  function update(dt, time, player) {
+    // Distance culling for pub interior lights when walking far down Limehouse Street
+    const pb = player?.body;
+    const nearPub = !pb || Math.hypot(pb.x - 2.2, pb.z + 8.0) < 14;
+    barGlow.visible = nearPub;
+    fire.light.visible = nearPub;
+
     // Crackling hearth fire
-    fire.light.intensity = fire.baseI * (0.86 + Math.sin(time * 11.2) * 0.1 + Math.sin(time * 23.7) * 0.06);
+    if (nearPub) fire.light.intensity = fire.baseI * (0.86 + Math.sin(time * 11.2) * 0.1 + Math.sin(time * 23.7) * 0.06);
     for (const fl of fire.flames) {
-      const s = 0.82 + Math.sin(time * 12.5 + fl.phase) * 0.22 + Math.sin(time * 21.0 + fl.phase) * 0.1;
-      fl.m.scale.set(1, s, 1);
-      fl.m.position.y = 0.08 + (fl.baseH * s) / 2;
+      const s = 0.86 + Math.sin(time * 12.5 + fl.phase) * 0.18 + Math.sin(time * 21.0 + fl.phase) * 0.08;
+      fl.m.scale.set(fl.baseW * (0.94 + Math.sin(time * 9 + fl.phase) * 0.08), fl.baseH * s, 1);
+      fl.m.position.y = 0.06 + fl.baseH * s * 0.45;
     }
     for (const sp of fire.sparks) {
       const u = sp.userData;
@@ -199,8 +229,11 @@ export function populatePub(scene, { lowfx = false, hasPubSet = true } = {}) {
     // Flickering table candles
     for (const c of candles) {
       const f = 0.88 + Math.sin(time * 9.8 + c.phase) * 0.12;
-      c.flame.scale.set(1, f, 1);
-      c.light.intensity = 0.9 * f;
+      c.flame.scale.set(0.055 * (0.94 + f * 0.08), 0.095 * f, 1);
+      if (c.light) {
+        c.light.visible = nearPub;
+        if (nearPub) c.light.intensity = 0.9 * f;
+      }
     }
 
     // Gentle living idle sway for the landlord behind the bar

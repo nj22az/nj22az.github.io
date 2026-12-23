@@ -113,8 +113,9 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
         holder.add(model);
 
         // Soft non-shadow gaslight accent so both featured characters read cleanly through street fog
+        let key = null;
         if (!lowfx || spec.id === 'polly') {
-          const key = new THREE.PointLight(spec.lightColor, spec.lightIntensity, 6.5, 1.8);
+          key = new THREE.PointLight(spec.lightColor, spec.lightIntensity, 6.5, 1.8);
           key.position.set(spec.lightOffset[0], spec.lightOffset[1], spec.lightOffset[2]);
           key.castShadow = false;
           holder.add(key);
@@ -144,7 +145,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
           });
         }
 
-        actors.push({ spec, holder, model, mixer, relaxedBones, baseY: model.position.y, baseYaw: spec.yaw });
+        actors.push({ spec, holder, model, mixer, key, relaxedBones, baseY: model.position.y, baseYaw: spec.yaw });
         report.loaded.push({
           id: spec.id,
           name: spec.name,
@@ -159,10 +160,14 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
   );
 
   let elapsed = 0;
-  function update(dt) {
+  function update(dt, player) {
     elapsed += dt;
+    const pb = player?.body;
     for (const m of mixers) m.update(dt);
     for (const a of actors) {
+      if (a.key) {
+        a.key.visible = !pb || Math.hypot(pb.x - a.spec.x, pb.z - a.spec.z) < 16;
+      }
       if (a.spec.breathe) {
         // Subtle living breath and very slow gaze drift for static photoreal Lizzie
         const s = Math.sin(elapsed * 1.15);

@@ -149,6 +149,79 @@ function addBollard(parent, M, x, y, z) {
   return m;
 }
 
+function makeGarmentTexture(kind) {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 160;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 128, 160);
+  // Subtle fabric fold shading
+  const shade = (x0, x1) => {
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, '#c8c0b4');
+    g.addColorStop(0.28, '#e8e0d2');
+    g.addColorStop(0.55, '#b6aea2');
+    g.addColorStop(0.82, '#dfd7ca');
+    g.addColorStop(1, '#aea69a');
+    return g;
+  };
+  ctx.fillStyle = shade(14, 114);
+  if (kind === 0) {
+    // Shirt / shift with sleeves and uneven hem
+    ctx.beginPath();
+    ctx.moveTo(42, 8);
+    ctx.lineTo(86, 8);
+    ctx.lineTo(120, 48);
+    ctx.lineTo(106, 68);
+    ctx.lineTo(90, 52);
+    ctx.lineTo(92, 146);
+    ctx.quadraticCurveTo(64, 156, 36, 144);
+    ctx.lineTo(38, 52);
+    ctx.lineTo(22, 68);
+    ctx.lineTo(8, 48);
+    ctx.closePath();
+    ctx.fill();
+  } else if (kind === 1) {
+    // Pinned bedsheet with scalloped/windblown bottom
+    ctx.beginPath();
+    ctx.moveTo(12, 8);
+    ctx.lineTo(116, 8);
+    ctx.quadraticCurveTo(122, 82, 110, 148);
+    ctx.quadraticCurveTo(84, 138, 64, 152);
+    ctx.quadraticCurveTo(40, 140, 16, 146);
+    ctx.quadraticCurveTo(6, 78, 12, 8);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    // Apron / skirt tapering slightly with worn bottom hem
+    ctx.beginPath();
+    ctx.moveTo(32, 8);
+    ctx.lineTo(96, 8);
+    ctx.lineTo(108, 142);
+    ctx.quadraticCurveTo(64, 155, 20, 144);
+    ctx.closePath();
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeSoftGlowTexture(r, g, b) {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+  grad.addColorStop(0, `rgba(255,245,210,0.95)`);
+  grad.addColorStop(0.32, `rgba(${r},${g},${b},0.72)`);
+  grad.addColorStop(0.7, `rgba(${r},${Math.floor(g * 0.45)},0,0.18)`);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
 function addBrazier(parent, M, x, y, z, lowfx) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
@@ -174,11 +247,16 @@ function addBrazier(parent, M, x, y, z, lowfx) {
     bar.position.set(Math.cos(a) * 0.23, 0.68, Math.sin(a) * 0.23);
     g.add(bar);
   }
-  // glowing coals
+  // glowing coals + soft additive fire sprite
   const coals = new THREE.Mesh(new THREE.DodecahedronGeometry(0.19, 1), M.coals);
   coals.scale.set(1, 0.65, 1);
   coals.position.y = 0.66;
   g.add(coals);
+  if (!M.brazierGlowTex) M.brazierGlowTex = makeSoftGlowTexture(255, 130, 32);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: M.brazierGlowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.78 }));
+  glow.position.set(0, 0.86, 0);
+  glow.scale.set(0.62, 0.68, 1);
+  g.add(glow);
 
   const light = new THREE.PointLight(0xff7d2c, lowfx ? 2.4 : 4.2, 10, 1.8);
   light.position.set(0, 0.96, 0);
@@ -197,7 +275,7 @@ function addBrazier(parent, M, x, y, z, lowfx) {
   }
 
   parent.add(g);
-  return { light, embers, baseI: light.intensity, phase: Math.random() * 10 };
+  return { light, glow, x, z, embers, baseI: light.intensity, phase: Math.random() * 10 };
 }
 
 function addWashingLine(parent, M, x0, z0, x1, z1, y, rand) {
@@ -216,20 +294,26 @@ function addWashingLine(parent, M, x0, z0, x1, z1, y, rand) {
 
   const yaw = Math.atan2(dx, dz) + Math.PI / 2;
   const cloths = [];
-  const linenMats = [M.linenA, M.linenB, M.linenC];
+  const garmentTex = M.garmentTex || (M.garmentTex = [makeGarmentTexture(0), makeGarmentTexture(1), makeGarmentTexture(2)]);
+  const tints = [0x9b9282, 0x7c746a, 0x5c4f45];
   const n = 4 + Math.floor(rand() * 3);
   for (let i = 0; i < n; i++) {
     const t = 0.14 + (i / (n - 1)) * 0.72;
     const p = curve.getPoint(t);
-    const cw = 0.48 + rand() * 0.42;
-    const ch = 0.62 + rand() * 0.55;
+    const cw = 0.56 + rand() * 0.42;
+    const ch = 0.72 + rand() * 0.52;
     const pivot = new THREE.Group();
     pivot.position.copy(p);
     pivot.rotation.y = yaw;
     const geo = new THREE.PlaneGeometry(cw, ch, 2, 3);
-    geo.translate(0, -ch / 2, 0);
-    const mat = linenMats[Math.floor(rand() * linenMats.length)].clone();
-    mat.side = THREE.DoubleSide;
+    geo.translate(0, -ch / 2 + 0.05, 0);
+    const mat = new THREE.MeshStandardMaterial({
+      color: tints[Math.floor(rand() * tints.length)],
+      map: garmentTex[i % garmentTex.length],
+      alphaTest: 0.35,
+      roughness: 0.92,
+      side: THREE.DoubleSide,
+    });
     pivot.add(new THREE.Mesh(geo, mat));
     g.add(pivot);
     cloths.push({ pivot, phase: rand() * 6.28, amp: 0.08 + rand() * 0.09, spd: 1.0 + rand() * 0.7 });
@@ -430,12 +514,15 @@ export function addLivedInDetails(scene, world, { lowfx = false } = {}) {
   let t = 0;
   function update(dt, time, player) {
     t = time;
-    // handcart rolling gently west along the cobbles
+    // handcart rolling gently west along the cobbles (cull light when far)
     const speed = 0.72;
     cart.group.position.x -= speed * dt;
     if (cart.group.position.x < -52) cart.group.position.x = 48;
     for (const w of cart.wheels) w.rotation.x += (speed * dt) / 0.46;
-    cart.light.intensity = 2.6 + Math.sin(t * 7.3) * 0.28 + Math.sin(t * 17.1) * 0.14;
+    const pb = player?.body;
+    const cartNear = !pb || Math.hypot(pb.x - cart.group.position.x, pb.z - cart.group.position.z) < 22;
+    cart.light.visible = cartNear;
+    if (cartNear) cart.light.intensity = 2.6 + Math.sin(t * 7.3) * 0.28 + Math.sin(t * 17.1) * 0.14;
 
     // barge drifting quietly on the Thames
     barge.position.x += 0.35 * dt;
@@ -443,9 +530,16 @@ export function addLivedInDetails(scene, world, { lowfx = false } = {}) {
     barge.position.y = -1.65 + Math.sin(t * 0.9) * 0.05;
     barge.rotation.z = Math.sin(t * 0.7) * 0.012;
 
-    // braziers flickering + rising embers
+    // braziers flickering + rising embers + distance light culling
     for (const b of braziers) {
-      b.light.intensity = b.baseI * (0.88 + Math.sin(t * 9.5 + b.phase) * 0.1 + Math.sin(t * 21.3 + b.phase) * 0.06);
+      const pulse = 0.88 + Math.sin(t * 9.5 + b.phase) * 0.1 + Math.sin(t * 21.3 + b.phase) * 0.06;
+      const near = !pb || Math.hypot(pb.x - b.x, pb.z - b.z) < 18;
+      b.light.visible = near;
+      if (near) b.light.intensity = b.baseI * pulse;
+      if (b.glow) {
+        b.glow.material.opacity = 0.68 * pulse;
+        b.glow.scale.set(0.58 + pulse * 0.08, 0.62 + pulse * 0.12, 1);
+      }
       for (const e of b.embers) {
         const u = e.userData;
         u.t = (u.t + dt * u.spd) % 2.4;
@@ -461,7 +555,6 @@ export function addLivedInDetails(scene, world, { lowfx = false } = {}) {
     }
 
     // pigeons pecking & hopping lightly if player steps very close
-    const pb = player?.body;
     for (const pg of pigeons) {
       pg.g.userData.head.rotation.x = Math.max(0, Math.sin(t * 3.8 + pg.phase)) * 0.65;
       if (pb && Math.hypot(pb.x - pg.g.position.x, pb.z - pg.g.position.z) < 1.9) {
