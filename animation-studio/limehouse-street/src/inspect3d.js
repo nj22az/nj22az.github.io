@@ -9,7 +9,7 @@ export const PROPS_3D = {
     file: 'studio_tankard.glb',
     title: 'Pewter Tavern Tankard',
     sub: 'THE HOUND & HEN · 1888 · ONE PINT',
-    note: 'Heavy spun-pewter pint pot with twin beaded belly bands, S-scroll hollow handle, thumb spur, and a brass VR capacity badge.',
+    note: 'Classic 1888 straight-tapered satin pewter pint pot with stepped foot, lathe-turned fillets, and a cast flat-strap handle.',
     initYaw: -0.45,
     initPitch: 0.24,
   },
