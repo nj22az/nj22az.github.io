@@ -65,27 +65,43 @@ export const CHARACTER_SPECS = [
 
 function makeIrisTexture() {
   const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 128;
+  c.width = 256;
+  c.height = 256;
   const ctx = c.getContext('2d');
-  // Dark limbal ring
+  // Deep steel-blue limbal border
   ctx.fillStyle = '#1b2f45';
-  ctx.fillRect(0, 0, 128, 128);
-  const g = ctx.createRadialGradient(64, 64, 14, 64, 64, 62);
-  g.addColorStop(0.0, '#0a0c10');
-  g.addColorStop(0.32, '#0a0c10');
-  g.addColorStop(0.35, '#2d4d6b');
-  g.addColorStop(0.68, '#4e7396');
-  g.addColorStop(0.92, '#243b52');
-  g.addColorStop(1.0, '#162536');
+  ctx.fillRect(0, 0, 256, 256);
+  // Radial grey-blue Swedish iris with delicate warm central flecks
+  const g = ctx.createRadialGradient(128, 128, 30, 128, 128, 122);
+  g.addColorStop(0.0, '#07090d');
+  g.addColorStop(0.32, '#07090d');
+  g.addColorStop(0.36, '#395b78');
+  g.addColorStop(0.54, '#6087a8');
+  g.addColorStop(0.76, '#43678a');
+  g.addColorStop(0.92, '#1f354c');
+  g.addColorStop(1.0, '#122030');
   ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.arc(64, 64, 62, 0, Math.PI * 2);
+  ctx.arc(128, 128, 124, 0, Math.PI * 2);
   ctx.fill();
-  // Crisp gaslight catchlight
-  ctx.fillStyle = 'rgba(255,248,232,0.92)';
+  // Subtle iris radial fibers
+  ctx.strokeStyle = 'rgba(175,208,232,0.18)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 42; i++) {
+    const a = (i / 42) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(128 + Math.cos(a) * 46, 128 + Math.sin(a) * 46);
+    ctx.lineTo(128 + Math.cos(a) * 108, 128 + Math.sin(a) * 108);
+    ctx.stroke();
+  }
+  // Crisp warm gaslight catchlights
+  ctx.fillStyle = 'rgba(255,248,232,0.95)';
   ctx.beginPath();
-  ctx.arc(48, 46, 8, 0, Math.PI * 2);
+  ctx.arc(98, 92, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,242,216,0.45)';
+  ctx.beginPath();
+  ctx.arc(154, 152, 6, 0, Math.PI * 2);
   ctx.fill();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -107,52 +123,84 @@ function tuneMaterials(root, id) {
         const on = (obj.name || '').toLowerCase();
         if (mn.includes('hair') || mn.includes('blonde')) {
           mat.side = THREE.DoubleSide;
-          mat.roughness = 0.58;
+          mat.roughness = 0.46;
+          mat.metalness = 0.05;
         } else if (mn.includes('soft peach')) {
           mat.map = null;
           mat.vertexColors = false;
-          mat.color.setHex(0xddb096);
+          mat.color.setHex(0xdcb096);
           mat.emissive.setHex(0x000000);
-          mat.roughness = 0.58;
+          mat.roughness = 0.56;
         } else if (mn.includes('stocking')) {
           mat.color.setHex(0x16161d);
           mat.roughness = 0.78;
         } else if (mn.includes('silk jacquard')) {
-          mat.color.setHex(0x161926);
-          mat.roughness = 0.44;
-          mat.metalness = 0.14;
+          mat.color.setHex(0x161a28);
+          mat.roughness = 0.4;
+          mat.metalness = 0.16;
         } else if (mn.includes('fitted stretch velvet')) {
           mat.side = THREE.DoubleSide;
           mat.color.setHex(0x121218);
           mat.roughness = 0.72;
-        } else if (on.includes('pupil') || mn.includes('pupil')) {
-          mat.map = null;
-          mat.vertexColors = false;
-          mat.color.setHex(0x0a0a0c);
-          mat.roughness = 0.1;
-          mat.side = THREE.DoubleSide;
         } else if (on.includes('iris') || mn.includes('iris')) {
-          mat.map = null;
+          mat.map = makeIrisTexture();
+          mat.emissiveMap = null;
+          mat.emissive.setHex(0x000000);
+          mat.emissiveIntensity = 0;
           mat.vertexColors = false;
-          mat.color.setHex(0x284d6f);
-          mat.roughness = 0.16;
+          mat.color.setHex(0xffffff);
+          mat.roughness = 0.14;
           mat.transparent = false;
           mat.side = THREE.DoubleSide;
+          if (!obj.geometry.userData.scaledIris) {
+            obj.geometry = obj.geometry.clone();
+            obj.geometry.computeBoundingBox();
+            const c = obj.geometry.boundingBox.getCenter(new THREE.Vector3());
+            obj.geometry.translate(-c.x, -c.y, -c.z);
+            obj.geometry.scale(1.12, 1.12, 1.12);
+            obj.geometry.translate(c.x, c.y, c.z);
+            obj.geometry.userData.scaledIris = true;
+          }
         } else if (on.includes('globe') || mn.includes('sclera')) {
           mat.map = null;
+          mat.emissiveMap = null;
+          mat.emissive.setHex(0x000000);
+          mat.emissiveIntensity = 0;
           mat.vertexColors = false;
-          mat.color.setHex(0xd4ccc2);
-          mat.roughness = 0.28;
+          mat.color.setHex(0xe2dbd2);
+          mat.roughness = 0.24;
           mat.transparent = false;
-          obj.renderOrder = 1;
+          if (!obj.geometry.userData.recessed) {
+            obj.geometry = obj.geometry.clone();
+            obj.geometry.computeBoundingBox();
+            const c = obj.geometry.boundingBox.getCenter(new THREE.Vector3());
+            obj.geometry.translate(-c.x, -c.y, -c.z);
+            obj.geometry.scale(0.92, 0.92, 0.92);
+            obj.geometry.translate(c.x, c.y, c.z);
+            obj.geometry.userData.recessed = true;
+          }
+        } else if (mn.includes('lash')) {
+          mat.emissive.setHex(0x000000);
+          mat.color.setHex(0x18100c);
+          mat.roughness = 0.65;
+        } else if (mn.includes('inner lip') || mn.includes('vermilion')) {
+          mat.emissive.setHex(0x000000);
+          mat.color.setHex(0xb45c5a);
+          mat.roughness = 0.36;
+        } else if (mn.includes('eyelid')) {
+          mat.emissive.setHex(0x000000);
+          mat.color.setHex(0xd8a692);
+          mat.roughness = 0.54;
         } else if (mn.includes('reference albedo') || mn.includes('skin   |   neck')) {
-          mat.color.setHex(0xd8a88e);
-          mat.roughness = 0.58;
+          mat.emissiveMap = null;
+          mat.emissive.setHex(0x000000);
+          mat.emissiveIntensity = 0;
+          mat.color.setHex(0xf2dfd3);
+          mat.roughness = 0.52;
         } else if (on.includes('reflection') || mn.includes('reflection')) {
           obj.visible = false;
         } else if (on.includes('catchlight') || mn.includes('catchlight')) {
-          mat.emissive = new THREE.Color(0xfff4df);
-          mat.emissiveIntensity = 0.5;
+          obj.visible = false;
         }
       } else if (id === 'polly') {
         mat.roughness = Math.min(mat.roughness ?? 0.75, 0.8);
