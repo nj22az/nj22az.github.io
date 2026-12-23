@@ -197,6 +197,7 @@ export function setLightSources(sets) {
   const out = [];
   for (const s of sets) {
     for (const l of s.lights) {
+      if (l.name === 'street_bounce') continue;
       const c = new THREE.Color().setRGB(...l.color);
       // film lamps are tiny-radius point lights in watts; map to the preview's gas-lamp scale
       const indoor = s.id !== 'dockside';

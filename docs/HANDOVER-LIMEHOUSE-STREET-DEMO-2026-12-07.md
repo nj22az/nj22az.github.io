@@ -117,3 +117,10 @@
   - `pub-menu.jpg` (`1024×768`): oak-framed dusty slate chalkboard menu mounted above the Hound & Hen fireplace mantle.
   - *(Note: a second batch of 3 additional signs/posters hit HTTP `503` server capacity and was not retried; procedural Victorian textures remain active for the remaining street posters.)*
 - **Checks run:** 4-angle desktop headless Chromium WebGL verification (`renders-nano-signs/01..04`): `0` errors; verified crisp signage, poster, and pub chalkboard rendering. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone or Safari.
+
+**Update, 23 December 2026 (The Hound & Hen Victorian pub exterior remodel):**
+- **Prospect-of-Whitby-inspired tavern exterior (`src/publife.js`, `src/scene.js`, `src/sets.js`, `assets/signs/hound-hen-hanging.jpg`):**
+  - Replaced the flat matte-black ground wall with a glossy charcoal-black panelled timber pub front, fluted pilasters with gold necking rules, white multi-pane Georgian windows, glowing `SALOON BAR` etched-glass doorway transom, stone pediment over the center upper window, and wrought-iron flower boxes overflowing with blooms along the cornice.
+  - Mounted the framed `THE HOUND & HEN` Nano Banana fascia board inside gold rules with three curved swan-neck enamel sign-lamps, plus a tall portrait double-sided swinging hanging pub sign featuring a new Nano Banana antique oil painting of a Victorian hound & hen by the misty Thames docks (`hound-hen-hanging.jpg`).
+  - Filtered out `street_bounce` from `hound-hen.lights.json` in `src/sets.js` to eliminate the bright white pavement specular hotspot outside the leaded window.
+- **Checks run:** 2-angle desktop headless Chromium WebGL verification (`renders-hound-hen-exterior/01..02`): `0` errors; confirmed clean architectural trim, hanging sign, and doorway clearance. Synced to `nj22az/Animation` branch `preview/limehouse-street`. Not tested on a physical phone or Safari.

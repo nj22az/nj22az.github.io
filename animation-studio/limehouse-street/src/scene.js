@@ -307,7 +307,7 @@ const STYLES = {
     B.box(0, y0, -D, W, h, -WALL, brick);
     for (const o of ops) sashWindow(B, M, o, { card: ctx.anyCard(), frame: M.paintCream });
     B.box(-0.04, y0 - 0.02, -0.02, W + 0.04, y0 + 0.16, 0.1, M.stone);
-    if (b.sign) B.plane(W / 2, y0 + 0.55, 0.012, Math.min(W - 0.6, 5.2), 0.62, ctx.signMat(b.sign, { bg: '#16120e', fg: '#d6b46a' }));
+    if (b.sign && b.id !== 'hound-hen-upper') B.plane(W / 2, y0 + 0.55, 0.012, Math.min(W - 0.6, 5.2), 0.62, ctx.signMat(b.sign, { bg: '#16120e', fg: '#d6b46a' }));
     for (const [a, c] of b.piers || []) B.box(L.toLocalX(a) < L.toLocalX(c) ? L.toLocalX(a) : L.toLocalX(c), 0, -D, Math.max(L.toLocalX(a), L.toLocalX(c)), y0, 0, brick);
     if (b.backFill) B.box(0, 0, -D, W, y0, -b.backFill, brick);
     cornice(B, M, W, h);
