@@ -309,7 +309,9 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
             if (legacy) idleAction.time = 233 / 24;
             mixer.update(0);
             if (legacy) idleAction.paused = true;
-            holder.updateWorldMatrix(true, true);
+            // Refresh the skinned inverse bind matrices before measuring world-space soles.
+            group.updateWorldMatrix(true, false);
+            holder.updateMatrixWorld(true);
             const y = new THREE.Box3().setFromObject(model, true).min.y;
             if (Number.isFinite(y)) model.position.y += holder.getWorldPosition(new THREE.Vector3()).y - y;
             model.updateMatrixWorld(true);
