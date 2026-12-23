@@ -1,0 +1,19 @@
+{
+  "name": "Limehouse Street — 1888 Walkable Preview",
+  "short_name": "Limehouse",
+  "description": "Walkable 1888 Victorian Limehouse Street in Three.js by Johansson Animation Studios.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12161d",
+  "theme_color": "#12161d",
+  "icons": [
+    {
+      "src": "./assets/signs/hound-hen-hanging.jpg",
+      "sizes": "576x768",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

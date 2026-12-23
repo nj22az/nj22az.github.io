@@ -14,6 +14,7 @@ import { addLivedInDetails } from './livedin.js';
 import { populatePub } from './publife.js';
 import { createInteractions } from './interact.js';
 import { createWeather } from './weather.js';
+import { createPropInspector } from './inspect3d.js';
 
 const params = new URLSearchParams(location.search);
 // phones and tablets start in the light profile (no shadows or bloom, 1x pixels, nearer dressing); ?hifx forces full
@@ -71,6 +72,26 @@ const livedIn = addLivedInDetails(scene, world, { lowfx: LOWFX });
 const pubLife = populatePub(scene, { lowfx: LOWFX, hasPubSet: loadedIds.has('hound-hen') });
 // toggleable 1888 London drizzle & animated puddle ripples
 const weather = createWeather(scene, { lowfx: LOWFX });
+// 360° 3D Victorian prop studio inspector
+const propInspector = createPropInspector();
+
+// Rosie's Laundry Easter egg: authentic Johansson brass equipment plate inside Rosie's Laundry
+if (loadedIds.has('laundry-su')) {
+  const plateFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.22, 0.02),
+    new THREE.MeshStandardMaterial({ color: 0xc99c4a, roughness: 0.3, metalness: 0.85 }),
+  );
+  plateFrame.position.set(-16.05, 1.38, -8.35);
+  const plateMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42, metalness: 0.35 });
+  new THREE.TextureLoader().load(new URL('../assets/signs/rosies-plate.jpg', import.meta.url).href, (tx) => {
+    tx.colorSpace = THREE.SRGBColorSpace;
+    plateMat.map = tx;
+    plateMat.needsUpdate = true;
+  });
+  const plateFace = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.18), plateMat);
+  plateFace.position.set(-16.05, 1.38, -8.338);
+  scene.add(plateFrame, plateFace);
+}
 // featured characters (Lizzie and Polly) loaded asynchronously from assets/characters/
 const characters = loadCharacters(scene, { lowfx: LOWFX });
 // procedural street sound (starts on the first gesture; browsers block autoplay)
@@ -133,6 +154,7 @@ const interact = createInteractions({
   onTeleport: (x, z, yaw) => player.teleport(x, z, yaw),
   onToast: (msg) => showToast(msg),
   onOpenCamera: () => setPhotoMode(true),
+  onInspect3D: (id) => { closePanel(); ui.help.hidden = true; propInspector.open(id); },
 });
 
 function syncCameraUI() {
@@ -210,7 +232,7 @@ function closePanel() { ui.panel.hidden = true; }
 
 const hooks = {
   inspect,
-  isModalOpen: () => !ui.panel.hidden || !ui.help.hidden || interact.isTalkOpen(),
+  isModalOpen: () => !ui.panel.hidden || !ui.help.hidden || interact.isTalkOpen() || propInspector.isOpen(),
   toggleCam: () => {
     player.mode = player.mode === 'first' ? 'third' : 'first';
     document.body.dataset.cam = player.mode;
@@ -227,7 +249,7 @@ const hooks = {
     showToast(on ? 'Weather: 1888 London Drizzle' : 'Weather: Thames River Fog');
   },
   togglePhoto: () => setPhotoMode(!photoMode),
-  close: () => { if (photoMode) setPhotoMode(false); closePanel(); interact.closeTalk(); ui.help.hidden = true; },
+  close: () => { if (propInspector.isOpen()) propInspector.close(); if (photoMode) setPhotoMode(false); closePanel(); interact.closeTalk(); ui.help.hidden = true; },
   toggleSound: () => {
     if (!sound.ctx) { sound.enabled = true; sound.unlock(); }
     else sound.setEnabled(!sound.enabled);
@@ -289,6 +311,14 @@ document.querySelectorAll('#cam-looks button').forEach((b) => {
   });
 });
 ui.prompt.addEventListener('click', inspect);
+
+document.querySelectorAll('#props-3d-row button').forEach((b) => {
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    ui.help.hidden = true;
+    propInspector.open(b.dataset.prop3d);
+  });
+});
 
 // teleports
 const GOTO = [
@@ -419,6 +449,7 @@ function frame(now) {
     characters.update(dt, player, POIS);
     weather.update(dt, player);
   }
+  propInspector.update(dt);
   render(dt);
   sound.update(dt, camera, player);
   frames++; fpsT += dt;
@@ -437,7 +468,7 @@ function render(dt = 0.016) {
   atmo.moon.position.set(player.body.x - 18, 30, player.body.z + 22);
   atmo.moon.target.position.set(player.body.x, 0, player.body.z);
   current = nearestInspect();
-  const modalOpen = !ui.panel.hidden || !ui.help.hidden || interact.isTalkOpen() || photoMode;
+  const modalOpen = !ui.panel.hidden || !ui.help.hidden || interact.isTalkOpen() || photoMode || propInspector.isOpen();
   if (ui.crosshairLayer) ui.crosshairLayer.hidden = modalOpen;
   if (ui.thumbstick) ui.thumbstick.hidden = modalOpen;
   if (current && !modalOpen) {
@@ -470,6 +501,9 @@ document.getElementById('loading')?.remove();
 if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
 setTimeout(() => document.getElementById('badge')?.classList.add('quiet'), 6000);
 syncSoundUI();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 requestAnimationFrame(frame);
 
 // ---------------------------------------------------------------- test / review hooks

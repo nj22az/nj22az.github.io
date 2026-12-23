@@ -40,17 +40,25 @@ const DIALOGUE = {
 const ACTIVITIES = {
   'hound-hen': [
     { label: 'Order Pint of Porter (2d)', toast: 'The landlord pulls a dark pint of Porter — 2d. Hearth fire crackles nearby.' },
+    { label: 'Inspect Tankard in 3D', prop3d: 'tankard' },
     { label: 'Order Pie & Mash (4d)', toast: 'Hot meat pie, mash & parsley liquor served fresh at the bar — 4d.' },
   ],
   'river-stairs': [
     { label: 'Check Thames Tide', toast: 'Limehouse Reach · Low Water Ebb — barges resting along the timber causeway.' },
   ],
   laundry: [
+    { label: 'Inspect Flat Iron in 3D', prop3d: 'flatiron' },
     { label: 'Check the Copper Boiler', toast: 'Steam rises from Rosie’s copper boiler — fresh linen swaying on the street line.' },
+  ],
+  chandlery: [
+    { label: 'Inspect Hurricane Lantern in 3D', prop3d: 'lantern' },
+  ],
+  chandler: [
+    { label: 'Inspect Hurricane Lantern in 3D', prop3d: 'lantern' },
   ],
 };
 
-export function createInteractions({ onTeleport, onToast, onOpenCamera }) {
+export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspect3D }) {
   const talkSheet = document.getElementById('talk-sheet');
   const talkDot = document.getElementById('talk-dot');
   const talkTitle = document.getElementById('talk-title');
@@ -136,7 +144,8 @@ export function createInteractions({ onTeleport, onToast, onOpenCamera }) {
       b.textContent = a.label;
       b.addEventListener('click', (e) => {
         e.stopPropagation();
-        onToast(a.toast);
+        if (a.prop3d && onInspect3D) onInspect3D(a.prop3d);
+        else if (a.toast) onToast(a.toast);
       });
       inspectActions.appendChild(b);
     }

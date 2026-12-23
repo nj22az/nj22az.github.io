@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#12161d">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Limehouse Street — Walkable Preview</title>
 <meta name="claude:search" content="A walkable 3D web preview of a foggy Victorian riverside street at night, built from procedural buildings, gas lamps and wet cobbles, with people, animals, chimney smoke and a procedural soundscape. Walk with WASD or a touch stick, drag to look, step into a laundry, a pub, a ship chandlery and an eel and pie house, walk down to a Thames dockside, and inspect labelled set pieces. It looks like a photographed miniature film set, in the manner of a first-person exploration game.">
 <link rel="stylesheet" href="styles.css">
@@ -200,8 +201,34 @@
     </div>
     <h3>Go to</h3>
     <div id="goto"></div>
+    <h3>3D Victorian Props</h3>
+    <div id="props-3d-row" class="sheet-actions">
+      <button type="button" data-prop3d="tankard" class="apple-pill pill-34 tertiary-pill">Pewter Tankard</button>
+      <button type="button" data-prop3d="lantern" class="apple-pill pill-34 tertiary-pill">Hurricane Lantern</button>
+      <button type="button" data-prop3d="flatiron" class="apple-pill pill-34 tertiary-pill">Rosie's Flat Iron</button>
+      <button type="button" data-prop3d="watch" class="apple-pill pill-34 tertiary-pill">Gold Pocket Watch</button>
+    </div>
     <p class="route-row"><button id="btn-walk" class="apple-pill pill-40 amber-pill" type="button">Walk the route: yard → laundry → pub → wharf</button></p>
     <p class="label rights">© Johansson Animation Studios. All rights reserved. Not licensed for reuse. three.js is © its authors (MIT).</p>
+  </section>
+
+  <!-- 3D Victorian Prop 360° Studio Inspector -->
+  <section id="studio-layer" class="studio-layer" hidden aria-label="3D Prop Inspector">
+    <canvas id="studio-canvas" class="studio-canvas"></canvas>
+    <div class="studio-hint glass-pill">Drag to spin 360° · Scroll to zoom</div>
+    <div class="studio-zoom-stack">
+      <button id="btn-zoom-in" class="apple-pill pill-34 glass-pill" type="button">Zoom +</button>
+      <button id="btn-zoom-out" class="apple-pill pill-34 glass-pill" type="button">Zoom −</button>
+      <button id="btn-zoom-reset" class="apple-pill pill-34 glass-pill" type="button">Reset</button>
+    </div>
+    <div class="studio-bottom-card">
+      <h2 id="studio-title" class="sheet-title"></h2>
+      <div id="studio-sub" class="studio-sub"></div>
+      <p id="studio-note" class="sheet-copy"></p>
+      <div class="sheet-actions" style="margin-bottom:0;justify-content:flex-end;">
+        <button id="btn-studio-close" class="apple-pill pill-34 amber-pill" type="button">Put Back</button>
+      </div>
+    </div>
   </section>
 
   <div id="rights">© Johansson Animation Studios. All rights reserved. Not licensed for reuse.</div>
