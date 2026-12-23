@@ -9,6 +9,7 @@ import { RouteWalker } from './walker.js';
 import { loadProps } from './props.js';
 import { populate } from './life.js';
 import { StreetSound } from './audio.js';
+import { loadCharacters } from './characters.js';
 
 const params = new URLSearchParams(location.search);
 // phones and tablets start in the light profile (no shadows or bloom, 1x pixels, nearer dressing); ?hifx forces full
@@ -60,6 +61,8 @@ scene.add(player.pawn);
 
 // people, animals, chimney smoke and window flicker
 const life = populate(scene, world, built, { lowfx: LOWFX });
+// featured characters (Lizzie and Polly) loaded asynchronously from assets/characters/
+const characters = loadCharacters(scene, { lowfx: LOWFX });
 // procedural street sound (starts on the first gesture; browsers block autoplay)
 const sound = new StreetSound();
 if (params.has('mute')) sound.enabled = false;
@@ -276,6 +279,7 @@ function frame(now) {
   }
   player.step(dt);
   life.update(dt, time, player);
+  characters.update(dt);
   render(dt);
   sound.update(dt, camera, player);
   frames++; fpsT += dt;
@@ -321,14 +325,14 @@ requestAnimationFrame(frame);
 // ---------------------------------------------------------------- test / review hooks
 window.__LH = {
   ready: true,
-  scene, camera, _sets: setReport.sets, world, player, POIS, ROUTE, SET_TOUR, propReport, life, sound, setReport: { loaded: [...loadedIds], failed: setReport.failed, lowfx: LOWFX },
+  scene, camera, _sets: setReport.sets, world, player, POIS, ROUTE, SET_TOUR, propReport, life, sound, characters, setReport: { loaded: [...loadedIds], failed: setReport.failed, lowfx: LOWFX },
   renderInfo: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
   get state() { return { x: player.body.x, y: player.body.y, z: player.body.z, yaw: player.yaw, pitch: player.pitch, mode: player.mode, place: placeName(), prompt: current?.id || null, panelOpen: !ui.panel.hidden, fps, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }; },
   teleport: (x, z, yaw) => player.teleport(x, z, yaw),
   setView: (yaw, pitch) => { player.yaw = yaw; player.pitch = pitch; },
   setMode: (m) => { player.mode = m; player.camSmooth.set(0, 0, 0); },
   setLens: (v) => { lens = v; grade.uniforms.tilt.value = v; },
-  renderNow: () => { life.update(1 / 30, time, player); render(1 / 30); render(1 / 30); },
+  renderNow: () => { life.update(1 / 30, time, player); characters.update(1 / 30); render(1 / 30); render(1 / 30); },
   /** Walk the acceptance route through Player.step (the same code path as the keys), fixed dt, no rendering. */
   walkRoute(route = ROUTE, dt = 1 / 60, maxTime = 400) {
     player.teleport(route[0].x, route[0].z, 0);

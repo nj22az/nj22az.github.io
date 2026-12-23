@@ -279,8 +279,8 @@ export function populate(scene, world, built, { lowfx = false } = {}) {
   // two neighbours talking under the lamp outside the patched shopfronts
   place(makeFigure('woman'), 19.35, 4.35, Math.PI / 2 + 0.25, 'basket');
   place(makeFigure('man', { hat: 'bowler', coat: mats().coatGrey }), 20.45, 4.3, -Math.PI / 2 - 0.2, 'talk');
-  // a man leaning on the pub front beside the door
-  place(makeFigure('man', { hat: 'cap' }), 4.75, -5.12, 0.1, 'lean');
+  // a man leaning on the west corner of the pub front (clear of Lizzie)
+  place(makeFigure('man', { hat: 'cap' }), -0.8, -5.12, 0.15, 'lean');
   // a woman with her basket at the fishmonger's slab
   place(makeFigure('woman'), 16.3, 4.55, 0.0, 'basket');
   // a sailor watching the river from the top of the stairs

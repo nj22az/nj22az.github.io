@@ -106,6 +106,10 @@ export const POIS = [
     text: 'Public lane and river stairs (stone top flight, timber treads) down to the foreshore and causeway, from the dockside set. The foreshore is walkable at film tide; the river is not.' },
   { id: 'apron-crane', desc: 'A hand post-crane on the wharf apron. A barge lies alongside, waiting for the morning tide.', name: 'Wharf apron and hand crane', x: 58.5, z: 43, y: 2, r: 3, kind: 'inspect', status: 'proposal',
     text: 'Hand post-crane on the warehouse apron, from the dockside set. Barge alongside the campshed.' },
+  { id: 'lizzie', desc: 'Lizzie pauses under the gaslamp outside the Hound & Hen, taking the evening air before the room fills.', name: 'Lizzie', x: 6.1, z: -4.15, y: 1.5, r: 2.2, kind: 'inspect', status: 'proposal',
+    text: 'Featured photoreal character (Ruta R05, web-optimised with intact subsampled hair strips and original face/eye meshes) placed in Limehouse as Lizzie.' },
+  { id: 'polly', desc: 'Polly waits outside the Concert Room in her crimson stage dress, listening for the band to strike up.', name: 'Polly', x: -2.6, z: 4.15, y: 1.5, r: 2.2, kind: 'inspect', status: 'proposal',
+    text: 'Featured cabaret singer character (rigged Idle animation preserved, textures downscaled to 1024px JPEG for web delivery).' },
 ];
 
 // The acceptance route: courtyard -> laundry -> pub -> waterfront (now the imported dockside, down to the river stairs).
