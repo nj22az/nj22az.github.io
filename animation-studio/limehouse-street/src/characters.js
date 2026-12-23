@@ -1,5 +1,5 @@
 // Featured characters on Limehouse Street:
-// - Ruta in the 1888 Lizzie dress (rigged R07 web export with Chorus animation, assets/characters/lizzie.glb)
+// - Lizzie (photoreal 1888 cast build exported from Ruta-Lizzie-R07.blend with Chorus animation, assets/characters/lizzie.glb)
 // - Thuan (rigged photoreal AfterTheRain web GLB with Idle/Walk, assets/characters/thuan.glb)
 // - Polly (rigged cabaret singer web copy with Idle animation, assets/characters/polly.glb)
 import * as THREE from 'three';
@@ -12,7 +12,7 @@ const BASE = new URL('../assets/characters/', import.meta.url);
 export const CHARACTER_SPECS = [
   {
     id: 'lizzie',
-    name: 'Ruta',
+    name: 'Lizzie',
     file: 'lizzie.glb',
     x: 6.2,
     y: PAVE_Y,
