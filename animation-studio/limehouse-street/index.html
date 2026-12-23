@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Limehouse Street — Walkable Preview</title>
 <meta name="claude:search" content="A walkable 3D web preview of a foggy Victorian riverside street at night, built from procedural buildings, gas lamps and wet cobbles, with people, animals, chimney smoke and a procedural soundscape. Walk with WASD or a touch stick, drag to look, step into a laundry, a pub, a ship chandlery and an eel and pie house, walk down to a Thames dockside, and inspect labelled set pieces. It looks like a photographed miniature film set, in the manner of a first-person exploration game.">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=polly-groom-r03">
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
@@ -74,13 +74,9 @@
   <canvas id="minimap" width="236" height="150" aria-label="Minimap"></canvas>
   <div id="fps"></div>
 
-  <!-- Center visionOS Crosshair & Live Look-Target Pill -->
+  <!-- Center visionOS Crosshair -->
   <div id="crosshair-layer" class="crosshair-layer">
     <div id="reticle" class="vision-reticle"></div>
-    <div id="look-pill" class="look-pill">
-      <div id="look-title" class="look-title"></div>
-      <div id="look-sub" class="look-sub"></div>
-    </div>
   </div>
 
   <!-- Bottom-Left Minimalist Frosted Virtual Thumbstick -->
@@ -260,6 +256,6 @@
   <div id="rights">© Johansson Animation Studios. All rights reserved. Not licensed for reuse.</div>
 </div>
 
-<script type="module" src="src/main.js?v=lizzie-eyes-r01"></script>
+<script type="module" src="src/main.js?v=polly-groom-r03"></script>
 </body>
 </html>

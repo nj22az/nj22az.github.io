@@ -9,7 +9,7 @@ import { RouteWalker } from './walker.js';
 import { loadProps } from './props.js';
 import { populate } from './life.js';
 import { StreetSound } from './audio.js';
-import { loadCharacters } from './characters.js?v=lizzie-eyes-r01';
+import { loadCharacters } from './characters.js?v=polly-groom-r03';
 import { addLivedInDetails } from './livedin.js';
 import { populatePub } from './publife.js';
 import { createInteractions } from './interact.js';
@@ -108,9 +108,6 @@ const propReport = await loadProps(scene, loadedIds).catch((e) => ({ loaded: [],
 const ui = {
   prompt: document.getElementById('prompt'),
   reticle: document.getElementById('reticle'),
-  lookPill: document.getElementById('look-pill'),
-  lookTitle: document.getElementById('look-title'),
-  lookSub: document.getElementById('look-sub'),
   crosshairLayer: document.getElementById('crosshair-layer'),
   thumbstick: document.getElementById('thumbstick'),
   panel: document.getElementById('inspect'),
@@ -510,13 +507,9 @@ function render(dt = 0.016) {
     ui.prompt.hidden = false;
     ui.prompt.innerHTML = `<kbd>E</kbd> ${isCast ? 'Talk to' : 'Inspect'} <span>${cleanName}</span>`;
     ui.reticle?.classList.add('focused');
-    if (ui.lookTitle) ui.lookTitle.textContent = cleanName;
-    if (ui.lookSub) ui.lookSub.textContent = (current.desc || '').slice(0, 74) + ((current.desc || '').length > 74 ? '…' : '');
-    ui.lookPill?.classList.add('visible');
   } else {
     ui.prompt.hidden = true;
     ui.reticle?.classList.remove('focused');
-    ui.lookPill?.classList.remove('visible');
   }
   const curPlace = placeName();
   ui.place.textContent = curPlace.replace(/^Limehouse Street — /, '');

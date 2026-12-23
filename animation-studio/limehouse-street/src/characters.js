@@ -51,18 +51,16 @@ export const CHARACTER_SPECS = [
   {
     id: 'polly',
     name: 'Polly',
-    file: 'polly.glb',
+    file: 'polly-groom-r03.glb',
     x: -2.6,
     y: PAVE_Y,
     z: 4.15,
     yaw: Math.PI - 0.16,
-    targetHeight: 1.70,
-    lightColor: 0xffd7ad,
-    lightIntensity: 2.2,
-    lightOffset: [0.45, 1.95, 1.05],
+    targetHeight: null, // B10 is exported in metres; the feather is not part of body height.
+    lightColor: 0xffeadb,
+    lightIntensity: 1.95,
+    lightOffset: [0.48, 1.84, 1.18],
     animate: true,
-    breathe: true,
-    lookAtYawRange: [-0.22, 0.22],
   },
 ];
 
@@ -111,7 +109,7 @@ function makeIrisTexture() {
   return t;
 }
 
-function tuneMaterials(root, id) {
+function tuneMaterials(root, id, authoredPolly = false) {
   root.traverse((obj) => {
     if (!obj.isMesh) return;
     obj.castShadow = false;
@@ -209,6 +207,8 @@ function tuneMaterials(root, id) {
         } else if (on.includes('catchlight') || mn.includes('catchlight')) {
           obj.visible = false;
         }
+      } else if (id === 'polly' && authoredPolly) {
+        if (mn.includes('iris') || mn.includes('sclera')) mat.roughness = Math.max(mat.roughness, .29);
       } else if (id === 'polly') {
         const on = (obj.name || '').toLowerCase();
         // Convert MeshPhysicalMaterial -> MeshStandardMaterial so Cycles anisotropy/sheen/ior extensions never emit NaN into UnrealBloomPass
@@ -308,12 +308,12 @@ function groundAndScale(root, targetHeight) {
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root);
   const size = box.getSize(new THREE.Vector3());
-  if (size.y > 0.01 && Number.isFinite(size.y)) {
+  if (Number.isFinite(targetHeight) && size.y > 0.01 && Number.isFinite(size.y)) {
     const s = targetHeight / size.y;
     root.scale.setScalar(s);
     root.updateMatrixWorld(true);
   }
-  const scaled = new THREE.Box3().setFromObject(root);
+  const scaled = new THREE.Box3().setFromObject(root, targetHeight === null);
   const center = scaled.getCenter(new THREE.Vector3());
   root.position.x -= center.x;
   root.position.z -= center.z;
@@ -338,7 +338,13 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
     CHARACTER_SPECS.map(async (spec) => {
       try {
         const url = new URL(spec.file, BASE).href;
+        let authoredPolly = spec.id === 'polly';
         const gltf = await loader.loadAsync(url).catch((error) => {
+          if (authoredPolly) {
+            authoredPolly = false;
+            console.warn('Updated Polly unavailable. Loading the last published asset.', error);
+            return loader.loadAsync(new URL('polly.glb', BASE).href);
+          }
           if (spec.id !== 'lizzie') throw error;
           console.warn('Updated Lizzie unavailable. Loading the last published asset.', error);
           return loader.loadAsync(new URL('lizzie-street-l02.glb', BASE).href)
@@ -350,8 +356,8 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
         holder.rotation.y = spec.yaw;
 
         const model = gltf.scene;
-        tuneMaterials(model, spec.id);
-        const dim = groundAndScale(model, spec.targetHeight);
+        tuneMaterials(model, spec.id, authoredPolly);
+        const dim = groundAndScale(model, spec.id === 'polly' && !authoredPolly ? 1.70 : spec.targetHeight);
         if (spec.id === 'lizzie') {
           // R07 body scale and horizontal anchor, independent of the groom bounds.
           model.scale.setScalar(1.0077384546861834);
@@ -384,7 +390,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
             Math.abs(gltf.animations[0].duration - 239 / 24) < 0.001;
           if (isLizzie && !exactIdle && !legacy) throw new Error('Unexpected Lizzie clips');
           const idleClip = isLizzie ? (exactIdle || gltf.animations[0]) :
-            gltf.animations.find((c) => /idle/i.test(c.name)) || gltf.animations[0];
+            gltf.animations.find((c) => authoredPolly ? /listening beat/i.test(c.name) : /idle/i.test(c.name)) || gltf.animations[0];
           const walkClip = gltf.animations.find((c) => /walk/i.test(c.name)) || null;
           idleAction = mixer.clipAction(idleClip);
           idleAction.play();
@@ -400,6 +406,13 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
             model.updateMatrixWorld(true);
             if (exactIdle) lizzieHair = attachLizzieHair(THREE, model);
           }
+          if (authoredPolly) {
+            mixer.update(0);
+            group.updateMatrixWorld(true);
+            const sole = new THREE.Box3().setFromObject(model, true).min.y;
+            if (Number.isFinite(sole)) model.position.y += holder.getWorldPosition(new THREE.Vector3()).y - sole;
+            model.updateMatrixWorld(true);
+          }
           if (walkClip && walkClip !== idleClip) {
             walkAction = mixer.clipAction(walkClip);
             walkAction.setEffectiveWeight(0);
@@ -410,7 +423,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
 
         // Gently relax Meshy's wide A-pose arms for Polly so she reads as poised in front of the Concert Room
         const relaxedBones = [];
-        if (spec.id === 'polly') {
+        if (spec.id === 'polly' && !authoredPolly) {
           model.traverse((o) => {
             if (!o.isBone) return;
             const n = (o.name || '').toLowerCase();
@@ -443,7 +456,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
         report.loaded.push({
           id: spec.id,
           name: spec.name,
-          file: spec.file,
+          file: spec.id === 'polly' && !authoredPolly ? 'polly.glb' : spec.file,
           height: Number(dim.y.toFixed(2)),
           animations: gltf.animations?.length || 0,
         });
