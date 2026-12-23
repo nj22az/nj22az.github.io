@@ -150,11 +150,11 @@ export function fogCards(scene, tex, lightSources, count = 320) {
   const mat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { map: { value: tex }, time: { value: 0 }, fogColor: { value: FOG_COLOR }, opacity: { value: 0.16 } },
+    uniforms: { map: { value: tex }, time: { value: 0 }, fogColor: { value: FOG_COLOR }, opacity: { value: 0.078 } },
     vertexShader: /* glsl */ `
       attribute vec4 iData; // x,z offset handled by instanceMatrix; data: scale, phase, drift, alpha
       attribute vec3 iTint;
-      varying vec2 vUv; varying float vA; varying vec3 vTint; varying float vDist;
+      varying vec2 vUv; varying float vA; varying vec3 vTint; varying float vDist; varying float vWorldY;
       uniform float time;
       void main() {
         vUv = uv;
@@ -162,7 +162,8 @@ export function fogCards(scene, tex, lightSources, count = 320) {
         c.x += sin(time * iData.z + iData.y) * 0.8;
         c.z += cos(time * iData.z * 0.7 + iData.y) * 0.5;
         vec4 mv = modelViewMatrix * c;
-        mv.xy += position.xy * iData.x * vec2(1.6, 0.7);
+        mv.xy += position.xy * iData.x * vec2(1.5, 0.58);
+        vWorldY = c.y + position.y * iData.x * 0.58;
         vDist = -mv.z;
         vA = iData.w;
         vTint = iTint;
@@ -170,10 +171,13 @@ export function fogCards(scene, tex, lightSources, count = 320) {
       }`,
     fragmentShader: /* glsl */ `
       uniform sampler2D map; uniform float opacity; uniform vec3 fogColor;
-      varying vec2 vUv; varying float vA; varying vec3 vTint; varying float vDist;
+      varying vec2 vUv; varying float vA; varying vec3 vTint; varying float vDist; varying float vWorldY;
       void main() {
         float a = texture2D(map, vUv).a * vA * opacity;
-        a *= smoothstep(1.2, 5.0, vDist) * (1.0 - smoothstep(38.0, 60.0, vDist));
+        // Soft vertical & ground-clearance fade so cards never slice sharply into cobbles or storefronts
+        a *= smoothstep(0.0, 0.36, vUv.y) * smoothstep(1.0, 0.74, vUv.y);
+        a *= smoothstep(0.02, 0.95, vWorldY);
+        a *= smoothstep(2.2, 7.5, vDist) * (1.0 - smoothstep(38.0, 62.0, vDist));
         gl_FragColor = vec4(vTint, a);
         #include <colorspace_fragment>
       }`,
@@ -185,14 +189,12 @@ export function fogCards(scene, tex, lightSources, count = 320) {
   const tint = new Float32Array(count * 3);
   const r = rng(99);
   const areas = [
-    // low drifts hugging the kerbs and gutters rather than a wall across the walking line
-    { x0: SPINE.x0, x1: SPINE.x1, z0: -5, z1: -2.6, w: 0.16 },
-    { x0: SPINE.x0, x1: SPINE.x1, z0: 2.6, z1: 5, w: 0.16 },
-    { x0: SPINE.x0, x1: SPINE.x1, z0: -2.6, z1: 2.6, w: 0.08 },
+    // soft mist drifting down the cobble roadway and river dockside, staying off shopfront glass
+    { x0: SPINE.x0, x1: SPINE.x1, z0: -3.1, z1: 3.1, w: 0.34 },
     { x0: LANE.x0, x1: LANE.x1, z0: LANE.z0, z1: LANE.z1, w: 0.06 },
     { x0: YARD.x0, x1: YARD.x1, z0: YARD.z0, z1: YARD.z1, w: 0.08 },
     { x0: BRANCH.x0, x1: BRANCH.x1, z0: BRANCH.z0, z1: BRANCH.z1, w: 0.07 },
-    { x0: DOCK.x0, x1: DOCK.x1, z0: DOCK.wall - 2, z1: DOCK.wall + 14, w: 0.5 },
+    { x0: DOCK.x0, x1: DOCK.x1, z0: DOCK.wall - 2, z1: DOCK.wall + 14, w: 0.45 },
   ];
   const total = areas.reduce((s, a) => s + a.w, 0);
   const m4 = new THREE.Matrix4();
@@ -201,7 +203,7 @@ export function fogCards(scene, tex, lightSources, count = 320) {
     let k = r() * total, a = areas[0];
     for (const ar of areas) { if (k < ar.w) { a = ar; break; } k -= ar.w; }
     const x = a.x0 + r() * (a.x1 - a.x0), z = a.z0 + r() * (a.z1 - a.z0);
-    const y = 0.15 + Math.pow(r(), 2.4) * 2.6;
+    const y = 0.65 + Math.pow(r(), 2.0) * 2.5;
     m4.makeTranslation(x, y, z);
     mesh.setMatrixAt(i, m4);
     data.set([3 + r() * 6, r() * 6.28, 0.05 + r() * 0.12, 0.35 + r() * 0.65], i * 4);

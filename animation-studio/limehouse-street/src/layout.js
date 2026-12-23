@@ -275,7 +275,7 @@ export const PROPS_SOLID = [
   { tag: 'barrels-pub', x: 6.6, z: -4.6, hx: 0.45, hz: 0.45 },
   { tag: 'cart', x: -44, z: 2.0, hx: 1.6, hz: 0.8 },
   { tag: 'pump-street', x: 14, z: 4.5, hx: 0.25, hz: 0.25 },
-  { tag: 'horse-trough', x: -16.2, z: 4.12, hx: 1.05, hz: 0.32 },
+  { tag: 'horse-trough', x: -16.2, z: 3.78, hx: 1.05, hz: 0.30 },
 
 ];
 

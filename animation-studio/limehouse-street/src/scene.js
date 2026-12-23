@@ -492,23 +492,22 @@ const STYLES = {
     const foyer = { x0: L.doorX - L.doorW / 2, x1: L.doorX + L.doorW / 2, y0: 0, y1: 3.4 };
     const side = [{ x0: 1.4, x1: 3.2, y0: 0.6, y1: 3.0 }, { x0: W - 3.2, x1: W - 1.4, y0: 0.6, y1: 3.0 }];
     const tall = bayPositions(1.2, W - 1.2, 5).map((x) => ({ x0: x - 0.7, x1: x + 0.7, y0: g + 0.8, y1: g + 4.4 }));
-    wallWithOpenings(B, 0, W, 0, h, -WALL, 0, M.plasterGrey, [foyer, ...side, ...tall]);
+    wallWithOpenings(B, 0, W, 0, h, -WALL, 0, M.brickDark, [foyer, ...side, ...tall]);
     body(ctx, b, L, M.brickDark, 3.6);
-    for (const o of side) sashWindow(B, M, o, { card: ctx.cards[5], frame: M.paintBlack, style: 'arched', lintel: M.plasterGrey });
-    for (const o of tall) sashWindow(B, M, o, { card: ctx.litCard(), frame: M.paintBlack, style: 'arched', lintel: M.plasterCream });
-    // rusticated ground storey bands
-    for (let y = 0.4; y < g; y += 0.45) B.box(-0.02, y, -0.02, W + 0.02, y + 0.05, 0.03, M.plasterCream);
-    // pilasters
-    for (const x of bayPositions(0, W, 5).map((x) => x - W / 10).concat([W])) B.box(x - 0.22, g, 0, x + 0.22, h - 1.4, 0.16, M.plasterCream);
+    for (const o of side) sashWindow(B, M, o, { card: ctx.cards[5], frame: M.paintBlack, style: 'arched', lintel: M.stone });
+    for (const o of tall) sashWindow(B, M, o, { card: ctx.litCard(), frame: M.paintBlack, style: 'arched', lintel: M.stone });
+    // subtle weathered stone stringcourse at first floor and pilasters
+    B.box(-0.04, g - 0.08, -0.02, W + 0.04, g + 0.14, 0.12, M.stone);
+    for (const x of bayPositions(0, W, 5).map((x) => x - W / 10).concat([W])) B.box(x - 0.22, g, 0, x + 0.22, h - 1.4, 0.14, M.stone);
     // entablature + name
-    B.box(-0.1, h - 1.6, -0.05, W + 0.1, h - 0.6, 0.3, M.plasterCream);
+    B.box(-0.1, h - 1.6, -0.05, W + 0.1, h - 0.6, 0.3, M.stone);
     B.plane(W / 2, h - 1.1, 0.305, W - 2, 0.75, ctx.signMat(b.sign, { bg: '#0b0b0c', fg: '#d9b45f', h: 140 }));
-    cornice(B, M, W, h + 0.2, M.plasterCream);
+    cornice(B, M, W, h + 0.2, M.stone);
     // pediment
     const ped = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(W * 0.6, 0), new THREE.Vector2(W * 0.3, 2.4)]);
     const pg = new THREE.ExtrudeGeometry(ped, { depth: 0.4, bevelEnabled: false });
     pg.translate(W * 0.2, h + 0.1, -0.3);
-    B.add(pg, M.plasterCream);
+    B.add(pg, M.stone);
     parapet(B, M, W, h, M.brickDark, D);
     // iron and glass canopy over the entrance
     const c0 = L.doorX - 3.2, c1 = L.doorX + 3.2;
@@ -520,16 +519,21 @@ const STYLES = {
       gg.translate(x, 4.4, 0.95);
       B.add(gg, M.iron);
     }
-    // the black lantern: large iron lantern hung from the canopy front
+    // the black lantern: large iron lantern hung from the canopy front + twin brass entrance sconces
     B.push([L.doorX, 2.55, 1.6], 0, 2.0);
     lanternHead(B, M, 0, 0, 0);
     B.pop();
     B.box(L.doorX - 0.015, 3.9, 1.585, L.doorX + 0.015, 3.75, 1.615, M.iron);
-    for (const [i, x] of [1.0, W - 1.0].entries()) posterOn(ctx, x, 1.4, 4 - i);
+    for (const sx of [L.doorX - 2.2, L.doorX + 2.2]) {
+      B.push([sx, 2.25, 0.22], 0, 0.85);
+      lanternHead(B, M, 0, 0, 0);
+      B.pop();
+    }
+    for (const [i, x] of [0.85, 3.8, W - 3.8, W - 0.85].entries()) posterOn(ctx, x, 1.45, (4 + i) % 10);
     B.pop();
     foyerRoom(ctx, b, { back: M.paintRed, kiosk: true });
     B.push([b.x0, 0, b.front], 0);
-    ctx.lights.push({ x: b.door.x, y: 2.55 + 0.6, z: b.front + 1.6, intensity: 9, color: 0xff9a40, range: 14, kind: 'lamp' });
+    ctx.lights.push({ x: b.door.x, y: 2.55 + 0.6, z: b.front + 1.6, intensity: 10, color: 0xffa652, range: 15, kind: 'lamp' });
   },
 
   musichall(ctx, b, L) {
@@ -1090,6 +1094,15 @@ function endVistas(ctx) {
   gableRoof(B, M, tx + 3.6, tx + 28, tz + 6.2, tz - 6.2, 14, 4.5);
   B.box(60, 0, -18, 60.4, 2.2, 18, M.brickDark);
   ctx.lights.push({ x: tx - 4.6, y: 19.6, z: tz, intensity: 2.5, color: 0xffd8a0, range: 9, kind: 'room' });
+  // ---- warm gaslight fascia washes for dim hero-block storefronts & dockside terrace
+  for (const l of [
+    { x: 9.2, y: 3.1, z: -4.1, intensity: 6.5, color: 0xffc072, range: 10, kind: 'room' },   // Marlow's Coffee & Dining Rooms
+    { x: -16.5, y: 2.9, z: -4.1, intensity: 6.0, color: 0xffbe74, range: 10, kind: 'room' }, // Rosie's Laundry
+    { x: -6.2, y: 2.8, z: -4.1, intensity: 5.5, color: 0xffba6e, range: 9, kind: 'room' },   // Su's Home
+    { x: 15.0, y: 3.0, z: 4.1, intensity: 6.5, color: 0xffc680, range: 10, kind: 'room' },   // T. Whittle Fishmonger
+    { x: -29.0, y: 3.5, z: 4.1, intensity: 7.5, color: 0xffb866, range: 12, kind: 'room' },  // Music Hall arches
+    { x: 31.4, y: 3.0, z: 24.5, intensity: 5.0, color: 0xffba72, range: 10, kind: 'room' },  // Dockside terrace
+  ]) ctx.lights.push(l);
   // ---- west: the dock basin beyond the gates, with ships' masts and a warehouse crane
   const basin = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), M.water);
   basin.rotation.x = -Math.PI / 2; basin.position.set(-102, -1.6, 0); basin.name = 'dock-basin';

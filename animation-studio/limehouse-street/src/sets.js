@@ -106,9 +106,12 @@ export async function loadSets(scene, opts = {}) {
           }
           for (const m of mats) {
             prepMaterial(m, atlas, opts);
-            // Soften Concert Room transom hot-emit bloom so signage stays legible
+            // Soften Concert Room transom hot-emit bloom and upper lit-window glow so facades stay natural
             if (s.id === 'street-south' && /^EMIT_hot_[13]$/.test(m?.name || '') && m.emissiveIntensity > 1.8) {
               m.emissiveIntensity = 1.8;
+            }
+            if (s.id === 'street-south' && /^EMIT_warm_/.test(m?.name || '') && m.emissiveIntensity > 0.72) {
+              m.emissiveIntensity = 0.72;
             }
           }
           o.castShadow = !!opts.shadows && g === 'shell';
