@@ -8,6 +8,7 @@ const DIALOGUE = {
     lines: [
       '“Keep close to the gaslamps tonight — the river fog rolls straight up Narrow Street before the nine o’clock bell.”',
       '“The hearth is roaring inside The Hound & Hen. Step through the Saloon Bar door if you want to warm your hands.”',
+      '“Funny thing about Rosie’s Laundry down the row — the steam and soap always make me feel I’ve known another laundry just like it, somewhere bright after rain.”',
       '“Polly’s waiting across the cobbles by the Concert Room arch. Once the piano strikes up, you can hear it half-way to St Anne’s.”',
       '“Mind the wet setts by the kerb — the coal cart just went past and the tide is turning down at the stairs.”',
     ],
@@ -19,8 +20,9 @@ const DIALOGUE = {
     dot: '#f5c757',
     lines: [
       '“Even with the gaslight, you can still smell tar and river salt drifting up from the dockside.”',
-      '“I walked past Rosie’s Laundry and the Ship Chandlery earlier — every shopfront has its own little world inside.”',
+      '“I walked past Rosie’s Laundry and the Ship Chandlery earlier — every shopfront has its own little world inside, just like a quiet harbour town I remember.”',
       '“If you follow the lane east past the Pawnbroker, you can walk all the way down the river stairs to the Thames foreshore.”',
+      '“Check your Satchel if you pick up a Porter, a lantern, or a pawn ticket — every shop here still writes out a proper numbered receipt.”',
     ],
     action: { label: 'Walk to River Stairs', teleport: [33.4, 42.5, 0], toast: 'Arrived at the Limehouse River Stairs.' },
   },
@@ -39,26 +41,38 @@ const DIALOGUE = {
 
 const ACTIVITIES = {
   'hound-hen': [
-    { label: 'Order Pint of Porter (2d)', toast: 'The landlord pulls a dark pint of Porter — 2d. Hearth fire crackles nearby.' },
+    { label: 'Order Pint of Porter (2d)', buy: 'porter' },
+    { label: 'Order Pie & Mash (4d)', buy: 'piemash' },
     { label: 'Inspect Tankard in 3D', prop3d: 'tankard' },
-    { label: 'Order Pie & Mash (4d)', toast: 'Hot meat pie, mash & parsley liquor served fresh at the bar — 4d.' },
   ],
   'river-stairs': [
     { label: 'Check Thames Tide', toast: 'Limehouse Reach · Low Water Ebb — barges resting along the timber causeway.' },
   ],
   laundry: [
+    { label: 'Buy Pressed Linen Voucher (3d)', buy: 'linen' },
     { label: 'Inspect Flat Iron in 3D', prop3d: 'flatiron' },
     { label: 'Check the Copper Boiler', toast: 'Steam rises from Rosie’s copper boiler — fresh linen swaying on the street line.' },
   ],
   chandlery: [
+    { label: 'Buy Hurricane Lantern (1s)', buy: 'lantern' },
+    { label: 'Buy Lucifer Matches (1d)', buy: 'matches' },
     { label: 'Inspect Hurricane Lantern in 3D', prop3d: 'lantern' },
   ],
   chandler: [
+    { label: 'Buy Hurricane Lantern (1s)', buy: 'lantern' },
+    { label: 'Buy Lucifer Matches (1d)', buy: 'matches' },
     { label: 'Inspect Hurricane Lantern in 3D', prop3d: 'lantern' },
+  ],
+  pawnbroker: [
+    { label: 'Redeem Watch Ticket #1888 (6d)', buy: 'watch' },
+    { label: 'Inspect Pocket Watch in 3D', prop3d: 'watch' },
+  ],
+  'pie-eel': [
+    { label: 'Order Hot Jellied Eels (3d)', buy: 'eels' },
   ],
 };
 
-export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspect3D }) {
+export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspect3D, onBuyItem, onTalk }) {
   const talkSheet = document.getElementById('talk-sheet');
   const talkDot = document.getElementById('talk-dot');
   const talkTitle = document.getElementById('talk-title');
@@ -95,6 +109,7 @@ export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspec
     activeChar = id;
     renderTalk();
     talkSheet.hidden = false;
+    if (onTalk) onTalk(id);
     return true;
   }
 
@@ -144,7 +159,8 @@ export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspec
       b.textContent = a.label;
       b.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (a.prop3d && onInspect3D) onInspect3D(a.prop3d);
+        if (a.buy && onBuyItem) onBuyItem(a.buy);
+        else if (a.prop3d && onInspect3D) onInspect3D(a.prop3d);
         else if (a.toast) onToast(a.toast);
       });
       inspectActions.appendChild(b);

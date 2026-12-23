@@ -15,6 +15,7 @@ import { populatePub } from './publife.js';
 import { createInteractions } from './interact.js';
 import { createWeather } from './weather.js';
 import { createPropInspector } from './inspect3d.js';
+import { createParallelUniverse, startLoadingLore } from './parallel.js';
 
 const params = new URLSearchParams(location.search);
 // phones and tablets start in the light profile (no shadows or bloom, 1x pixels, nearer dressing); ?hifx forces full
@@ -39,6 +40,7 @@ const camera = new THREE.PerspectiveCamera(68, 1, 0.05, 260);
 
 const status = document.getElementById('loading-status');
 const setStatus = (t) => { if (status) status.textContent = t; };
+const stopLoadingLore = startLoadingLore(document.getElementById('loading-lore'));
 
 const atmo = setupAtmosphere(scene, renderer);
 setStatus('Painting textures and building the street…');
@@ -150,11 +152,19 @@ function showToast(msg, ms = 3200) {
   toastTimer = setTimeout(() => ui.toast.classList.remove('visible'), ms);
 }
 
+const parallel = createParallelUniverse({
+  onToast: (msg) => showToast(msg),
+  onTeleport: (x, z, yaw) => player.teleport(x, z, yaw),
+  onInspect3D: (id) => { closePanel(); ui.help.hidden = true; propInspector.open(id); },
+});
+
 const interact = createInteractions({
   onTeleport: (x, z, yaw) => player.teleport(x, z, yaw),
   onToast: (msg) => showToast(msg),
   onOpenCamera: () => setPhotoMode(true),
   onInspect3D: (id) => { closePanel(); ui.help.hidden = true; propInspector.open(id); },
+  onBuyItem: (id) => parallel.buyItem(id),
+  onTalk: (id) => parallel.noteCharacterTalk(id),
 });
 
 function syncCameraUI() {
@@ -167,7 +177,7 @@ function syncCameraUI() {
 function setPhotoMode(on) {
   photoMode = !!on;
   if (!photoMode) photoFrozen = false;
-  if (photoMode) { closePanel(); interact.closeTalk(); ui.help.hidden = true; }
+  if (photoMode) { closePanel(); interact.closeTalk(); parallel.close(); ui.help.hidden = true; }
   if (ui.cameraLayer) ui.cameraLayer.hidden = !photoMode;
   if (ui.topToolbar) ui.topToolbar.hidden = photoMode;
   if (photoMode) ui.map.hidden = true;
@@ -183,12 +193,32 @@ function takePhoto() {
   render(0);
   try {
     const url = canvas.toDataURL('image/png');
+    // Save a compact JPEG plate into the persistent 1888 Pocket Album (Johansson World style)
+    try {
+      const thumb = document.createElement('canvas');
+      thumb.width = 480;
+      thumb.height = Math.round(480 * (canvas.height / (canvas.width || 1)));
+      const tctx = thumb.getContext('2d');
+      const filterMap = {
+        sepia: 'sepia(0.72) contrast(1.08) brightness(0.96)',
+        silver: 'grayscale(1) contrast(1.24) brightness(0.98)',
+        plate: 'grayscale(0.82) sepia(0.32) contrast(1.32) brightness(0.92)',
+      };
+      if (filterMap[photoLook]) tctx.filter = filterMap[photoLook];
+      tctx.drawImage(canvas, 0, 0, thumb.width, thumb.height);
+      parallel.addPhotoPlate({
+        dataUrl: thumb.toDataURL('image/jpeg', 0.78),
+        place: placeName().replace(/^Limehouse Street — /, ''),
+        lens: photoLensLbl,
+        look: photoLookLbl,
+      });
+    } catch {}
     const a = document.createElement('a');
     savedPhotoCount++;
     a.href = url;
     a.download = `limehouse-1888-${photoLook}-${savedPhotoCount}.png`;
     a.click();
-    showToast(`Saved 1888 photo (${photoLensLbl} · ${photoLookLbl})`);
+    showToast(`Saved plate to 1888 Album (${photoLensLbl} · ${photoLookLbl})`);
   } catch {
     showToast('Photo captured');
   }
@@ -232,16 +262,17 @@ function closePanel() { ui.panel.hidden = true; }
 
 const hooks = {
   inspect,
-  isModalOpen: () => !ui.panel.hidden || !ui.help.hidden || interact.isTalkOpen() || propInspector.isOpen(),
+  isModalOpen: () => !ui.panel.hidden || !ui.help.hidden || interact.isTalkOpen() || propInspector.isOpen() || parallel.isOpen(),
   toggleCam: () => {
     player.mode = player.mode === 'first' ? 'third' : 'first';
     document.body.dataset.cam = player.mode;
     if (ui.lblCam) ui.lblCam.textContent = player.mode === 'first' ? '1st' : '3rd';
     player.camSmooth.set(0, 0, 0);
   },
-  reset: () => { player.reset(); closePanel(); interact.closeTalk(); },
+  reset: () => { player.reset(); closePanel(); interact.closeTalk(); parallel.close(); },
   toggleMap: () => { ui.map.hidden = !ui.map.hidden; },
   toggleHelp: () => { ui.help.hidden = !ui.help.hidden; },
+  toggleBag: () => { closePanel(); interact.closeTalk(); ui.help.hidden = true; parallel.toggle(); },
   toggleLens: () => { lens = lens > 0 ? 0 : 0.9; showToast(lens > 0 ? 'Miniature tilt-shift lens on' : 'Miniature lens off'); },
   toggleWeather: () => {
     const on = weather.toggle();
@@ -249,7 +280,7 @@ const hooks = {
     showToast(on ? 'Weather: 1888 London Drizzle' : 'Weather: Thames River Fog');
   },
   togglePhoto: () => setPhotoMode(!photoMode),
-  close: () => { if (propInspector.isOpen()) propInspector.close(); if (photoMode) setPhotoMode(false); closePanel(); interact.closeTalk(); ui.help.hidden = true; },
+  close: () => { if (propInspector.isOpen()) propInspector.close(); if (photoMode) setPhotoMode(false); closePanel(); interact.closeTalk(); parallel.close(); ui.help.hidden = true; },
   toggleSound: () => {
     if (!sound.ctx) { sound.enabled = true; sound.unlock(); }
     else sound.setEnabled(!sound.enabled);
@@ -276,6 +307,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'n') hooks.toggleSound();
   if (k === 'g') hooks.toggleWeather();
   if (k === 'c') hooks.togglePhoto();
+  if (k === 'b') hooks.toggleBag();
 });
 const input = new Input(canvas, player, hooks);
 
@@ -420,6 +452,7 @@ window.addEventListener('resize', resize);
 resize();
 
 let autopilot = null;
+let lastPlace = '';
 let last = performance.now();
 let time = 0;
 let frames = 0, fpsT = 0, fps = 0;
@@ -468,7 +501,7 @@ function render(dt = 0.016) {
   atmo.moon.position.set(player.body.x - 18, 30, player.body.z + 22);
   atmo.moon.target.position.set(player.body.x, 0, player.body.z);
   current = nearestInspect();
-  const modalOpen = !ui.panel.hidden || !ui.help.hidden || interact.isTalkOpen() || photoMode || propInspector.isOpen();
+  const modalOpen = !ui.panel.hidden || !ui.help.hidden || interact.isTalkOpen() || photoMode || propInspector.isOpen() || parallel.isOpen();
   if (ui.crosshairLayer) ui.crosshairLayer.hidden = modalOpen;
   if (ui.thumbstick) ui.thumbstick.hidden = modalOpen;
   if (current && !modalOpen) {
@@ -485,7 +518,12 @@ function render(dt = 0.016) {
     ui.reticle?.classList.remove('focused');
     ui.lookPill?.classList.remove('visible');
   }
-  ui.place.textContent = placeName().replace(/^Limehouse Street — /, '');
+  const curPlace = placeName();
+  ui.place.textContent = curPlace.replace(/^Limehouse Street — /, '');
+  if (curPlace !== lastPlace) {
+    lastPlace = curPlace;
+    parallel.notePlaceVisit(curPlace);
+  }
   if (!ui.map.hidden) drawMap();
   composer.render(dt);
 }
@@ -496,6 +534,7 @@ document.getElementById('btn-walk')?.addEventListener('click', () => {
   ui.help.hidden = true;
 });
 
+stopLoadingLore();
 document.body.classList.add('ready');
 document.getElementById('loading')?.remove();
 if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
@@ -509,7 +548,7 @@ requestAnimationFrame(frame);
 // ---------------------------------------------------------------- test / review hooks
 window.__LH = {
   ready: true,
-  scene, camera, _sets: setReport.sets, world, player, POIS, ROUTE, SET_TOUR, propReport, life, sound, characters, setReport: { loaded: [...loadedIds], failed: setReport.failed, lowfx: LOWFX },
+  scene, camera, _sets: setReport.sets, world, player, POIS, ROUTE, SET_TOUR, propReport, life, sound, characters, parallel, setReport: { loaded: [...loadedIds], failed: setReport.failed, lowfx: LOWFX },
   renderInfo: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
   get state() { return { x: player.body.x, y: player.body.y, z: player.body.z, yaw: player.yaw, pitch: player.pitch, mode: player.mode, place: placeName(), prompt: current?.id || null, panelOpen: !ui.panel.hidden, fps, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }; },
   teleport: (x, z, yaw) => player.teleport(x, z, yaw),

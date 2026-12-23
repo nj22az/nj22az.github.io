@@ -22,6 +22,7 @@
     <div class="boot-eyebrow">JOHANSSON ANIMATION STUDIOS · WEB PREVIEW</div>
     <div class="title">Limehouse Street</div>
     <div id="loading-status">Starting…</div>
+    <div id="loading-lore" class="boot-lore"></div>
   </div>
 </div>
 
@@ -36,6 +37,10 @@
     </button>
 
     <nav class="toolbar-cluster" aria-label="Street controls">
+      <button id="btn-bag" class="apple-pill pill-40 glass-pill" type="button" title="Satchel, Album &amp; Notebook (B)">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span id="lbl-bag">2s 6d</span>
+      </button>
       <button id="btn-sound" class="apple-pill pill-40 glass-pill" type="button" title="Sound on / off (N)" aria-pressed="false">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
         <span id="lbl-sound">Sound</span>
@@ -186,7 +191,7 @@
         <ul>
           <li><kbd>W A S D</kbd> walk, <kbd>Shift</kbd> run</li>
           <li>Drag to look · Double-click for Pointer Lock</li>
-          <li><kbd>E</kbd> inspect · <kbd>V</kbd> 1st/3rd person</li>
+          <li><kbd>E</kbd> inspect · <kbd>B</kbd> satchel &amp; notebook · <kbd>V</kbd> 1st/3rd person</li>
           <li><kbd>M</kbd> map · <kbd>N</kbd> sound · <kbd>G</kbd> drizzle · <kbd>C</kbd> camera · <kbd>R</kbd> reset</li>
         </ul>
       </div>
@@ -210,6 +215,27 @@
     </div>
     <p class="route-row"><button id="btn-walk" class="apple-pill pill-40 amber-pill" type="button">Walk the route: yard → laundry → pub → wharf</button></p>
     <p class="label rights">© Johansson Animation Studios. All rights reserved. Not licensed for reuse. three.js is © its authors (MIT).</p>
+  </section>
+
+  <!-- 1888 Satchel, Pocket Album, Notebook & Parallel Chronicle Sheet -->
+  <section id="journal-sheet" class="modal-sheet journal-sheet" hidden role="dialog" aria-labelledby="journal-title">
+    <div class="sheet-grabber"></div>
+    <header class="sheet-header">
+      <div>
+        <h2 id="journal-title" class="sheet-title">Limehouse Satchel &amp; Notebook</h2>
+        <p id="journal-purse" class="sheet-subtitle">Purse: 2s 6d · Errands: 0/5</p>
+      </div>
+      <button id="journal-close" class="apple-pill pill-circle-34 tertiary-pill" type="button" aria-label="Close">
+        <svg class="ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div id="journal-tabs" class="journal-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="satchel" class="apple-pill pill-34 amber-pill" aria-selected="true">Satchel</button>
+      <button type="button" role="tab" data-tab="album" class="apple-pill pill-34 tertiary-pill" aria-selected="false">Album</button>
+      <button type="button" role="tab" data-tab="notebook" class="apple-pill pill-34 tertiary-pill" aria-selected="false">Notebook</button>
+      <button type="button" role="tab" data-tab="chronicle" class="apple-pill pill-34 tertiary-pill" aria-selected="false">Chronicle</button>
+    </div>
+    <div id="journal-body" class="journal-body"></div>
   </section>
 
   <!-- 3D Victorian Prop 360° Studio Inspector -->

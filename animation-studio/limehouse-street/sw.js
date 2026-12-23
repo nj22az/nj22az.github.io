@@ -1,5 +1,5 @@
 // Lightweight app-shell service worker for Limehouse Street PWA installability.
-const CACHE = 'limehouse-shell-v1';
+const CACHE = 'limehouse-shell-v2';
 const SHELL = ['./', './index.html', './styles.css', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

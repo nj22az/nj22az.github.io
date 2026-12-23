@@ -754,3 +754,242 @@ body[data-look="plate"] #view { filter: grayscale(0.82) sepia(0.32) contrast(1.3
   color: var(--text-tertiary);
   margin: 3px 0 8px;
 }
+
+
+/* Rotating 1888 loading lore (from Johansson World) */
+.boot-lore {
+  margin-top: 14px;
+  max-width: 340px;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(244, 234, 212, 0.78);
+}
+
+/* Auto-hide touch thumbstick on desktop fine-pointer devices (from After the Rain 0.8.2-web) */
+@media (hover: hover) and (pointer: fine) {
+  .thumbstick { display: none !important; }
+}
+
+/* Parallel Universe Satchel, Pocket Album, Notebook & Chronicle Sheet */
+.journal-sheet {
+  width: min(600px, calc(100vw - 24px));
+  max-height: min(78vh, 660px);
+  display: flex;
+  flex-direction: column;
+}
+.journal-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.journal-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 2px;
+}
+.journal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.journal-h3 {
+  margin: 4px 0 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--gold);
+}
+.purse-summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(232, 196, 116, 0.1);
+  border: 1px solid rgba(232, 196, 116, 0.28);
+}
+.purse-amt {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.purse-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.bag-list, .errand-list, .diary-list, .chronicle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bag-item-card, .chronicle-card {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.bag-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.receipt-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(232, 196, 116, 0.16);
+  color: var(--gold);
+}
+.bag-item-meta {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  margin: 3px 0 5px;
+}
+.bag-item-note {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+.album-card {
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+.album-card img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+.album-cap {
+  padding: 8px 10px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+.album-cap span {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+.album-actions {
+  padding: 6px 10px 10px;
+  display: flex;
+  gap: 6px;
+}
+.errand-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.errand-row.done {
+  border-color: rgba(232, 196, 116, 0.35);
+  background: rgba(232, 196, 116, 0.08);
+}
+.errand-check {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1.2;
+}
+.errand-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.errand-row.done .errand-title {
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+.errand-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+.diary-item {
+  display: flex;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.diary-time {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.chronicle-hdr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chronicle-role {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+.chronicle-echo {
+  display: inline-block;
+  margin-top: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(126, 196, 207, 0.14);
+  color: #a8e1ea;
+}
+.chronicle-quote {
+  margin: 8px 0 6px;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: #f6eedb;
+}
+.chronicle-bio {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .toolbar-cluster { gap: 4px; }
+  .toolbar-cluster .pill-circle-40,
+  #btn-sound, #btn-map, #btn-cam {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    flex: 0 0 32px;
+  }
+  #lbl-cam { display: none; }
+  #btn-bag {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+  .album-grid { grid-template-columns: 1fr; }
+}
