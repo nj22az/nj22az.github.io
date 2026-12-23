@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { PAVE_Y } from './layout.js';
+import { attachLizzieHair } from './lizzie-spring.mjs';
 
 const BASE = new URL('../assets/characters/', import.meta.url);
 
@@ -13,7 +14,7 @@ export const CHARACTER_SPECS = [
   {
     id: 'lizzie',
     name: 'Lizzie',
-    file: 'lizzie.glb',
+    file: 'lizzie-street-l02.glb',
     x: 6.2,
     y: PAVE_Y,
     z: -4.15,
@@ -123,8 +124,10 @@ function tuneMaterials(root, id) {
         const on = (obj.name || '').toLowerCase();
         if (mn.includes('hair') || mn.includes('blonde')) {
           mat.side = THREE.DoubleSide;
-          mat.roughness = 0.46;
-          mat.metalness = 0.05;
+          mat.roughness = 0.76;
+          mat.metalness = 0;
+          if ('specularIntensity' in mat) mat.specularIntensity = 0.32;
+          if ('sheen' in mat) mat.sheen = 0;
         } else if (mn.includes('soft peach')) {
           mat.map = null;
           mat.vertexColors = false;
@@ -253,7 +256,11 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
     CHARACTER_SPECS.map(async (spec) => {
       try {
         const url = new URL(spec.file, BASE).href;
-        const gltf = await loader.loadAsync(url);
+        const gltf = await loader.loadAsync(url).catch((error) => {
+          if (spec.id !== 'lizzie') throw error;
+          console.warn('Lizzie L02 unavailable. Loading the retained R07 model.', error);
+          return loader.loadAsync(new URL('lizzie.glb', BASE).href);
+        });
         const holder = new THREE.Group();
         holder.name = 'character:' + spec.id;
         holder.position.set(spec.x, spec.y, spec.z);
@@ -262,6 +269,12 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
         const model = gltf.scene;
         tuneMaterials(model, spec.id);
         const dim = groundAndScale(model, spec.targetHeight);
+        if (spec.id === 'lizzie') {
+          // R07 body scale and horizontal anchor, independent of the groom bounds.
+          model.scale.setScalar(1.0077384546861834);
+          model.position.set(0, 0, 2.1995105980553467);
+          model.updateMatrixWorld(true);
+        }
         holder.add(model);
 
         // Soft non-shadow gaslight accent so both featured characters read cleanly through street fog
@@ -275,15 +288,33 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
 
         group.add(holder);
 
+        let lizzieHair = null;
         let mixer = null;
         let idleAction = null;
         let walkAction = null;
         if (spec.animate && gltf.animations?.length) {
           mixer = new THREE.AnimationMixer(model);
-          const idleClip = gltf.animations.find((c) => /idle/i.test(c.name)) || gltf.animations[0];
+          const isLizzie = spec.id === 'lizzie';
+          const exactIdle = isLizzie && gltf.animations.find(c => c.name === 'Idle');
+          const legacy = isLizzie && !exactIdle && gltf.animations.length === 1 &&
+            gltf.animations[0].name === 'Animation' && gltf.animations[0].tracks.length === 195 &&
+            Math.abs(gltf.animations[0].duration - 239 / 24) < 0.001;
+          if (isLizzie && !exactIdle && !legacy) throw new Error('Unexpected Lizzie clips');
+          const idleClip = isLizzie ? (exactIdle || gltf.animations[0]) :
+            gltf.animations.find((c) => /idle/i.test(c.name)) || gltf.animations[0];
           const walkClip = gltf.animations.find((c) => /walk/i.test(c.name)) || null;
           idleAction = mixer.clipAction(idleClip);
           idleAction.play();
+          if (isLizzie) {
+            if (legacy) idleAction.time = 233 / 24;
+            mixer.update(0);
+            if (legacy) idleAction.paused = true;
+            holder.updateWorldMatrix(true, true);
+            const y = new THREE.Box3().setFromObject(model, true).min.y;
+            if (Number.isFinite(y)) model.position.y += holder.getWorldPosition(new THREE.Vector3()).y - y;
+            model.updateMatrixWorld(true);
+            if (exactIdle) lizzieHair = attachLizzieHair(THREE, model);
+          }
           if (walkClip && walkClip !== idleClip) {
             walkAction = mixer.clipAction(walkClip);
             walkAction.setEffectiveWeight(0);
@@ -311,6 +342,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
           holder,
           model,
           mixer,
+          lizzieHair,
           idleAction,
           walkAction,
           walking: false,
@@ -410,6 +442,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
         a.holder.rotation.y = a.baseYaw + Math.sin(elapsed * 0.38 + a.phase) * amp + Math.sin(elapsed * 0.17) * amp * 0.35;
         a.holder.position.y = a.spec.y + Math.sin(elapsed * 0.72 + a.phase) * 0.003;
       }
+      if (a.lizzieHair) a.lizzieHair.update(dt);
       if (a.relaxedBones?.length) {
         // Keep relaxed stance after AnimationMixer writes the clip frame
         const sway = Math.sin(elapsed * 1.15 + a.phase) * 0.03;
