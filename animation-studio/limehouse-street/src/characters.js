@@ -55,9 +55,9 @@ export const CHARACTER_SPECS = [
     z: 4.15,
     yaw: Math.PI - 0.16,
     targetHeight: 1.70,
-    lightColor: 0xffcfa0,
-    lightIntensity: 3.0,
-    lightOffset: [0.6, 2.2, -0.8],
+    lightColor: 0xffd7ad,
+    lightIntensity: 2.2,
+    lightOffset: [0.45, 1.95, 1.05],
     animate: true,
     breathe: true,
     lookAtYawRange: [-0.22, 0.22],
@@ -116,7 +116,7 @@ function tuneMaterials(root, id) {
     obj.receiveShadow = true;
     obj.frustumCulled = false;
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-    for (const mat of mats) {
+    for (let mat of mats) {
       if (!mat) continue;
       // Keep eyes bright and skin gently warm in gaslight
       const mn = (mat.name || '').toLowerCase();
@@ -206,7 +206,85 @@ function tuneMaterials(root, id) {
           obj.visible = false;
         }
       } else if (id === 'polly') {
-        mat.roughness = Math.min(mat.roughness ?? 0.75, 0.8);
+        const on = (obj.name || '').toLowerCase();
+        // Convert MeshPhysicalMaterial -> MeshStandardMaterial so Cycles anisotropy/sheen/ior extensions never emit NaN into UnrealBloomPass
+        if (mat.isMeshPhysicalMaterial) {
+          const std = new THREE.MeshStandardMaterial({
+            name: mat.name,
+            color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
+            map: mat.map || null,
+            normalMap: mat.normalMap || null,
+            roughnessMap: mat.roughnessMap || null,
+            metalnessMap: mat.metalnessMap || null,
+            roughness: Math.max(0.2, Math.min(mat.roughness ?? 0.65, 0.85)),
+            metalness: Math.max(0, Math.min(mat.metalness ?? 0, 0.85)),
+            side: mat.side,
+          });
+          if (Array.isArray(obj.material)) {
+            const idx = obj.material.indexOf(mat);
+            if (idx >= 0) obj.material[idx] = std;
+          } else {
+            obj.material = std;
+          }
+          mat = std;
+        }
+        mat.transparent = false;
+        mat.opacity = 1;
+        mat.emissiveMap = null;
+        mat.emissive.setHex(0x000000);
+        mat.emissiveIntensity = 0;
+        if (mn.includes('warm ivory')) {
+          mat.color.setHex(0xdcb49a);
+          mat.roughness = 0.50;
+          mat.metalness = 0;
+        } else if (mn.includes('porcelain') || mn.includes('hand-fitted uv')) {
+          mat.color.setHex(0xfff6f0);
+          mat.roughness = 0.48;
+          mat.metalness = 0;
+        } else if (mn.includes('limbus') || mn.includes('iris') || mn.includes('sclera')) {
+          mat.color.setHex(0xffffff);
+          mat.roughness = 0.18;
+          mat.metalness = 0;
+        } else if (mn.includes('chestnut roots')) {
+          mat.color.setHex(0x3c1108);
+          mat.roughness = 0.62;
+          mat.metalness = 0;
+          mat.side = THREE.DoubleSide;
+        } else if (mn.includes('fibre') || on.includes('fibres')) {
+          mat.side = THREE.DoubleSide;
+          mat.roughness = 0.54;
+          mat.metalness = 0.04;
+        } else if (mn.includes('plume') && mn.includes('garnet')) {
+          mat.color.setHex(0x9e0e18);
+          mat.roughness = 0.48;
+          mat.metalness = 0.05;
+          mat.side = THREE.DoubleSide;
+        } else if (mn.includes('plume') && mn.includes('quill')) {
+          mat.color.setHex(0x6b181d);
+          mat.roughness = 0.42;
+        } else if (mn.includes('espresso black') || mn.includes('black calf')) {
+          mat.color.setHex(0x141010);
+          mat.roughness = 0.36;
+          mat.metalness = 0.08;
+        } else if (mn.includes('garnet') || mn.includes('lace') || mn.includes('satin') || mn.includes('taffeta') || mn.includes('ivory')) {
+          mat.side = THREE.DoubleSide;
+          mat.roughness = Math.max(0.22, Math.min(mat.roughness ?? 0.62, 0.72));
+        } else {
+          mat.roughness = Math.max(0.22, Math.min(mat.roughness ?? 0.75, 0.8));
+        }
+        // Guard against degenerate zero-length normals on decimated/curve geometry
+        const nAttr = obj.geometry?.attributes?.normal;
+        if (nAttr && !obj.geometry.userData.checkedNormals) {
+          const a = nAttr.array;
+          for (let i = 0; i < a.length; i += 3) {
+            const len = a[i] * a[i] + a[i + 1] * a[i + 1] + a[i + 2] * a[i + 2];
+            if (!Number.isFinite(len) || len < 1e-6) {
+              a[i] = 0; a[i + 1] = 1; a[i + 2] = 0;
+            }
+          }
+          nAttr.needsUpdate = true;
+          obj.geometry.userData.checkedNormals = true;
+        }
       } else if (id === 'thuan') {
         if (mn.includes('iris')) {
           mat.roughness = 0.18;
