@@ -1,6 +1,6 @@
 // Limehouse Street — Walkable Preview. Entry point.
 import * as THREE from 'three';
-import { makeMocapReview } from './mocap-review.mjs?v=20261224-r02';
+import { makeMocapReview } from './mocap-review.mjs?v=planted-walk-r01';
 import { buildWorld, POIS, ROUTE, SET_TOUR, SPAWN, BUILDINGS, LANE, YARD, BRANCH, DOCK, SPINE, FRONT_N, FRONT_S, RIVER_Z } from './layout.js';
 import { loadSets, updateSetLOD, setLightSources } from './sets.js';
 import { buildScene } from './scene.js?v=bonded-stores-r01';
@@ -12,7 +12,7 @@ import { RouteWalker } from './walker.js';
 import { loadProps } from './props.js';
 import { populate } from './life.js';
 import { StreetSound } from './audio.js';
-import { loadCharacters } from './characters.js?v=polly-groom-r03';
+import { loadCharacters } from './characters.js?v=planted-walk-r01';
 import { addLivedInDetails } from './livedin.js?v=bonded-stores-r01';
 import { populatePub } from './publife.js';
 import { createInteractions } from './interact.js';
@@ -549,7 +549,7 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.clas
 setTimeout(() => document.getElementById('badge')?.classList.add('quiet'), 6000);
 syncSoundUI();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('./sw.js?v=bonded-stores-r01').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=planted-walk-r01').catch(() => {});
 }
 requestAnimationFrame(frame);
 

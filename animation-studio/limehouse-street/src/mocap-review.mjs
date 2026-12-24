@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {makePatrol} from './mocap-patrol.mjs';
+import {makePatrol} from './mocap-patrol.mjs?v=planted-walk-r01';
 const url=new URL('../assets/motion/cmu-performers-r02.json',import.meta.url);
 const normalizeName=(n)=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 const gestures={lizzie:'welcome',polly:'bow'};

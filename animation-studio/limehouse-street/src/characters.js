@@ -2,6 +2,7 @@
 // - Lizzie (1888 performer, with the R02 temple groom and opera gloves)
 // - Thuan (rigged photoreal AfterTheRain web GLB with Idle/Walk, assets/characters/thuan.glb)
 // - Polly (rigged cabaret singer web copy with Idle animation, assets/characters/polly.glb)
+import {nativeWalkPlant} from './planted-foot.mjs?v=planted-walk-r01';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -475,6 +476,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
   function update(dt, player, pois = null) {
     elapsed += dt;
     const pb = player?.body;
+    for (const a of actors) a.nativePlant?.restore();
     for (const m of mixers) m.update(dt);
     for (const a of actors) {
       if (a.key) {
@@ -486,10 +488,12 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
         const pts = a.spec.patrol;
         const curWp = pts[a.wpIdx];
         if (a.wait > 0) {
+          a.patrolVelocity=0;
           a.wait -= dt;
           a.walking = false;
-          const restYaw = (curWp.restYaw ?? a.baseYaw) + Math.sin(elapsed * 0.45 + a.phase) * 0.14;
-          a.holder.rotation.y = angleLerp(a.holder.rotation.y, restYaw, dt * 1.8);
+          // The idle has no turning steps. Holding the last walking heading here
+          // preserves the player's planted contact rather than rotating both boots
+          // around a stationary root. Look gestures remain in their own actions.
           if (a.wait <= 0) {
             a.wpIdx = (a.wpIdx + 1) % pts.length;
           }
@@ -499,16 +503,21 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
           const d = Math.hypot(dx, dz);
           // Polite pause if player is standing right in front of her
           const blocked = pb && Math.hypot(pb.x - a.holder.position.x, pb.z - a.holder.position.z) < 1.15;
-          if (d < 0.08) {
+          if (d < 0.08001) {
+            a.patrolVelocity=0;
             a.walking = false;
             a.wait = curWp.pause || 4.0;
           } else if (blocked) {
+            a.patrolVelocity=0;
             a.walking = false;
-            const toPlayer = Math.atan2(pb.x - a.holder.position.x, pb.z - a.holder.position.z);
-            a.holder.rotation.y = angleLerp(a.holder.rotation.y, toPlayer, dt * 2.5);
+            // Yield without swivelling both feet. An inspection still uses the
+            // existing interaction animation rather than changing the walking rig.
           } else {
             a.walking = true;
-            const step = Math.min(d, (a.spec.walkSpeed || 0.85) * dt);
+            const gap=Math.max(0,d-.08), acceleration=2.65;
+            const targetSpeed=Math.min(a.spec.walkSpeed||.85,Math.sqrt(2*acceleration*gap));
+            a.patrolVelocity=Math.min(targetSpeed,(a.patrolVelocity||0)+acceleration*dt);
+            const step=Math.min(gap,a.patrolVelocity*dt);
             a.holder.position.x += (dx / d) * step;
             a.holder.position.z += (dz / d) * step;
             const moveYaw = Math.atan2(dx, dz);
@@ -521,6 +530,10 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
           a.walkBlend += (target - a.walkBlend) * Math.min(1, dt * 4.5);
           a.walkAction.setEffectiveWeight(a.walkBlend);
           a.idleAction.setEffectiveWeight(1 - a.walkBlend);
+          if(a.spec.id==='thuan'){
+            if(!a.nativePlant)a.nativePlant=nativeWalkPlant(a.model);
+            a.nativePlant?.update(a.walkAction.time,a.walkBlend,a.holder.rotation.y,a.walking);
+          }
         }
         // Keep Inspect POI glued to her live position
         if (pois) {

@@ -26,7 +26,8 @@ export function makePatrol(actor,world,poi) {
   };
   const away=proposals[name].find(pathClear);
   let stop=0, wait=name==='lizzie'?5.1:7.8, moving=false, testUntil=0, dist=0, blocked=0;
-  let mode='waiting';
+  let mode='waiting', velocity=0;
+  const acceleration=2.65, arrival=.032;
   function tick(dt,body,paused,speed) {
     if(!away)return 0;
     testUntil=Math.max(0,testUntil-dt);
@@ -36,29 +37,34 @@ export function makePatrol(actor,world,poi) {
       actor.holder.rotation.y+=Math.sign(gap)*Math.min(Math.abs(gap),dt*rate);
       return Math.abs(gap);
     };
-    if(paused){moving=false;mode='paused';return 0;}
+    if(paused){velocity=0;moving=false;mode='paused';return 0;}
     const close=!forced&&Math.hypot(pos.x-body.x,pos.z-body.z)<1.02;
     if(close) {
-      moving=false;mode='yielding';
+      velocity=0;moving=false;mode='yielding';
       rotate(Math.atan2(body.x-pos.x,body.z-pos.z),3.7);return 0;
     }
     if(wait>0){
-      moving=false;mode='waiting'; wait=Math.max(0,wait-dt);
+      velocity=0;moving=false;mode='waiting'; wait=Math.max(0,wait-dt);
       rotate(actor.baseYaw,3.7);return 0;
     }
     const [x,z]=stop===0?away:home;
     const dx=x-pos.x,dz=z-pos.z,length=Math.hypot(dx,dz);
-    if(length<.032){
+    if(length<arrival+.00001){
+      velocity=0;
       stop=1-stop;wait=name==='lizzie'?7.3:9.1;
       moving=false;mode='waiting';testUntil=0;
       return 0;
     }
     const yaw=Math.atan2(dx,dz);
-    if(rotate(yaw)>(moving?.55:.33)){moving=false;mode='turning';return 0;}
-    const stride=Math.min(length,speed*dt),rx=pos.x+dx*stride/length,rz=pos.z+dz*stride/length;
+    if(rotate(yaw)>(moving?.55:.33)){velocity=0;moving=false;mode='turning';return 0;}
+    // Accelerate into the existing straight route and brake to the existing stop mark.
+    const gap=Math.max(0,length-arrival);
+    const targetSpeed=Math.min(speed,Math.sqrt(2*acceleration*gap));
+    velocity=Math.min(targetSpeed,velocity+acceleration*dt);
+    const stride=Math.min(gap,velocity*dt),rx=pos.x+dx*stride/length,rz=pos.z+dz*stride/length;
     const height=world.heightAt(rx,rz);
     if(height===null||Math.abs(height-homeY)>.10||!world.segmentClear(pos.x,pos.z,rx,rz)||world.penetration(rx,rz,.28)>.003){
-      blocked++;moving=false;mode='blocked';stop=1-stop;wait=4.7;return 0;
+      blocked++;velocity=0;moving=false;mode='blocked';stop=1-stop;wait=4.7;return 0;
     }
     pos.set(rx,height,rz);dist+=stride;moving=true;mode='walking';
     if(poi){poi.x=rx;poi.z=rz;}
