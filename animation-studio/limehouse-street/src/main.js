@@ -1,6 +1,6 @@
 // Limehouse Street — Walkable Preview. Entry point.
 import * as THREE from 'three';
-import { makeMocapReview } from './mocap-review.mjs?v=lizzie-vaudeville-r05';
+import { makeMocapReview } from './mocap-review.mjs?v=lizzie-hair-check-r08';
 import { buildWorld, POIS, ROUTE, SET_TOUR, SPAWN, BUILDINGS, LANE, YARD, BRANCH, DOCK, SPINE, FRONT_N, FRONT_S, RIVER_Z } from './layout.js';
 import { loadSets, updateSetLOD, setLightSources } from './sets.js';
 import { buildScene } from './scene.js?v=bonded-stores-r01';
@@ -12,7 +12,7 @@ import { RouteWalker } from './walker.js';
 import { loadProps } from './props.js';
 import { populate } from './life.js';
 import { StreetSound } from './audio.js';
-import { loadCharacters } from './characters.js?v=lizzie-vaudeville-r05';
+import { loadCharacters } from './characters.js?v=lizzie-hair-check-r08';
 import { addLivedInDetails } from './livedin.js?v=bonded-stores-r01';
 import { populatePub } from './publife.js';
 import { createInteractions } from './interact.js';

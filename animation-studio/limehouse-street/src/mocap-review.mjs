@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {makePatrol} from './mocap-patrol.mjs?v=planted-walk-r01';
-import { WALK_SPEED, STRIDE } from './lizzie-weighted-walk.mjs?v=lizzie-vaudeville-r05';
+import { WALK_SPEED, STRIDE } from './lizzie-weighted-walk.mjs?v=lizzie-hair-check-r08';
+import { HAIR_CHECK_LENGTH } from './lizzie-hair-check.mjs?v=lizzie-hair-check-r08';
 const url=new URL('../assets/motion/cmu-performers-r02.json',import.meta.url);
 const normalizeName=(n)=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 const gestures={lizzie:'welcome',polly:'bow'};
@@ -67,7 +68,7 @@ export async function makeMocapReview(characters,player,world,pois,{controls=tru
     idle.time=id==='lizzie'?1.1:3.3;
     const patrol=makePatrol(actor,world,pois.find(p=>p.id===id));
     states.set(id,{actor,actions,idle,walk,patrol,speed:id==='lizzie'?WALK_SPEED:bank[walkKey].speed,
-      blendIdle:0,blendWalk:0,time:0,due:id==='lizzie'?5:8,lastSeen:-60,greeted:false});
+      blendIdle:0,blendWalk:0,time:0,due:id==='lizzie'?5:8,lastSeen:-60,greeted:false,hairDue:15,hairCount:0,hair:null});
     actor.mixer.addEventListener('finished',({action})=>{
       const s=states.get(id);
       if(s.active===action)queueMicrotask(()=>{
@@ -86,12 +87,21 @@ export async function makeMocapReview(characters,player,world,pois,{controls=tru
   window.addEventListener('keydown',e=>{if(/^(Key[WASD]|Arrow)/.test(e.code))focus=null;});
   function play(id,key=gestures[id]){
     const s=states.get(id),action=s?.actions[key];
-    if(!action||s.actor.takeAction)return false;
+    if(!action||s.actor.takeAction||s.hair)return false;
     stop(s);
     s.active=action.reset().setLoop(THREE.LoopOnce,1).setEffectiveWeight(1).play();
     s.active.clampWhenFinished=true;
     s.due=s.time+19;
     s.greeted=true;
+    return true;
+  }
+  function playHair(s,manual=false){
+    if(!s?.actor.hairCheckRig||s.actor.takeAction||s.hair||(!manual&&(s.active||s.blendWalk>.13)))return false;
+    if(manual)stop(s);
+    s.hair={time:0,weight:1,ending:false};
+    s.hairCount++;
+    s.hairDue=s.time+32+(s.hairCount*7)%13;
+    s.due=Math.max(s.due,s.time+5);
     return true;
   }
   for(const [id,key] of Object.entries(gestures)){
@@ -101,6 +111,7 @@ export async function makeMocapReview(characters,player,world,pois,{controls=tru
     b.disabled=!states.has(id);
     b.addEventListener('click',()=>{
       const s=states.get(id);
+      if(s.hair)return;
       focus=null;
       const [x,z,yaw,pitch]=front[id];
       const pos=s.actor.holder.position, home=s.patrol.debug().home;
@@ -117,7 +128,7 @@ export async function makeMocapReview(characters,player,world,pois,{controls=tru
     b.dataset.mocapWalk=id; b.disabled=!states.has(id);
     b.addEventListener('click',()=>{
       const s=states.get(id);
-      if(s.actor.takeAction)return;
+      if(s.actor.takeAction||s.hair)return;
       stop(s); s.greeted=true; s.due=s.time+18;
       const pos=s.actor.holder.position;
       const lizzie=id==='lizzie';
@@ -129,6 +140,20 @@ export async function makeMocapReview(characters,player,world,pois,{controls=tru
     });
     bar.append(b);
   }
+  const hairButton=document.createElement('button');hairButton.type='button';
+  hairButton.textContent='Lizzie · Hair';hairButton.dataset.mocapHair='lizzie';
+  hairButton.disabled=!states.get('lizzie')?.actor.hairCheckRig;
+  hairButton.addEventListener('click',()=>{
+    const s=states.get('lizzie');
+    if(!playHair(s,true))return;
+    focus=null;
+    const pos=s.actor.holder.position;
+    s.actor.holder.rotation.y=s.actor.baseYaw;
+    const x=pos.x+.84,z=pos.z+1.36;
+    player.mode='first';player.teleport(x,z,Math.atan2(pos.x-x,pos.z-z));
+    player.pitch=-.085;
+  });
+  bar.append(hairButton);
   if(controls)document.querySelector('#top-toolbar')?.append(bar);
   return {
     play,
@@ -147,7 +172,19 @@ export async function makeMocapReview(characters,player,world,pois,{controls=tru
         if(taking&&s.active)stop(s);
         const p=player.body, a=s.actor.holder.position;
         const d=Math.hypot(p.x-a.x,p.z-a.z);
-        const step=s.patrol.tick(dt,p,taking||!!s.active||(modal&&d<5)||d>19,s.speed);
+        if(id==='lizzie'){
+          if(!s.hair&&!taking&&!modal&&d>1.3&&d<6.0&&s.time>=s.hairDue&&s.patrol.mode==='waiting')
+            playHair(s);
+          if(s.hair){
+            const h=s.hair;
+            h.time+=dt;
+            if(taking||modal)h.ending=true;
+            if(h.ending)h.weight=Math.max(0,h.weight-dt*7);
+            if(h.time>=HAIR_CHECK_LENGTH||h.weight<=.001)s.hair=null;
+          }
+          s.actor.hairCheck=s.hair;
+        }
+        const step=s.patrol.tick(dt,p,taking||!!s.active||!!s.hair||(modal&&d<5)||d>19,s.speed);
         const weightWalk=step>0?Math.min(1,step/s.speed):0;
         const weightIdle=!taking&&!s.active&&!weightWalk&&d<18 ? 1:0;
         const lerp=1-Math.exp(-dt*12);
@@ -162,7 +199,7 @@ export async function makeMocapReview(characters,player,world,pois,{controls=tru
         }
         s.idle.setEffectiveWeight(s.blendIdle);
         if(d>8){if(s.time-s.lastSeen>7)s.greeted=false;continue;}
-        if(d>4.5||modal||taking||step>0)continue;
+        if(d>4.5||modal||taking||step>0||s.hair)continue;
         if(!s.greeted&&s.time>2&&!s.active){
           play(id);
         }else if(!s.active&&s.greeted&&s.time>s.due&&s.patrol.mode==='waiting'){
@@ -183,6 +220,7 @@ export async function makeMocapReview(characters,player,world,pois,{controls=tru
     debug(id) {
       const s=states.get(id);
       return s?{active:s.active?.getClip().name??null,time:s.active?.time??0,
+        hair:id==='lizzie'?{count:s.hairCount,due:s.hairDue,active:!!s.hair,contact:s.actor.hairCheckRig?.measured??null}:null,
         idle:{clip:s.idle.getClip().name,time:s.idle.time,weight:s.blendIdle},
         walk:s.walk?{clip:s.walk.getClip().name,time:s.walk.time,weight:s.blendWalk,tracks:s.walk.getClip().tracks.length}:
           {clip:'Lizzie vaudeville stride',time:(s.patrol.debug().dist%STRIDE)/s.speed,weight:s.blendWalk,feet:s.actor.weightedWalk?.measured??null,reaction:s.actor.weightedWalk?.reaction??null},

@@ -2,7 +2,8 @@
 // - Lizzie (1888 performer, with the R02 temple groom and opera gloves)
 // - Thuan (rigged photoreal AfterTheRain web GLB with Idle/Walk, assets/characters/thuan.glb)
 // - Polly (rigged cabaret singer web copy with Idle animation, assets/characters/polly.glb)
-import { addPhoneFaceFill, makeLizzieWalk } from './lizzie-weighted-walk.mjs?v=lizzie-vaudeville-r05';
+import { makeLizzieHairCheck } from './lizzie-hair-check.mjs?v=lizzie-hair-check-r08';
+import { addPhoneFaceFill, makeLizzieWalk } from './lizzie-weighted-walk.mjs?v=lizzie-hair-check-r08';
 import {nativeWalkPlant} from './planted-foot.mjs?v=planted-walk-r01';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -456,7 +457,10 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
           baseYaw: spec.yaw,
           phase: Math.random() * 6.28,
         };
-        if(spec.id==='lizzie')actor.weightedWalk=makeLizzieWalk(actor);
+        if(spec.id==='lizzie'){
+          actor.weightedWalk=makeLizzieWalk(actor);
+          actor.hairCheckRig=makeLizzieHairCheck(actor);
+        }
         actors.push(actor);
         report.loaded.push({
           id: spec.id,
@@ -480,7 +484,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
   function update(dt, player, pois = null) {
     elapsed += dt;
     const pb = player?.body;
-    for (const a of actors) { a.nativePlant?.restore(); a.weightedWalk?.restore(); }
+    for (const a of actors) { a.hairCheckRig?.restore(); a.nativePlant?.restore(); a.weightedWalk?.restore(); }
     for (const m of mixers) m.update(dt);
     for (const a of actors) {
       if (a.key) {
@@ -561,6 +565,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
         const {distance,weight,moving}=a.stageWalk;
         a.weightedWalk?.update(distance,weight,dt,pb,moving);
       }
+      a.hairCheckRig?.update(a.hairCheck?.time,a.hairCheck?.weight??0);
       if (a.lizzieHair) a.lizzieHair.update(dt);
       if (a.relaxedBones?.length) {
         // Keep relaxed stance after AnimationMixer writes the clip frame

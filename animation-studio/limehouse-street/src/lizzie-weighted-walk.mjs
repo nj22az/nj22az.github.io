@@ -70,8 +70,10 @@ export function makeLizzieWalk(actor) {
     Object.assign(l,solePivots(holder,model,l));
   }
   const center=(legs[0].base.z+legs[1].base.z)*.5;
+  const stage=actor.spec.id==='lizzie';
+  const centerX=(legs[0].base.x+legs[1].base.x)*.5;
   const touches=['pelvis','spine','ribcage','chest','neck','head',
-    'upperarmL','upperarmR','forearmL','forearmR','handL','handR',
+    'clavicleL','clavicleR','upperarmL','upperarmR','forearmL','forearmR','handL','handR',
     'thighL','thighR','shinL','shinR','footL','footR','eyeL','eyeR'].map(get).filter(Boolean);
   const saved=touches.map(b=>[b,new Quaternion()]);
   const hipsPosition=new Vector3();
@@ -125,7 +127,8 @@ export function makeLizzieWalk(actor) {
     rotatedPivot.copy(pivot).applyQuaternion(pitchQ);
     // Rotate around the contact patch, not around the ankle. Heel and toe
     // are separate fixed patches while their respective roll is active.
-    target.set(l.base.x+p.lateral,l.base.y+p.height,center+p.z);
+    const width=stage?.63:1;
+    target.set(centerX+(l.base.x-centerX)*width+p.lateral*(stage?.77:1),l.base.y+p.height,center+p.z);
     target.add(pivot).sub(rotatedPivot);
     holder.localToWorld(target);
     target.lerp(f,1-w);
@@ -161,28 +164,38 @@ export function makeLizzieWalk(actor) {
     const transfer=Math.cos(beat-1.32), twist=Math.sin(beat-.35);
     hips.getWorldPosition(base);
     // At landing she compresses; above each single support leg she rises.
-    const lift=-.013-.014*Math.cos(2*beat-.53);
-    look.set(.043*transfer*w,lift*w,.006*w).applyQuaternion(holderQ);
+    const lift=stage?(-.015-.011*Math.cos(2*beat-.66)):(-.013-.014*Math.cos(2*beat-.53));
+    const pass=stage?Math.cos(beat-1.42):transfer;
+    const hipTwist=stage?Math.sin(beat-.54):twist;
+    // The full pelvis shifts over the loaded leg. Rotation follows that
+    // transfer, instead of swinging the shoulders and calling it a strut.
+    look.set((stage?.066:.043)*pass*w,lift*w,(stage?.013:.006)*w).applyQuaternion(holderQ);
     hips.position.copy(hips.parent.worldToLocal(base.add(look)));
-    turn(pelvis,0,.048*twist*w,-.037*transfer*w);
-    turn(get('spine'),-.018*w,-.036*twist*w,.022*transfer*w);
-    turn(get('chest'),-.014*w,-.048*twist*w,.011*transfer*w);
+    turn(pelvis,(stage?-.010:0)*w,(stage?.113:.048)*hipTwist*w,-(stage?.082:.037)*pass*w);
+    turn(get('spine'),-(stage?.023:.018)*w,-(stage?.066:.036)*hipTwist*w,(stage?.046:.022)*pass*w);
+    turn(get('chest'),-(stage?.024:.014)*w,-(stage?.074:.048)*twist*w,(stage?.026:.011)*pass*w);
     const pump=Math.cos(beat-.13);
+    if(stage){
+      // Lower the actual shoulder girdle, not the character's head or ribcage.
+      const settle=Math.cos(beat-.68);
+      turn(get('clavicleL'),.020*w,-.017*w,(-.155+.012*settle)*w);
+      turn(get('clavicleR'),.017*w,.016*w,(.147+.011*settle)*w);
+    }
     for(const {side,arm,elbow,hand} of arms){
       if(!arm||!elbow||!hand)continue;
       arm.getWorldPosition(h);elbow.getWorldPosition(k);
       from.subVectors(k,h);
-      const swing=-side*pump;
+      const swing=-side*(stage?Math.cos(beat-.34):pump);
       // Do not inherit the idle's two slightly forward elbows as a walk pose.
-      to.set(side*.16,-1,.19*swing-.04).applyQuaternion(holderQ).normalize();
+      to.set(side*(stage?.107:.16),-1,(stage?.131:.19)*swing-(stage?.075:.04)).applyQuaternion(holderQ).normalize();
       to.lerp(axis.copy(from).normalize(),1-w).normalize();
       aim(arm,from,to);
       elbow.getWorldPosition(k);hand.getWorldPosition(f);
       from.subVectors(f,k);
-      to.set(side*.10,-1,.25*swing+.20).applyQuaternion(holderQ).normalize();
+      to.set(side*(stage?.066:.10),-1,(stage?.185:.25)*swing+(stage?(side>0?.25:.21):.20)).applyQuaternion(holderQ).normalize();
       to.lerp(axis.copy(from).normalize(),1-w).normalize();
       aim(elbow,from,to);
-      turn(hand,.04*swing*w,side*.018*w,0);
+      turn(hand,(stage?.045:.04)*swing*w,side*.018*w,stage?.022*side*w:0);
     }
     if(moving&&player){
       look.set(player.x-holder.position.x,0,player.z-holder.position.z);
@@ -200,7 +213,7 @@ export function makeLizzieWalk(actor) {
     const smileGoal=notice&&moving ? .42*ramp(age,.56,.81)*(1-ramp(age,1.10,1.48)):0;
     glance+=(goal-glance)*(1-Math.exp(-dt*12));
     smile+=(smileGoal-smile)*(1-Math.exp(-dt*10));
-    turn(get('neck'),.005*Math.sin(2*beat)*w,(.030*twist+glance*.47)*w,.010*transfer*w);
+    turn(get('neck'),.005*Math.sin(2*beat)*w,(.030*twist+glance*.47)*w,(stage?.007*pass:.010*transfer)*w);
     turn(get('head'),-.002*w,glance*.53*w,0);
     for(const side of ['L','R'])turn(get('eye'+side),0,eye*w,0);
     for(const s of smiles){
