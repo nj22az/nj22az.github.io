@@ -12,7 +12,7 @@ import {
 } from './kit.js';
 import { makeTextures, roomCard, signboard, poster, rng } from './textures.js';
 
-export function buildScene(scene) {
+export function buildScene(scene,{bondedNight=false}={}) {
   const T = makeTextures();
   const M = makeMaterials(T);
   const B = new Batcher();
@@ -135,6 +135,7 @@ export function buildScene(scene) {
 
   // ---------------------------------------------------------------- street furniture and props
   for (const l of LAMPS) {
+    if (bondedNight && l.type==='bracket' && l.x===35.6 && l.z===14) continue;
     if (l.type === 'post') {
       const y = groundY(l.x, l.z);
       gasLampPost(B, M, l.x, l.z, y);

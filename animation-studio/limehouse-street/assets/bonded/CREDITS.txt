@@ -1,0 +1,5 @@
+Poly Haven CC0 scans, encoded to WebP:
+https://polyhaven.com/a/dark_wooden_planks
+https://polyhaven.com/a/cobblestone_floor_02
+
+Brick, stone and sign are authored in the Bonded Stores game material module.

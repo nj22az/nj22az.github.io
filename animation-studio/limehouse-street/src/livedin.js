@@ -5,6 +5,7 @@
 // - A rolling lit handcart gliding slowly through the cobbles and fog
 // - A slow-drifting coal barge with navigation lantern on the Thames
 // - Pecking street pigeons near the horse trough and coffee rooms
+import {buildResidentialWashing} from './side-lane-washing.mjs?v=bonded-stores-r01';
 import * as THREE from 'three';
 import { PAVE_Y, FRONT_N, FRONT_S } from './layout.js';
 
@@ -418,7 +419,7 @@ function makePigeon(M) {
   return g;
 }
 
-export function addLivedInDetails(scene, world, { lowfx = false } = {}) {
+export function addLivedInDetails(scene, world, { lowfx = false, residentialWashing=false } = {}) {
   const rand = mulberry32(18881223);
   const M = makeMats();
   const group = new THREE.Group();
@@ -482,8 +483,14 @@ export function addLivedInDetails(scene, world, { lowfx = false } = {}) {
   const cloths = [
     ...addWashingLine(group, M, -14.8, FRONT_N + 0.1, -14.8, FRONT_S - 0.1, 6.5, rand),
     ...addWashingLine(group, M, 23.6, FRONT_N + 0.1, 23.6, FRONT_S - 0.1, 6.7, rand),
-    ...addWashingLine(group, M, 30.1, 14.5, 35.9, 14.5, 5.8, rand),
   ];
+  let washUpdate=null;
+  if(residentialWashing){
+    // Preserve the seeded draws of the retired installation so unrelated props stay put.
+    rand();const count=4+Math.floor(rand()*3);
+    for(let i=0;i<count*6;i++)rand();
+    washUpdate=buildResidentialWashing(group,{lowfx});
+  }else cloths.push(...addWashingLine(group,M,30.1,14.5,35.9,14.5,5.8,rand));
 
   // ---- passing lit handcart on the cobbles (moves slowly east -> west and loops out of fog)
   const cart = makeHandcart(M);
@@ -549,6 +556,7 @@ export function addLivedInDetails(scene, world, { lowfx = false } = {}) {
       }
     }
 
+    washUpdate?.(t);
     // washing lines swaying in the breeze
     for (const c of cloths) {
       c.pivot.rotation.x = Math.sin(t * c.spd + c.phase) * c.amp;

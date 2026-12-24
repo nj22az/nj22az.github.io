@@ -3,7 +3,9 @@ import * as THREE from 'three';
 import { makeMocapReview } from './mocap-review.mjs?v=20261224-r02';
 import { buildWorld, POIS, ROUTE, SET_TOUR, SPAWN, BUILDINGS, LANE, YARD, BRANCH, DOCK, SPINE, FRONT_N, FRONT_S, RIVER_Z } from './layout.js';
 import { loadSets, updateSetLOD, setLightSources } from './sets.js';
-import { buildScene } from './scene.js';
+import { buildScene } from './scene.js?v=bonded-stores-r01';
+import {buildBondedNight,lockBondedCamera,setBondedCamera} from './bonded-night.mjs?v=bonded-stores-r01';
+import {WASH_CAM} from './side-lane-washing.mjs?v=bonded-stores-r01';
 import { setupAtmosphere, LightPool, fogCards, lampHalos, makeComposer } from './atmosphere.js';
 import { Player, Input } from './player.js';
 import { RouteWalker } from './walker.js';
@@ -11,7 +13,7 @@ import { loadProps } from './props.js';
 import { populate } from './life.js';
 import { StreetSound } from './audio.js';
 import { loadCharacters } from './characters.js?v=polly-groom-r03';
-import { addLivedInDetails } from './livedin.js';
+import { addLivedInDetails } from './livedin.js?v=bonded-stores-r01';
 import { populatePub } from './publife.js';
 import { createInteractions } from './interact.js';
 import { createWeather } from './weather.js';
@@ -46,7 +48,7 @@ const stopLoadingLore = startLoadingLore(document.getElementById('loading-lore')
 const atmo = setupAtmosphere(scene, renderer);
 setStatus('Painting textures and building the street…');
 await new Promise((r) => setTimeout(r, 30));
-const built = buildScene(scene);
+const built = buildScene(scene,{bondedNight:true});
 
 // Film sets imported from the studio's Blender scenes (assets/sets). Any that fail leave their stand-in.
 setStatus('Loading the film sets…');
@@ -58,6 +60,7 @@ const loadedIds = new Set(setReport.sets.map((s) => s.id));
 for (const [id, g] of Object.entries(built.placeholders)) if (loadedIds.has(id)) scene.remove(g);
 built.withSets.visible = loadedIds.has('hound-hen');
 const lampSources = built.lights.filter((l) => !(l.placeholder && loadedIds.has(l.placeholder))).concat(setLightSources(setReport.sets));
+const bondedArt = buildBondedNight(scene,built.M,LOWFX,{upper:true});
 const world = buildWorld(setReport.sets);
 const pool = new LightPool(scene, lampSources, LOWFX ? 6 : 12);
 const fog = fogCards(scene, built.T.fog, lampSources, LOWFX ? 120 : 320);
@@ -65,12 +68,17 @@ lampHalos(scene, built.T.glow, lampSources.filter((l) => l.kind === 'lamp'));
 const { composer, grade, bloomPass } = makeComposer(renderer, scene, camera, { bloom: !LOWFX });
 
 const player = new Player(world, camera, SPAWN);
+const reviewShot = params.get('shot');
+if(reviewShot==='bonded')setBondedCamera(player);
+if(reviewShot==='washing'){
+  player.mode='first';player.teleport(WASH_CAM.x,WASH_CAM.z,WASH_CAM.yaw);player.pitch=WASH_CAM.pitch;
+}
 scene.add(player.pawn);
 
 // people, animals, chimney smoke and window flicker
 const life = populate(scene, world, built, { lowfx: LOWFX });
 // everyday clutter, braziers, washing lines, rolling handcart, barge & pigeons
-const livedIn = addLivedInDetails(scene, world, { lowfx: LOWFX });
+const livedIn = addLivedInDetails(scene, world, { lowfx: LOWFX, residentialWashing:true });
 // Hound & Hen pub interior life (hearth fire, landlord, regulars, candles, tavern menu)
 const pubLife = populatePub(scene, { lowfx: LOWFX, hasPubSet: loadedIds.has('hound-hen') });
 // toggleable 1888 London drizzle & animated puddle ripples
@@ -495,6 +503,8 @@ function frame(now) {
 function render(dt = 0.016) {
   renderer.info.reset();
   player.updateCamera(dt);
+  lockBondedCamera(player,camera,reviewShot==='bonded' && !photoMode);
+  bondedArt.update(time);
   updateSetLOD(setReport.sets, camera.position, LOWFX ? 0.7 : 1, LOWFX ? 28 : 85);
   pool.update(camera.position, dt, time);
   fog.material.uniforms.time.value = time;
@@ -539,7 +549,7 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.clas
 setTimeout(() => document.getElementById('badge')?.classList.add('quiet'), 6000);
 syncSoundUI();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=bonded-stores-r01').catch(() => {});
 }
 requestAnimationFrame(frame);
 
