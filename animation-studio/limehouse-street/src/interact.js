@@ -15,7 +15,7 @@ const DIALOGUE = {
     action: { label: 'Where’s the Saloon Bar?', toast: 'Take the Saloon Bar door under the pub sign. Push it from either side.' },
   },
   thuan: {
-    name: 'Thuan',
+    name: 'Sue',
     role: 'Visitor on Limehouse Street',
     dot: '#f5c757',
     lines: [
@@ -75,7 +75,7 @@ const ACTIVITIES = {
   ],
 };
 
-export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspect3D, onBuyItem, onTalk, onPubMeet, onPubBell, onPubHold }) {
+export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspect3D, onBuyItem, onTalk, onTalkLine, onTalkClose, onPubMeet, onPubBell, onPubHold }) {
   const talkSheet = document.getElementById('talk-sheet');
   const talkDot = document.getElementById('talk-dot');
   const talkTitle = document.getElementById('talk-title');
@@ -97,6 +97,7 @@ export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspec
     if (talkTitle) talkTitle.textContent = d.name;
     if (talkRole) talkRole.textContent = d.role;
     if (talkBody) talkBody.textContent = d.lines[idx];
+    onTalkLine?.(activeChar,d.lines[idx]);
     if (btnAct) {
       if (d.action) {
         btnAct.hidden = false;
@@ -118,6 +119,7 @@ export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspec
 
   function closeTalk() {
     if (talkSheet) talkSheet.hidden = true;
+    onTalkClose?.();
     activeChar = null;
   }
 

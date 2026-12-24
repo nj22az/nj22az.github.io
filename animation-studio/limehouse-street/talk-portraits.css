@@ -1,0 +1,50 @@
+/* RPG portrait and readable dialogue, anchored below the in-world face. */
+#talk-sheet {
+  width: min(36rem, calc(100vw - 24px));
+  left: 50%;
+  right: auto;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-height: min(36vh, 23rem);
+  overflow: auto;
+  padding: 12px clamp(12px, 3vw, 19px) 13px;
+  box-sizing: border-box;
+}
+#talk-sheet[hidden], #talk-frame[hidden] { display: none; }
+#talk-sheet .talk-cast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: clamp(11px, 2.8vw, 17px);
+  align-items: start;
+}
+#talk-sheet .talk-cast:has(.talk-frame:not([hidden])) {
+  grid-template-columns: clamp(81px, 23vw, 128px) minmax(0, 1fr);
+}
+#talk-sheet .talk-frame {
+  position: relative;
+  grid-column: 1;
+  aspect-ratio: 156 / 176;
+  align-self: start;
+  border: 1px solid rgba(217, 168, 91, .62);
+  border-radius: 9px;
+  overflow: hidden;
+  background: #161917;
+  box-shadow: 0 0 0 2px rgb(22 17 12 / .86), 0 6px 12px rgb(0 0 0 / .26);
+  margin: 3px 0 0;
+}
+#talk-sheet .talk-frame canvas {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+#talk-sheet .talk-text { min-width: 0; }
+#talk-sheet .sheet-header { min-width: 0; gap: 7px; margin-bottom: 4px; }
+#talk-sheet .talk-cast p, #talk-sheet .talk-quote { margin-bottom: 0; }
+#talk-sheet .talk-quote { margin-top: 6px; padding: 0; }
+#talk-sheet .sheet-actions { margin-top: 10px; }
+#talk-sheet .sheet-actions > button, #btn-talk-close { min-height: 44px; }
+#btn-talk-close { min-width: 44px; flex: 0 0 44px; }
+@media (max-height: 510px) and (orientation: landscape) {
+  #talk-sheet { max-height: 48vh; width: min(34rem, calc(100vw - 24px)); }
+  #talk-sheet .talk-cast:has(.talk-frame:not([hidden])) { grid-template-columns: 63px minmax(0, 1fr); }
+}

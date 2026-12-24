@@ -1,3 +1,4 @@
+import {createLiveTalkHead} from './live-talk-head.mjs?v=live-head-r05';
 // Limehouse Street — Walkable Preview. Entry point.
 import * as THREE from 'three';
 import { makeMocapReview } from './mocap-review.mjs?v=hound-hair-r01';
@@ -17,7 +18,7 @@ import { addLivedInDetails } from './livedin.js?v=bonded-stores-r01';
 import { makePubDoor, makePubBell } from './pub-swing-door.mjs?v=hound-palm-r04';
 import { makeHoundMeet } from './pub-performers.mjs?v=hound-palm-r04';
 import { populatePub } from './publife.js?v=hound-palm-r04';
-import { createInteractions } from './interact.js?v=hound-palm-r04';
+import { createInteractions } from './interact.js?v=live-head-r05';
 import { createWeather } from './weather.js';
 import { createPropInspector } from './inspect3d.js';
 import { createParallelUniverse, startLoadingLore } from './parallel.js';
@@ -178,7 +179,10 @@ function stepPubDoor(dt){
   pubDoor.update(dt,[{...player.body,r:.30},...characters.actors.map(a=>({x:a.holder.position.x,z:a.holder.position.z,r:.235}))]);
   pubBell.update(dt);
 }
+const liveTalkHead=createLiveTalkHead(renderer,characters.actors,{lowfx:LOWFX});
 const interact = createInteractions({
+  onTalkLine:(id,text)=>liveTalkHead.say(id,text),
+  onTalkClose:()=>liveTalkHead.close(),
   onPubMeet: () => { closePanel(); hound.start(); },
   onPubBell: () => { closePanel(); pubBell.press(); hound.start(); },
   onPubHold: () => { closePanel(); pubDoor.toggleHold(player.body); },
@@ -535,7 +539,7 @@ function render(dt = 0.016) {
   if (ui.crosshairLayer) ui.crosshairLayer.hidden = modalOpen;
   if (ui.thumbstick) ui.thumbstick.hidden = modalOpen;
   if (current && !modalOpen) {
-    const cleanName = current.name.replace(/ \((film|street) set r0\d\)$/, '');
+    const cleanName = current.id==='thuan'?'Sue':current.name.replace(/ \((film|street) set r0\d\)$/, '');
     const isCast = ['lizzie', 'thuan', 'polly'].includes(current.id);
     ui.prompt.hidden = false;
     ui.prompt.innerHTML = `<kbd>E</kbd> ${current.id==='hound-door' ? 'Push' : isCast ? 'Talk to' : 'Inspect'} <span>${cleanName}</span>`;
@@ -551,6 +555,9 @@ function render(dt = 0.016) {
     parallel.notePlaceVisit(curPlace);
   }
   if (!ui.map.hidden) drawMap();
+  if(interact.isTalkOpen()){
+    liveTalkHead.tick(dt);liveTalkHead.applyInWorld?.();
+  }
   composer.render(dt);
 }
 
@@ -578,6 +585,7 @@ window.__LH = {
   pubDoor: () => ({swing:pubDoor.debug(),bell:pubBell.debug()}),
   hound: () => hound.debug(),
   mocap: id => mocap?.debug(id) ?? null,
+  ...(DEBUG?{talkHead:()=>liveTalkHead.debug()}:{}),
   renderInfo: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
   get state() { return { x: player.body.x, y: player.body.y, z: player.body.z, yaw: player.yaw, pitch: player.pitch, mode: player.mode, place: placeName(), prompt: current?.id || null, panelOpen: !ui.panel.hidden, fps, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }; },
   teleport: (x, z, yaw) => player.teleport(x, z, yaw),

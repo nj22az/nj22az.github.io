@@ -10,6 +10,7 @@
 <title>Limehouse Street — Walkable Preview</title>
 <meta name="claude:search" content="A walkable 3D web preview of a foggy Victorian riverside street at night, built from procedural buildings, gas lamps and wet cobbles, with people, animals, chimney smoke and a procedural soundscape. Walk with WASD or a touch stick, drag to look, step into a laundry, a pub, a ship chandlery and an eel and pie house, walk down to a Thames dockside, and inspect labelled set pieces. It looks like a photographed miniature film set, in the manner of a first-person exploration game.">
 <link rel="stylesheet" href="styles.css?v=performers-mocap-r02">
+<link rel="stylesheet" href="talk-portraits.css?v=live-head-r05">
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
@@ -109,21 +110,28 @@
   </section>
 
   <!-- Cast Character Dialogue Sheet (Johansson World style) -->
-  <section id="talk-sheet" class="modal-sheet talk-sheet" hidden role="dialog" aria-labelledby="talk-title">
+  <section id="talk-sheet" class="modal-sheet talk-sheet" hidden role="dialog" aria-labelledby="talk-title" aria-describedby="talk-body">
     <div class="sheet-grabber"></div>
-    <header class="sheet-header">
-      <div class="talk-hdr">
-        <span id="talk-dot" class="dot"></span>
-        <div>
-          <h2 id="talk-title" class="sheet-title">Lizzie</h2>
-          <p id="talk-role" class="sheet-subtitle">Cabaret Singer · Limehouse</p>
-        </div>
+    <div class="talk-cast">
+      <figure id="talk-frame" class="talk-frame" aria-hidden="true" hidden>
+        <canvas id="talk-live-head" width="156" height="176"></canvas>
+      </figure>
+      <div class="talk-text">
+        <header class="sheet-header">
+          <div class="talk-hdr">
+            <span id="talk-dot" class="dot"></span>
+            <div>
+              <h2 id="talk-title" class="sheet-title">Lizzie</h2>
+              <p id="talk-role" class="sheet-subtitle">Cabaret Singer · Limehouse</p>
+            </div>
+          </div>
+          <button id="btn-talk-close" class="apple-pill pill-circle-34 tertiary-pill" type="button" aria-label="Close">
+            <svg class="ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <p id="talk-body" class="sheet-copy talk-quote" aria-live="polite"></p>
       </div>
-      <button id="btn-talk-close" class="apple-pill pill-circle-34 tertiary-pill" type="button" aria-label="Close">
-        <svg class="ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-      </button>
-    </header>
-    <p id="talk-body" class="sheet-copy talk-quote"></p>
+    </div>
     <div class="sheet-actions">
       <button id="btn-talk-next" class="apple-pill pill-34 tertiary-pill" type="button">Next line</button>
       <button id="btn-talk-action" class="apple-pill pill-34 amber-pill" type="button"></button>
@@ -257,6 +265,6 @@
   <div id="rights">© Johansson Animation Studios. All rights reserved. Not licensed for reuse.</div>
 </div>
 
-<script type="module" src="src/main.js?v=hound-hair-r01"></script>
+<script type="module" src="src/main.js?v=live-head-main-r01"></script>
 </body>
 </html>
