@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {makePatrol} from './mocap-patrol.mjs?v=planted-walk-r01';
+import { WALK_SPEED, STRIDE } from './lizzie-weighted-walk.mjs?v=lizzie-vaudeville-r05';
 const url=new URL('../assets/motion/cmu-performers-r02.json',import.meta.url);
 const normalizeName=(n)=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
 const gestures={lizzie:'welcome',polly:'bow'};
@@ -62,10 +63,10 @@ export async function makeMocapReview(characters,player,world,pois,{controls=tru
     }));
     const [idleKey,walkKey]=locomotion[id];
     const loop=(key)=>actor.mixer.clipAction(buildClip(actor,key,bank[key])).setEffectiveWeight(0).setLoop(THREE.LoopRepeat,Infinity).play();
-    const idle=loop(idleKey), walk=loop(walkKey);
+    const idle=loop(idleKey), walk=id==='lizzie'?null:loop(walkKey);
     idle.time=id==='lizzie'?1.1:3.3;
     const patrol=makePatrol(actor,world,pois.find(p=>p.id===id));
-    states.set(id,{actor,actions,idle,walk,patrol,speed:bank[walkKey].speed,
+    states.set(id,{actor,actions,idle,walk,patrol,speed:id==='lizzie'?WALK_SPEED:bank[walkKey].speed,
       blendIdle:0,blendWalk:0,time:0,due:id==='lizzie'?5:8,lastSeen:-60,greeted:false});
     actor.mixer.addEventListener('finished',({action})=>{
       const s=states.get(id);
@@ -153,8 +154,12 @@ export async function makeMocapReview(characters,player,world,pois,{controls=tru
         s.blendWalk+=(weightWalk-s.blendWalk)*lerp;
         s.blendIdle+=(weightIdle-s.blendIdle)*lerp;
         if(taking){s.blendWalk=0;s.blendIdle=0;}
-        s.walk.setEffectiveWeight(s.blendWalk);
-        s.walk.paused=weightWalk===0&&s.blendWalk<.025;
+        if(s.walk){
+          s.walk.setEffectiveWeight(s.blendWalk);
+          s.walk.paused=weightWalk===0&&s.blendWalk<.025;
+        }else{
+          s.actor.stageWalk={distance:s.patrol.debug().dist,weight:s.blendWalk,moving:step>0&&!taking&&!s.active};
+        }
         s.idle.setEffectiveWeight(s.blendIdle);
         if(d>8){if(s.time-s.lastSeen>7)s.greeted=false;continue;}
         if(d>4.5||modal||taking||step>0)continue;
@@ -179,7 +184,8 @@ export async function makeMocapReview(characters,player,world,pois,{controls=tru
       const s=states.get(id);
       return s?{active:s.active?.getClip().name??null,time:s.active?.time??0,
         idle:{clip:s.idle.getClip().name,time:s.idle.time,weight:s.blendIdle},
-        walk:{clip:s.walk.getClip().name,time:s.walk.time,weight:s.blendWalk,tracks:s.walk.getClip().tracks.length},
+        walk:s.walk?{clip:s.walk.getClip().name,time:s.walk.time,weight:s.blendWalk,tracks:s.walk.getClip().tracks.length}:
+          {clip:'Lizzie vaudeville stride',time:(s.patrol.debug().dist%STRIDE)/s.speed,weight:s.blendWalk,feet:s.actor.weightedWalk?.measured??null,reaction:s.actor.weightedWalk?.reaction??null},
         route:s.patrol.debug(),
         takes:Object.fromEntries(Object.entries(s.actions).map(([k,a])=>[k,{name:a.getClip().name,duration:a.getClip().duration,tracks:a.getClip().tracks.length}]))}:null;
     },

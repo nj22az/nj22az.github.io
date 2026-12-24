@@ -2,6 +2,7 @@
 // - Lizzie (1888 performer, with the R02 temple groom and opera gloves)
 // - Thuan (rigged photoreal AfterTheRain web GLB with Idle/Walk, assets/characters/thuan.glb)
 // - Polly (rigged cabaret singer web copy with Idle animation, assets/characters/polly.glb)
+import { addPhoneFaceFill, makeLizzieWalk } from './lizzie-weighted-walk.mjs?v=lizzie-vaudeville-r05';
 import {nativeWalkPlant} from './planted-foot.mjs?v=planted-walk-r01';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -358,6 +359,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
 
         const model = gltf.scene;
         tuneMaterials(model, spec.id, authoredPolly);
+        if(lowfx)addPhoneFaceFill(model,spec.id);
         const dim = groundAndScale(model, spec.id === 'polly' && !authoredPolly ? 1.70 : spec.targetHeight);
         if (spec.id === 'lizzie') {
           // R07 body scale and horizontal anchor, independent of the groom bounds.
@@ -436,7 +438,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
           });
         }
 
-        actors.push({
+        const actor = {
           spec,
           holder,
           model,
@@ -453,7 +455,9 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
           baseY: model.position.y,
           baseYaw: spec.yaw,
           phase: Math.random() * 6.28,
-        });
+        };
+        if(spec.id==='lizzie')actor.weightedWalk=makeLizzieWalk(actor);
+        actors.push(actor);
         report.loaded.push({
           id: spec.id,
           name: spec.name,
@@ -476,7 +480,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
   function update(dt, player, pois = null) {
     elapsed += dt;
     const pb = player?.body;
-    for (const a of actors) a.nativePlant?.restore();
+    for (const a of actors) { a.nativePlant?.restore(); a.weightedWalk?.restore(); }
     for (const m of mixers) m.update(dt);
     for (const a of actors) {
       if (a.key) {
@@ -552,6 +556,10 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
         const amp = a.spec.lookAtYawRange ? a.spec.lookAtYawRange[1] : 0.08;
         a.holder.rotation.y = a.baseYaw + Math.sin(elapsed * 0.38 + a.phase) * amp + Math.sin(elapsed * 0.17) * amp * 0.35;
         a.holder.position.y = a.spec.y + Math.sin(elapsed * 0.72 + a.phase) * 0.003;
+      }
+      if(a.stageWalk) {
+        const {distance,weight,moving}=a.stageWalk;
+        a.weightedWalk?.update(distance,weight,dt,pb,moving);
       }
       if (a.lizzieHair) a.lizzieHair.update(dt);
       if (a.relaxedBones?.length) {
