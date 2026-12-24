@@ -12,7 +12,7 @@ const DIALOGUE = {
       '“Polly’s waiting across the cobbles by the Concert Room arch. Once the piano strikes up, you can hear it half-way to St Anne’s.”',
       '“Mind the wet setts by the kerb — the coal cart just went past and the tide is turning down at the stairs.”',
     ],
-    action: { label: 'Step into The Hound & Hen', teleport: [1.55, -7.25, Math.PI / 2], toast: 'Stepped inside The Hound & Hen.' },
+    action: { label: 'Where’s the Saloon Bar?', toast: 'Take the Saloon Bar door under the pub sign. Push it from either side.' },
   },
   thuan: {
     name: 'Thuan',
@@ -40,6 +40,9 @@ const DIALOGUE = {
 };
 
 const ACTIVITIES = {
+  'hound-bill': [{label:'Ask Lizzie & Polly to check the bill', pubMeet:true}],
+  'hound-call': [{label:'Pull the brass bell for Lizzie & Polly', pubBell:true}],
+  'hound-door-stay': [{label:'Hook or release the door stay', pubHold:true}],
   'hound-hen': [
     { label: 'Order Pint of Porter (2d)', buy: 'porter' },
     { label: 'Order Pie & Mash (4d)', buy: 'piemash' },
@@ -72,7 +75,7 @@ const ACTIVITIES = {
   ],
 };
 
-export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspect3D, onBuyItem, onTalk }) {
+export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspect3D, onBuyItem, onTalk, onPubMeet, onPubBell, onPubHold }) {
   const talkSheet = document.getElementById('talk-sheet');
   const talkDot = document.getElementById('talk-dot');
   const talkTitle = document.getElementById('talk-title');
@@ -132,10 +135,10 @@ export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspec
     closeTalk();
     if (act?.teleport) {
       onTeleport(...act.teleport);
-      if (act.toast) onToast(act.toast);
     } else if (act?.camera) {
       onOpenCamera();
     }
+    if(act?.toast)onToast(act.toast);
   });
 
   btnClose?.addEventListener('click', (e) => {
@@ -159,6 +162,9 @@ export function createInteractions({ onTeleport, onToast, onOpenCamera, onInspec
       b.textContent = a.label;
       b.addEventListener('click', (e) => {
         e.stopPropagation();
+        if(a.pubMeet){onPubMeet?.();return;}
+        if(a.pubBell){onPubBell?.();return;}
+        if(a.pubHold){onPubHold?.();return;}
         if (a.buy && onBuyItem) onBuyItem(a.buy);
         else if (a.prop3d && onInspect3D) onInspect3D(a.prop3d);
         else if (a.toast) onToast(a.toast);

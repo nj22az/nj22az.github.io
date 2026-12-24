@@ -1,21 +1,23 @@
 // Limehouse Street — Walkable Preview. Entry point.
 import * as THREE from 'three';
-import { makeMocapReview } from './mocap-review.mjs?v=lizzie-hair-check-r08';
-import { buildWorld, POIS, ROUTE, SET_TOUR, SPAWN, BUILDINGS, LANE, YARD, BRANCH, DOCK, SPINE, FRONT_N, FRONT_S, RIVER_Z } from './layout.js';
+import { makeMocapReview } from './mocap-review.mjs?v=hound-hair-r01';
+import { buildWorld, POIS, ROUTE, SET_TOUR, SPAWN, BUILDINGS, LANE, YARD, BRANCH, DOCK, SPINE, FRONT_N, FRONT_S, RIVER_Z } from './layout.js?v=hound-palm-r04';
 import { loadSets, updateSetLOD, setLightSources } from './sets.js';
 import { buildScene } from './scene.js?v=bonded-stores-r01';
 import {buildBondedNight,lockBondedCamera,setBondedCamera} from './bonded-night.mjs?v=bonded-stores-r01';
 import {WASH_CAM} from './side-lane-washing.mjs?v=bonded-stores-r01';
 import { setupAtmosphere, LightPool, fogCards, lampHalos, makeComposer } from './atmosphere.js';
-import { Player, Input } from './player.js';
+import { Player, Input } from './player.js?v=hound-palm-r04';
 import { RouteWalker } from './walker.js';
 import { loadProps } from './props.js';
 import { populate } from './life.js';
 import { StreetSound } from './audio.js';
-import { loadCharacters } from './characters.js?v=lizzie-hair-check-r08';
+import { loadCharacters } from './characters.js?v=hound-hair-r01';
 import { addLivedInDetails } from './livedin.js?v=bonded-stores-r01';
-import { populatePub } from './publife.js';
-import { createInteractions } from './interact.js';
+import { makePubDoor, makePubBell } from './pub-swing-door.mjs?v=hound-palm-r04';
+import { makeHoundMeet } from './pub-performers.mjs?v=hound-palm-r04';
+import { populatePub } from './publife.js?v=hound-palm-r04';
+import { createInteractions } from './interact.js?v=hound-palm-r04';
 import { createWeather } from './weather.js';
 import { createPropInspector } from './inspect3d.js';
 import { createParallelUniverse, startLoadingLore } from './parallel.js';
@@ -80,7 +82,7 @@ const life = populate(scene, world, built, { lowfx: LOWFX });
 // everyday clutter, braziers, washing lines, rolling handcart, barge & pigeons
 const livedIn = addLivedInDetails(scene, world, { lowfx: LOWFX, residentialWashing:true });
 // Hound & Hen pub interior life (hearth fire, landlord, regulars, candles, tavern menu)
-const pubLife = populatePub(scene, { lowfx: LOWFX, hasPubSet: loadedIds.has('hound-hen') });
+const pubLife = populatePub(scene, { lowfx: LOWFX, hasPubSet: loadedIds.has('hound-hen'), relight: !params.has('old-pub-light') });
 // toggleable 1888 London drizzle & animated puddle ripples
 const weather = createWeather(scene, { lowfx: LOWFX });
 // 360° 3D Victorian prop studio inspector
@@ -167,7 +169,19 @@ const parallel = createParallelUniverse({
   onInspect3D: (id) => { closePanel(); ui.help.hidden = true; propInspector.open(id); },
 });
 
+const hasHound=loadedIds.has('hound-hen');
+const pubDoor=makePubDoor({scene,world,pois:POIS,notify:showToast,enabled:hasHound});
+const pubBell=makePubBell(scene,hasHound);
+player.onBeforeMove=pubDoor.requestMove;
+const hound = makeHoundMeet({scene,world,characters,pois:POIS,notify:showToast,door:pubDoor,enabled:hasHound});
+function stepPubDoor(dt){
+  pubDoor.update(dt,[{...player.body,r:.30},...characters.actors.map(a=>({x:a.holder.position.x,z:a.holder.position.z,r:.235}))]);
+  pubBell.update(dt);
+}
 const interact = createInteractions({
+  onPubMeet: () => { closePanel(); hound.start(); },
+  onPubBell: () => { closePanel(); pubBell.press(); hound.start(); },
+  onPubHold: () => { closePanel(); pubDoor.toggleHold(player.body); },
   onTeleport: (x, z, yaw) => player.teleport(x, z, yaw),
   onToast: (msg) => showToast(msg),
   onOpenCamera: () => setPhotoMode(true),
@@ -246,6 +260,7 @@ function nearestInspect() {
     if (d > 1.0 && facing < 0.2) continue;
     // must have a clear line (no inspecting through walls)
     if (world.raycast(b.x, b.z, p.x, p.z, 0) < 0.97 && d > 0.8) continue;
+    if(p.id!=='hound-door'&&p.id!=='hound-door-stay'&&!pubDoor.canMove(b.x,b.z,p.x,p.z,.006))continue;
     const score = d - facing;
     if (score < bestScore) { bestScore = score; best = p; }
   }
@@ -257,6 +272,7 @@ function inspect() {
   if (!ui.panel.hidden) { closePanel(); return; }
   const p = current;
   if (!p) return;
+  if(p.id==='hound-door'){pubDoor.push(player.body);return;}
   if (interact.openTalk(p.id)) return;
   ui.panelTitle.textContent = p.name.replace(/ \((film|street) set r0\d\)$/, '');
   ui.panelBody.textContent = p.desc || p.text;
@@ -364,7 +380,7 @@ document.querySelectorAll('#props-3d-row button').forEach((b) => {
 // teleports
 const GOTO = [
   ['Limehouse Street (start)', SPAWN.x, SPAWN.z, SPAWN.yaw],
-  ['Practice yard', -4, -23, 0], ["Rosie's Laundry", -15.2, -8.4, Math.PI], ['Tenement threshold', -8.4, -7.6, Math.PI], ['The Hound & Hen', 1.55, -7.25, Math.PI / 2],
+  ['Practice yard', -4, -23, 0], ["Rosie's Laundry", -15.2, -8.4, Math.PI], ['Tenement threshold', -8.4, -7.6, Math.PI], ['The Hound & Hen entrance', 3.78, -4.34, Math.PI],
   ['Black Lantern foyer', -29, -7.5, Math.PI], ['Music hall', -31, 2.5, 0], ['Fog cabaret', -3, 7.6, 0],
   ['Ship chandlery', -38.6, -7.5, Math.PI], ['Eel and pie house', 9, 7.5, 0], ['Downstream branch', 33, 8, 0],
   ['Dockside street', 33.4, 27.4, 0], ['River stairs', 33.4, 42.5, 0], ['Wharf apron', 56, 43.5, Math.PI / 2],
@@ -484,11 +500,13 @@ function frame(now) {
     input.apply();
   }
   if (!photoFrozen) {
+    stepPubDoor(dt);
     player.step(dt);
     life.update(dt, time, player);
     livedIn.update(dt, time, player);
     pubLife.update(dt, time, player);
     mocap?.update(dt, !ui.panel.hidden || !ui.help.hidden || interact.isTalkOpen() || photoMode || parallel.isOpen());
+    hound.update(dt,player,!ui.panel.hidden||!ui.help.hidden||interact.isTalkOpen()||photoMode||parallel.isOpen());
     characters.update(dt, player, POIS);
     weather.update(dt, player);
   }
@@ -520,7 +538,7 @@ function render(dt = 0.016) {
     const cleanName = current.name.replace(/ \((film|street) set r0\d\)$/, '');
     const isCast = ['lizzie', 'thuan', 'polly'].includes(current.id);
     ui.prompt.hidden = false;
-    ui.prompt.innerHTML = `<kbd>E</kbd> ${isCast ? 'Talk to' : 'Inspect'} <span>${cleanName}</span>`;
+    ui.prompt.innerHTML = `<kbd>E</kbd> ${current.id==='hound-door' ? 'Push' : isCast ? 'Talk to' : 'Inspect'} <span>${cleanName}</span>`;
     ui.reticle?.classList.add('focused');
   } else {
     ui.prompt.hidden = true;
@@ -557,6 +575,8 @@ requestAnimationFrame(frame);
 window.__LH = {
   ready: true,
   scene, camera, _sets: setReport.sets, world, player, POIS, ROUTE, SET_TOUR, propReport, life, sound, characters, parallel, setReport: { loaded: [...loadedIds], failed: setReport.failed, lowfx: LOWFX },
+  pubDoor: () => ({swing:pubDoor.debug(),bell:pubBell.debug()}),
+  hound: () => hound.debug(),
   mocap: id => mocap?.debug(id) ?? null,
   renderInfo: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
   get state() { return { x: player.body.x, y: player.body.y, z: player.body.z, yaw: player.yaw, pitch: player.pitch, mode: player.mode, place: placeName(), prompt: current?.id || null, panelOpen: !ui.panel.hidden, fps, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }; },
@@ -576,6 +596,7 @@ window.__LH = {
       player.yaw = cmd.yaw;
       Object.assign(player.input, { forward: 1, strafe: 0, turn: 0, run: true });
       const px = player.body.x, pz = player.body.z;
+      stepPubDoor(dt);
       player.step(dt);
       maxPen = Math.max(maxPen, world.penetration(player.body.x, player.body.z, 0.3));
       if (world.heightAt(player.body.x, player.body.z) === null) voids++;

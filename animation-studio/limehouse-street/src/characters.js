@@ -2,14 +2,16 @@
 // - Lizzie (1888 performer, with the R02 temple groom and opera gloves)
 // - Thuan (rigged photoreal AfterTheRain web GLB with Idle/Walk, assets/characters/thuan.glb)
 // - Polly (rigged cabaret singer web copy with Idle animation, assets/characters/polly.glb)
-import { makeLizzieHairCheck } from './lizzie-hair-check.mjs?v=lizzie-hair-check-r08';
+import { makeLizzieHairCheck } from './lizzie-hair-check.mjs?v=hound-hair-r01';
+import { makePubHandContact } from './pub-hand-contact.mjs?v=hound-palm-r04';
+import { makePubActing } from './pub-acting.mjs?v=hound-life-r01';
 import { addPhoneFaceFill, makeLizzieWalk } from './lizzie-weighted-walk.mjs?v=lizzie-hair-check-r08';
 import {nativeWalkPlant} from './planted-foot.mjs?v=planted-walk-r01';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { PAVE_Y } from './layout.js';
-import { attachLizzieHair } from './lizzie-spring.mjs?v=lizzie-eyes-r01';
+import { attachLizzieHair } from './lizzie-spring.mjs?v=hound-hair-r01';
 
 import { applyBodySkin } from './body-skin.mjs';
 
@@ -457,9 +459,11 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
           baseYaw: spec.yaw,
           phase: Math.random() * 6.28,
         };
-        if(spec.id==='lizzie'){
+        if(spec.id==='lizzie'||(spec.id==='polly'&&authoredPolly)){
           actor.weightedWalk=makeLizzieWalk(actor);
-          actor.hairCheckRig=makeLizzieHairCheck(actor);
+          if(spec.id==='lizzie')actor.hairCheckRig=makeLizzieHairCheck(actor);
+          actor.pubActing=makePubActing(actor);
+          actor.pubHandRig=makePubHandContact(actor);
         }
         actors.push(actor);
         report.loaded.push({
@@ -484,7 +488,7 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
   function update(dt, player, pois = null) {
     elapsed += dt;
     const pb = player?.body;
-    for (const a of actors) { a.hairCheckRig?.restore(); a.nativePlant?.restore(); a.weightedWalk?.restore(); }
+    for (const a of actors) { a.hairCheckRig?.restore(); a.pubHandRig?.restore(); a.pubActing?.restore(); a.nativePlant?.restore(); a.weightedWalk?.restore(); }
     for (const m of mixers) m.update(dt);
     for (const a of actors) {
       if (a.key) {
@@ -562,11 +566,14 @@ export function loadCharacters(scene, { lowfx = false } = {}) {
         a.holder.position.y = a.spec.y + Math.sin(elapsed * 0.72 + a.phase) * 0.003;
       }
       if(a.stageWalk) {
-        const {distance,weight,moving}=a.stageWalk;
-        a.weightedWalk?.update(distance,weight,dt,pb,moving);
+        const {distance,weight,moving,social}=a.stageWalk;
+        a.weightedWalk?.update(distance,weight,dt,pb,moving,social);
       }
+      a.pubActing?.update(dt,a.houndLook);
+      a.pubHandRig?.update(a.pubHand);
       a.hairCheckRig?.update(a.hairCheck?.time,a.hairCheck?.weight??0);
-      if (a.lizzieHair) a.lizzieHair.update(dt);
+      if (a.lizzieHair) a.lizzieHair.update(dt,a.hairCheckRig?.touch??0);
+      a.hairCheckRig?.sampleSurface();
       if (a.relaxedBones?.length) {
         // Keep relaxed stance after AnimationMixer writes the clip frame
         const sway = Math.sin(elapsed * 1.15 + a.phase) * 0.03;

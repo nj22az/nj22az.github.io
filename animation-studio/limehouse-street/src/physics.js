@@ -20,6 +20,7 @@ export const PLAYER = {
 export class CollisionWorld {
   constructor() {
     this.solids = [];
+    this.motionGates = []; // Small moving obstacles are tested outside the static spatial hash.
     this.floors = [];
     this.fields = [];      // height rasters from imported film sets (checked before rect floors)
     this._hash = null;     // spatial hash of solids, rebuilt when solids change
@@ -179,6 +180,7 @@ export class CollisionWorld {
     if (h === null) return false;
     if (h - body.y > stepUp) return false;
     if (!this.segmentClear(body.x, body.z, p.x, p.z)) return false;
+    if(this.motionGates.some(g=>!g(body.x,body.z,p.x,p.z,r)))return false;
     body.x = p.x;
     body.z = p.z;
     body.y = h;

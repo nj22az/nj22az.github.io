@@ -5,7 +5,7 @@
 // preview. Nothing here is owner-approved. Names marked PLACEHOLDER are stand-ins
 // until art direction supplies the real thing.
 
-import { CollisionWorld } from './physics.js';
+import { CollisionWorld } from './physics.js?v=hound-swing-r02';
 
 export const SPINE = { x0: -55, x1: 55 };           // 110 m east-west spine
 export const HERO = { x0: -20, x1: 20 };            // 40 m hero street

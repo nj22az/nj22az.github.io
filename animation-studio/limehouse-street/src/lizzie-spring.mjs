@@ -14,10 +14,21 @@ export function attachLizzieHair(T,root){
  const q=new T.Quaternion(),last=new T.Quaternion(),dq=new T.Quaternion(),p=new T.Vector3(),old=p.clone(),v=p.clone(),a=p.clone(),prev=p.clone(),rot=q.clone();
  let lag=0,dl=0,x=0,dx=0,z=0,dz=0,ready=false;
  const clamp=(x,m)=>Math.min(m,Math.max(-m,x));
- function update(dt){
+ let brush=0, brushVelocity=0, touched=[];
+ function setTouchAnchor(index){
+  if(index<0||index>=orig.count)return;
+  const j=index*3, X=xyz[j],Y=xyz[j+1],Z=xyz[j+2];
+  touched=[];
+  for(let k=0;k<xyz.length;k+=3){
+   // Compact same-side patch; taper continuously to zero at the border.
+   const d=Math.hypot((xyz[k]-X)/.038,(xyz[k+1]-Y)/.065,(xyz[k+2]-Z)/.047);
+   if(d<1)touched.push([k,(1-d*d)**2]);
+  }
+ }
+ function update(dt,contact=0){
   head.getWorldQuaternion(q);head.getWorldPosition(p);
   if(!ready||!(dt>0)||dt>.18||p.distanceToSquared(old)>.09){
-   ready=true;last.copy(q);old.copy(p);prev.setScalar(0);lag=dl=x=dx=z=dz=0;
+   ready=true;last.copy(q);old.copy(p);prev.setScalar(0);lag=dl=x=dx=z=dz=brush=brushVelocity=0;
    data.set(xyz);pos.needsUpdate=true;return 0;
   }
   dq.copy(last).invert().premultiply(q);last.copy(q);
@@ -32,6 +43,7 @@ export function attachLizzieHair(T,root){
    dl+=((target-lag)*202-19*dl)*d;lag+=dl*d;
    dx+=((tx-x)*178-18*dx)*d;x+=dx*d;
    dz+=((tz-z)*178-18*dz)*d;z+=dz*d;
+   brushVelocity+=((contact-brush)*310-31*brushVelocity)*d;brush+=brushVelocity*d;
   }
   let peak=0;
   for(let j=0;j<w.length;j+=4){
@@ -40,8 +52,13 @@ export function attachLizzieHair(T,root){
    peak=Math.max(peak,u*u+b*b);
    data[k]=xyz[k]+u/mm;data[k+1]=xyz[k+1]+(u*u+b*b)/300/mm;data[k+2]=xyz[k+2]+b/mm
   }
+  // Some of the touch mask is above the original spring cutoff.
+  for(const [k,f] of touched){
+   if(xyz[k+1]*mm>=1490){data[k]=xyz[k];data[k+1]=xyz[k+1];data[k+2]=xyz[k+2];}
+   data[k]+=.0015*brush*f;data[k+1]+=.011*brush*f;data[k+2]-=.017*brush*f;
+  }
   pos.needsUpdate=true;return Math.sqrt(peak)
  }
- return {update,dispose(){geo.setAttribute('position',orig);delete geo.userData.lizzieSpring}}
+ return {update,setTouchAnchor,dispose(){geo.setAttribute('position',orig);delete geo.userData.lizzieSpring}}
 }
 

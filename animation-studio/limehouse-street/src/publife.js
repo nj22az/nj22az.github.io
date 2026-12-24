@@ -171,7 +171,7 @@ function addHearthFire(parent, x, y, z, lowfx) {
   return { flames, sparks, light, baseI: light.intensity };
 }
 
-export function populatePub(scene, { lowfx = false, hasPubSet = true } = {}) {
+export function populatePub(scene, { lowfx = false, hasPubSet = true, relight = true } = {}) {
   if (!hasPubSet) return { group: null, update() {} };
   const g = new THREE.Group();
   g.name = 'pub-life';
@@ -181,10 +181,16 @@ export function populatePub(scene, { lowfx = false, hasPubSet = true } = {}) {
   const fire = addHearthFire(g, 4.46, 0.28, -7.125, lowfx);
 
   // Warm back-bar amber glow so the bottles and beer pulls sparkle nicely
-  const barGlow = new THREE.PointLight(0xffb466, lowfx ? 1.8 : 2.8, 6.5, 1.8);
+  const barGlow = new THREE.PointLight(0xffb466, (lowfx ? 1.8 : 2.8)*(relight?.86:1), 6.5, 1.8);
   barGlow.position.set(1.8, 1.75, -9.85);
   barGlow.castShadow = false;
   g.add(barGlow);
+
+  // Non-shadowing bounced gaslight; scoped to the saloon so the street retains its existing look.
+  const ceilingBounce=new THREE.PointLight(0xffe6c6,lowfx?12.4:14.5,4.7,2);
+  ceilingBounce.position.set(2.75,2.12,-7.55);ceilingBounce.castShadow=false;g.add(ceilingBounce);
+  const backBounce=new THREE.PointLight(0xf4ddc5,lowfx?8.6:10.1,3.8,2);
+  backBounce.position.set(.60,1.94,-8.56);backBounce.castShadow=false;g.add(backBounce);
 
   // Chalkboard tavern menu mounted on the east wall above the fireplace mantle (Nano Banana art with canvas fallback)
   const menuMat = new THREE.MeshStandardMaterial({ map: makeMenuTexture(), roughness: 0.72, metalness: 0.02 });
@@ -217,13 +223,15 @@ export function populatePub(scene, { lowfx = false, hasPubSet = true } = {}) {
     const nearExt = !pb || Math.hypot(pb.x - 2.2, pb.z + 4.5) < 26;
     barGlow.visible = nearPub;
     fire.light.visible = nearPub;
+    const withinRoom=!pb||(pb.x>-1.2&&pb.x<5.2&&pb.z<-5.05&&pb.z>-11.1);
+    ceilingBounce.visible=backBounce.visible=relight&&withinRoom;
     for (const l of exterior.lights) l.visible = nearExt;
     if (exterior.swing) {
       exterior.swing.rotation.z = Math.sin(time * 1.15) * 0.032 + Math.sin(time * 2.6) * 0.012;
     }
 
     // Crackling hearth fire
-    if (nearPub) fire.light.intensity = fire.baseI * (0.86 + Math.sin(time * 11.2) * 0.1 + Math.sin(time * 23.7) * 0.06);
+    if (nearPub) fire.light.intensity = fire.baseI * (relight?.66:1) * (0.86 + Math.sin(time * 11.2) * 0.1 + Math.sin(time * 23.7) * 0.06);
     for (const fl of fire.flames) {
       const s = 0.86 + Math.sin(time * 12.5 + fl.phase) * 0.18 + Math.sin(time * 21.0 + fl.phase) * 0.08;
       fl.m.scale.set(fl.baseW * (0.94 + Math.sin(time * 9 + fl.phase) * 0.08), fl.baseH * s, 1);
@@ -249,7 +257,8 @@ export function populatePub(scene, { lowfx = false, hasPubSet = true } = {}) {
 
   }
 
-  return { group: g, update };
+  const setRelight=on=>{relight=on;barGlow.intensity=(lowfx?1.8:2.8)*(on?.86:1);};
+  return { group: g, update, setRelight };
 }
 
 function makeEtchedTransomTexture(text, sub) {

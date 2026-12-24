@@ -1,6 +1,6 @@
 // Player: body state, dual input (WASD + PointerLock/drag look + After the Rain frosted virtual thumbstick), first/third-person camera.
 import * as THREE from 'three';
-import { PLAYER } from './physics.js';
+import { PLAYER } from './physics.js?v=hound-swing-r02';
 
 export class Player {
   constructor(world, camera, spawn) {
@@ -51,6 +51,7 @@ export class Player {
     const dx = (fw.x * f + rx * s) * speed * dt;
     const dz = (fw.z * f + rz * s) * speed * dt;
     const px = this.body.x, pz = this.body.z;
+    if(dt>0)this.onBeforeMove?.(px,pz,dx/dt,dz/dt);
     this.world.move(this.body, dx, dz);
     const moved = Math.hypot(this.body.x - px, this.body.z - pz);
     this.speed = dt > 0 ? moved / dt : 0;
