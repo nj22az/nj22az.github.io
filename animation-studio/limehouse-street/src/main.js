@@ -1,5 +1,6 @@
 // Limehouse Street — Walkable Preview. Entry point.
 import * as THREE from 'three';
+import { makeMocapReview } from './mocap-review.mjs?v=20261224-r02';
 import { buildWorld, POIS, ROUTE, SET_TOUR, SPAWN, BUILDINGS, LANE, YARD, BRANCH, DOCK, SPINE, FRONT_N, FRONT_S, RIVER_Z } from './layout.js';
 import { loadSets, updateSetLOD, setLightSources } from './sets.js';
 import { buildScene } from './scene.js';
@@ -96,6 +97,9 @@ if (loadedIds.has('laundry-su')) {
 }
 // featured characters (Lizzie and Polly) loaded asynchronously from assets/characters/
 const characters = loadCharacters(scene, { lowfx: LOWFX });
+let mocap = null;
+makeMocapReview(characters,player,world,POIS,{controls:params.has('mocap')})
+  .then(r=>{mocap=r;}).catch(err=>console.warn('Performer motion unavailable:',err.message));
 // procedural street sound (starts on the first gesture; browsers block autoplay)
 const sound = new StreetSound();
 if (params.has('mute')) sound.enabled = false;
@@ -456,7 +460,7 @@ let frames = 0, fpsT = 0, fps = 0;
 const fpsEl = document.getElementById('fps');
 
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000);
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
   last = now;
   time += dt;
   if (autopilot) {
@@ -476,6 +480,7 @@ function frame(now) {
     life.update(dt, time, player);
     livedIn.update(dt, time, player);
     pubLife.update(dt, time, player);
+    mocap?.update(dt, !ui.panel.hidden || !ui.help.hidden || interact.isTalkOpen() || photoMode || parallel.isOpen());
     characters.update(dt, player, POIS);
     weather.update(dt, player);
   }
@@ -542,6 +547,7 @@ requestAnimationFrame(frame);
 window.__LH = {
   ready: true,
   scene, camera, _sets: setReport.sets, world, player, POIS, ROUTE, SET_TOUR, propReport, life, sound, characters, parallel, setReport: { loaded: [...loadedIds], failed: setReport.failed, lowfx: LOWFX },
+  mocap: id => mocap?.debug(id) ?? null,
   renderInfo: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
   get state() { return { x: player.body.x, y: player.body.y, z: player.body.z, yaw: player.yaw, pitch: player.pitch, mode: player.mode, place: placeName(), prompt: current?.id || null, panelOpen: !ui.panel.hidden, fps, cam: { x: camera.position.x, y: camera.position.y, z: camera.position.z } }; },
   teleport: (x, z, yaw) => player.teleport(x, z, yaw),

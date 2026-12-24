@@ -1,0 +1,12 @@
+Body motion in the private Limehouse rehearsal:
+CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu/
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+Trials 143_25 (waving), 113_02 (bow), 113_16 (shrug).
+BVH conversion by Bruce Hahne (CGSpeed MotionBuilder conversion).
+Modified for the existing rig: excerpt selection, 30 Hz resampling, timing envelope,
+body heading normalization, motion scaling, and upper-body-only additive retarget.
+Source motion is not sold or redistributed as a standalone capture product.
+Additional routine motion: trials 111_28 and 113_21 (standing),
+111_34 and 113_25 (walking). Walking cycles selected and blended at the seam.
+Body translation follows the scene's measured pavement route, not BVH root motion.

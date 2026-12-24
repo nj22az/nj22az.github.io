@@ -962,3 +962,10 @@ body[data-look="plate"] #view { filter: grayscale(0.82) sepia(0.32) contrast(1.3
 .talk-sheet { max-height: 36vh; max-height: 36dvh; }
 .talk-sheet button { min-height: 44px; }
 .talk-sheet #btn-talk-close { min-width: 44px; }
+
+/* Optional performer demo controls are hidden in the ordinary live game. */
+.mocap-views { pointer-events:auto; display:grid; grid-template-columns:repeat(2,max-content); gap:5px; }
+.mocap-views button {
+  min-height:44px; padding:0 12px; border:1px solid #ecce905b; border-radius:22px;
+  background:#17191fea; color:#f0dfba; font:600 13px system-ui,sans-serif; cursor:pointer;
+}
