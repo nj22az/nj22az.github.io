@@ -30,6 +30,21 @@ Build and rendering tools include [esbuild](https://github.com/evanw/esbuild),
 lessons. Their own terms apply to the installed tool versions. The two film
 package manifests and lockfiles record the JavaScript dependencies.
 
+## Elektrisk felsökning
+
+These components are bundled in `felsokning/index.html`. The lesson text, the
+circuit drawings and the checklist are the project's own.
+
+| Project and creator | Documented use | Licence and retained notices |
+| --- | --- | --- |
+| [reveal.js — Hakim El Hattab and contributors](https://github.com/hakimel/reveal.js) | Version 6.0.2 shows the pages and handles the keys and page addresses. | MIT. Full notice at the top of the file. |
+| [iso-safety-signs — Karl Norling](https://github.com/karlnorling/iso-safety-signs) | Three ISO 7010 signs: W012, M021 and P031. | MIT. Full notice at the top of the file. |
+| [Basic Motor Control — Aaron Lee and Chad Flinn, BCcampus](https://opentextbc.ca/basicmotorcontrol/) | The measuring methods on the page "Voltmetern visar var avbrottet är" are adapted. The text is rewritten in Swedish and the drawings are new. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credited on the page's source list and at the top of the file. |
+
+MarineWise, *Electrical Fault Finding on Board: A Method, a Motor Starter and the
+Right Test*, is the background source for the method, by way of the owner's own
+guide. The comic was made with Gemini Notebook.
+
 ## Johansson Town and related 3D scenes
 
 | Project and creator | Documented use | Licence and retained notices |

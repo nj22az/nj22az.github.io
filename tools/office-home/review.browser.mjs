@@ -65,13 +65,13 @@ try{
   await page.evaluate(()=>localStorage.removeItem('nj-office-appearance'));await page.reload();await page.locator('.px-card').first().waitFor();
   assert.equal(await page.locator('html').getAttribute('data-office-mode'),'dark','System dark on first visit');
   await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.officeMode==='light'&&getComputedStyle(document.querySelector('.office-heading')).color===getComputedStyle(document.querySelector('#project-heading')).color);
-  assert.equal(await page.locator('.px-card').count(),4);assert.equal(await page.locator('.px-card-stepwise').count(),0);assert(!requests.some(u=>/harbour.scene.gz|three.module|\/johansson-town\/runtime\//.test(u)),'Apps and 3D remain deferred');
+  assert.equal(await page.locator('.px-card').count(),5);assert.equal(await page.locator('.px-card-stepwise').count(),0);assert(!requests.some(u=>/harbour.scene.gz|three.module|\/johansson-town\/runtime\//.test(u)),'Apps and 3D remain deferred');
   // 200% desktop zoom equivalent: half the CSS viewport, double device pixel density.
   // Unlike CSS zoom, this also exercises the responsive media queries used by browser zoom.
   assert.equal(await page.locator('.px-card-sakura,.px-card-world,.px-card-ferry').count(),0);
   assert.equal(await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Animation Studio'}).getAttribute('href'),'/animation-studio/');
   const headings=await page.locator('.office-heading,#project-heading').evaluateAll(els=>els.map(e=>getComputedStyle(e).color));assert.equal(headings[0],headings[1]);
-  for(const [filter,count] of [['create',2],['learn',2],['all',4]]){await page.locator('[data-project-filter="'+filter+'"]').click();assert.equal(await page.locator('.px-card:visible').count(),count);assert.equal(await page.locator('[data-project-filter="'+filter+'"] span').innerText(),String(count));assert.equal(await page.locator('[data-project-filter="'+filter+'"]').getAttribute('aria-pressed'),'true');}
+  for(const [filter,count] of [['create',2],['learn',3],['all',5]]){await page.locator('[data-project-filter="'+filter+'"]').click();assert.equal(await page.locator('.px-card:visible').count(),count);assert.equal(await page.locator('[data-project-filter="'+filter+'"] span').innerText(),String(count));assert.equal(await page.locator('[data-project-filter="'+filter+'"]').getAttribute('aria-pressed'),'true');}
   const task=page.locator('#px-complete-preview');await task.click();assert.equal(await task.getAttribute('aria-pressed'),'true');assert.equal(await page.locator('#px-preview-due').innerText(),'01');await task.click();assert.equal(await page.locator('#px-preview-due').innerText(),'02');
   const details=page.locator('.px-card-camera summary');await details.focus();await page.keyboard.press('Enter');assert(await page.locator('.px-card-camera details').getAttribute('open')!==null);await page.keyboard.press('Enter');
   assert.equal(await page.locator('.px-private-course').getAttribute('href'),'https://sjoskolan-course-review.nils-johansson.chatgpt.site');assert.equal(await page.locator('.px-card-camera .px-mascot').getAttribute('src'),'/assets/mascots/tetsuo-teach.webp');
@@ -202,9 +202,10 @@ try{
  assert(await plainPage.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Field Notes'}).isVisible());
  assert(await plainPage.getByText('I commission and calibrate precision materials-testing systems',{exact:false}).isVisible());
  assert.equal(await plainPage.locator('.office-specs dt').count(),4);
- assert.equal(await plainPage.locator('#project-grid .px-card').count(),4);
+ assert.equal(await plainPage.locator('#project-grid .px-card').count(),5);
  assert.equal(await plainPage.locator('#project-grid a[href="/camera/"]').count(),1);
  assert.equal(await plainPage.locator('#project-grid a[href="/elteknik/"]').count(),1);
+ assert.equal(await plainPage.locator('#project-grid a[href="/felsokning/"]').count(),1);
  assert(await plainPage.getByRole('navigation',{name:'Professional contact'}).getByRole('link',{name:'Contact on LinkedIn'}).isVisible());
  assert.equal(await plainPage.locator('link[rel="stylesheet"]').count(),1);
  assert.equal(await plainPage.locator('#harbour-diorama a[href="/camera/"], #harbour-diorama a[href="/elteknik/"]').count(),0);

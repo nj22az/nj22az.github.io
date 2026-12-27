@@ -1,4 +1,16 @@
-# Website handover · 23 December 2026
+# Website handover · 27 December 2026
+
+## Elektrisk felsökning, a presentation in two lessons · 27 December 2026
+
+The owner: "push it to my nj22az.github.io projects". Added [`felsokning/`](felsokning/README.md): a Swedish presentation on how to find an electrical fault on board, one self-contained HTML file (5.7 MB, reveal.js 6, animated SVG circuit drawings, no films, no outside requests), and `Checklista.pdf`. The lessons are on 28 and 30 December 2026, so keep the address and the page codes (`#/m6`, `#/o2`) as they are.
+
+A fifth card, `px-card-fault`, is in Tools & Learning on the homepage (category `learn`). With it: entries in `config.js` (`projects` and `projectExplorer`) and `sitemap.xml`, two rules in `css/project-explorer.css` with a rebuilt bundle, new `?v=` values in `index.html`, credits in `THIRD_PARTY_NOTICES.md`, and `tools/office-home/review.browser.mjs` now expects five cards and the new link. Direct main update, no PR.
+
+`felsokning/index.html` is a built file: do not edit it by hand. The owner keeps the source and the teacher's guide outside this public repository. How to rebuild is in the [README](felsokning/README.md).
+
+Checks run in a sparse checkout with the container's Chromium: `node --check config.js`; `build-css.py --check`; the whole homepage review (`review.browser.mjs`, all six sizes) passed before and after the change; every step of the presentation (233) at 1366×680, 1920×1080, 1280×720 and 390×844 in Chromium and at 1440×800 and 1280×720 in WebKit, without script errors, sideways scrolling or outside requests; every button and link on every step, tested for anything lying on top of it, at 390, 700 and 1366 px in both engines and at 1024 px in Chromium; the page over HTTP with the PDF link and a direct page address, in both engines. Not checked: a physical phone, a projector or a video meeting.
+
+Not changed: `fault-finding-simulator/` (Felsökningslabbet) and the Sjöskolan course page, which has no link to the presentation yet. Next: only if the owner asks, link it from `sjoskolan/`.
 
 ## After the Rain Three.js WebGL 2 addition
 

@@ -77,6 +77,17 @@ const CONFIG = {
       featured: true,
     },
     {
+      title: "Elektrisk felsökning",
+      description:
+        "Så hittar man ett elfel ombord, i två illustrerade lektioner: sex steg, rörliga kretsscheman, vanliga fel i en motorstartare, jordfel och en checklista att ta med.",
+      url: "/felsokning/",
+      icon: "zap",
+      image: "/felsokning/kort.webp",
+      tags: ["Sjöfart", "Elteknik", "Felsökning"],
+      bento: "wide",
+      featured: true,
+    },
+    {
       title: "Elteknik och ell\u00e4ra",
       description:
         "A Swedish textbook on marine and industrial electrical engineering, still being written. Read a free sample chapter. The book is not finished and is not for sale.",
@@ -354,6 +365,27 @@ CONFIG.projectExplorer = [
     "preview": "course",
     "secondaryUrl": "/sjoskolan/multimetersimulator/",
     "secondaryAction": "Try the multimeter"
+  },
+  {
+    "id": "fault",
+    "category": "learn",
+    "title": "Elektrisk felsökning",
+    "eyebrow": "FROM SYMPTOM TO PROVEN REPAIR",
+    "summary": "How to find an electrical fault on board, in two illustrated lessons. The same six steps every time, with circuit drawings that move and a checklist to keep.",
+    "url": "/felsokning/",
+    "action": "Open the presentation",
+    "format": "Presentation & checklist",
+    "language": "Swedish",
+    "status": "Learning resource",
+    "firstTry": "Open Monday’s lesson, then use the blue button or the right arrow key for each step. The answer is always one click away.",
+    "features": [
+      "See a motor starter work, then what eight common faults do to it",
+      "Choose one of twelve faults and measure your way to the cause",
+      "Follow an earth fault on an insulated ship’s network"
+    ],
+    "preview": "fault",
+    "secondaryUrl": "/felsokning/Checklista.pdf",
+    "secondaryAction": "Open the checklist"
   },
   {
     "id": "book",

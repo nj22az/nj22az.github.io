@@ -33,6 +33,8 @@
 #projects .px-camera{background:#000}
 #projects .px-camera picture{display:block;height:100%}
 #projects .px-camera img{width:100%;height:100%;object-fit:cover;object-position:center}
+#projects .px-fault{background:#8fa3a8}
+#projects .px-fault img{display:block;width:100%;height:100%;object-fit:cover;object-position:67% center}
 #projects .px-ferry{background:#e9ecec}
 #projects .px-ferry img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 #projects .px-copy{padding:20px 24px 24px;min-width:0}
