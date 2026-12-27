@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sv">
+<html lang="sv" data-lesson-app="guided-v2">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -254,6 +254,89 @@
     html{scroll-behavior:auto} *{transition:none!important}
     .sheet .flow,.sheet .rotor,.sheet .faultring{animation:none!important}
   }
+/* Guided lesson workspace. Black/white contrast; colour remains only diagram/meter semantics. */
+body{line-height:1.43}
+.wrap{max-width:1530px;padding-top:12px}
+header.top{align-items:center;padding:3px 0 12px}
+.titleblock h1{font-size:clamp(1.65rem,3.8vw,2.4rem)}
+.titleblock p{margin:.25rem 0 0;font-size:1rem}
+.lessonbar{margin-top:12px;border-bottom:1px solid #aaa;padding-bottom:10px}
+.lessonbar h2{font-size:1rem;font-weight:700;margin-bottom:8px}
+.lessonbar-inner{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lessonbar-inner [role=group],.round-buttons,.actions,.chatrow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.lessonbar-inner p{margin:0;color:#333}
+.lessonbar button,.seed-picker select{min-height:44px}
+.roundbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;flex-wrap:wrap}
+.round-state,.probe-detail code,output{font-family:ui-monospace,monospace;font-size:.95rem;font-weight:700}
+#scenarioTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+#scenarioTabs b,#scenarioTabs small{display:block}
+#scenarioTabs button{padding:.32rem .62rem;text-align:left;line-height:1.2}
+#scenarioTabs small{font-weight:400;font-size:.88rem}
+[aria-pressed=true]:is(#presentBtn,#scenarioTabs button,#lessonTabs button,#chatTimer),.opt[aria-pressed=true]{background:#111;color:#fff}
+.steps{gap:10px;margin:12px 0}
+.steps li{padding-top:.35rem}
+.steps small{font-size:.84rem;line-height:1.2}
+.grid{gap:14px;grid-template-columns:minmax(0,1.8fr) minmax(350px,1fr)}
+.symptom{padding:.46rem .8rem;gap:3px 8px}
+.symptom .txt{font-size:1.15rem}
+.symptom .brief{font-size:.91rem;line-height:1.3}
+.sheetbar{padding:.35rem .5rem}
+.sheetbar .hintline{font-size:.83rem}
+.legend{padding:.35rem .6rem;font-size:.84rem}
+.side{gap:0;display:block}
+.work{border:2px solid #111;padding:12px}
+.work h2{margin-bottom:6px;padding-bottom:.35rem;font-size:1.25rem}
+.work label{display:block;font-weight:700;margin-top:8px}
+.work select,.work input{width:100%;height:auto;min-height:44px;padding:.45rem .52rem;font:inherit;border:1.5px solid #111;border-radius:4px;background:white;color:#111}
+.work input:focus-visible,summary:focus-visible{outline:3px solid #111;outline-offset:2px}
+.probe-detail{min-height:1.5em;margin-top:5px;font-size:.94rem}
+.probe-detail code{overflow-wrap:anywhere}
+.powerrow{margin-top:0}
+.predict-actions,.chatrow,.meter+.actions{margin-top:8px}
+.work .meter{margin-top:9px;padding:8px;border-width:2px}
+.work .lcd{min-height:55px;padding:.45rem .65rem}
+.work .lcd .value{font-size:clamp(1.8rem,4vw,2.5rem)}
+.work .where{font-size:.95rem;margin-top:.25rem}
+.work button,.diagactions button{min-height:44px;padding:.35rem .63rem;font-size:.98rem}
+button:disabled{opacity:.54;cursor:not-allowed}
+.work-status{margin:.4rem 0 0;min-height:1.25em}
+.lesson-log,.diag{margin-top:20px}
+.log-scroll{overflow:auto}
+.log{min-width:560px}
+.log td,.log th{vertical-align:top;overflow-wrap:anywhere}
+.log code{font-size:.88rem}
+.options button{padding:.68rem;min-height:74px}
+.opt[aria-pressed=true] .letter{background:white;color:#111}
+.opt.correct{color:#111;background:#e8f4eb}
+.opt.correct .letter{background:#146c2e;color:white}
+.opt .letter{margin:0 .45rem 0 0;vertical-align:middle}
+#teacherMenu{position:relative}
+#teacherMenu summary{border:1.5px solid #111;padding:.5rem .7rem;cursor:pointer;font-weight:700;border-radius:4px;min-height:44px}
+.seed-picker{border:1.5px solid #111;background:#fff;padding:.6rem;position:absolute;right:0;z-index:5;width:min(290px,80vw)}
+.seed-picker p{font-size:.9rem;margin:.5rem 0 0}
+.skip,.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:static;width:auto;height:auto;clip-path:none;white-space:normal}
+.presentation .top .titleblock p,.presentation #lessonFocus,.presentation #teacherMenu,.presentation .normal-only{display:none!important}
+.presentation .wrap{max-width:none}
+@media(max-width:1100px){
+  .grid{grid-template-columns:1fr}
+  .work{max-width:none}
+}
+@media(max-width:650px){
+  #scenarioTabs{grid-template-columns:1fr}
+  .lessonbar-inner [role=group]{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  #lessonTabs button{padding:.3rem}
+  .steps small{display:none}
+  .steps .n{width:24px;height:24px;font-size:.85rem}
+}
+.sheet .spanline,.sheet .probe-pin,.sheet .probe-txt{pointer-events:none}
+.presentation #courseTitle,.presentation .steps small,.presentation .sheetbar .hintline{display:none!important}
+.presentation .lessonbar{margin-top:7px;padding-bottom:7px}
+.presentation .roundbar,.presentation #scenarioTabs{padding-top:2px;margin-top:3px}
+.presentation .steps{margin:8px 0}
+@media(min-width:1101px){
+ .presentation #sheet svg{max-height:490px}
+}
 </style>
 </head>
 <body>
@@ -265,7 +348,7 @@
       <p id="uiSubtitle"></p>
     </div>
     <div class="topcontrols">
-      <label class="switch" id="teacherTools" hidden><input type="checkbox" id="hideFault" checked> <span id="uiHideFault"></span></label>
+      <button id="presentBtn" type="button" aria-pressed="false"></button>
       <div class="langtoggle" role="group" aria-label="Language">
         <button id="langSv" aria-pressed="true">SV</button>
         <button id="langEn" aria-pressed="false">EN</button>
@@ -273,7 +356,37 @@
     </div>
   </header>
 
-  <ol class="steps" id="steps"></ol>
+
+  <a class="skip" href="#workTitle" id="skipWork"></a>
+  <section class="lessonbar" aria-labelledby="courseTitle">
+    <h2 id="courseTitle"></h2>
+    <div class="lessonbar-inner">
+      <div role="group" id="lessonTabs">
+        <button id="mondayBtn" aria-pressed="true"></button>
+        <button id="wednesdayBtn" aria-pressed="false"></button>
+      </div>
+      <p id="lessonFocus"></p>
+    </div>
+    <nav id="scenarioTabs" aria-label="Diagram"></nav>
+    <div class="roundbar">
+      <span id="roundState" class="round-state" role="status"></span>
+      <div class="round-buttons">
+        <button id="healthyBtn"></button>
+        <button id="randomFault"></button>
+        <details id="teacherMenu" hidden>
+          <summary id="teacherSummary"></summary>
+          <div class="seed-picker">
+            <label for="faultSelect" id="uiFaultLabel"></label>
+            <select id="faultSelect"></select>
+            <p id="seedAdvice"></p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <ol class="steps" id="steps" aria-label="Arbetsgång"></ol>
+
 
   <div class="grid">
     <div>
@@ -300,33 +413,31 @@
         <div class="legend" id="legend"></div>
       </section>
 
-      <section class="card" style="margin-top:30px">
-        <h2 id="uiMeasureH"></h2>
-        <div class="meas" id="measList"></div>
-        <div class="hintbar">
-          <button id="hintBtn" class="btn-ghost"></button>
-          <span id="measCount" style="color:var(--muted)"></span>
-        </div>
-        <div class="hinttext" id="hintText"></div>
-      </section>
-    </div>
 
-    <div class="side">
-      <section class="card">
-        <h2 id="uiScenarioH"></h2>
-        <div class="tabs" id="scenarioTabs"></div>
-        <div class="teacherrow">
-          <label for="faultSelect" id="uiFaultLabel"></label>
-          <select id="faultSelect"></select>
-          <button id="randomFault" class="btn-ghost"></button>
-        </div>
+    </div>
+    <div class="side" id="workPanel">
+      <section class="card work" aria-labelledby="workTitle">
+        <h2 id="workTitle" tabindex="-1"></h2>
         <div class="powerrow">
           <button id="powerBtn" aria-pressed="true"></button>
           <button id="startBtn" aria-pressed="true" style="display:none"></button>
         </div>
-      </section>
-
-      <section class="card">
+        <label id="pointLabel" for="pointSelect"></label>
+        <select id="pointSelect"></select>
+        <div id="probeDetail" class="probe-detail" aria-live="polite"></div>
+        <form id="predictForm">
+          <label for="prediction" id="predictionLabel"></label>
+          <input id="prediction" autocomplete="off" maxlength="80" />
+          <div class="actions predict-actions">
+            <button type="button" id="predictionSkip"></button>
+            <button type="submit" id="measureBtn" class="btn-amber"></button>
+          </div>
+        </form>
+        <div class="chatrow">
+          <button id="chatTimer" aria-pressed="false"></button>
+          <output id="chatClock" aria-live="off"></output>
+          <span id="timerNotice" class="sr-only" role="status"></span>
+        </div>
         <div class="meter" aria-live="polite">
           <div class="lcd">
             <div class="mode" id="meterMode">V ⎓</div>
@@ -335,39 +446,34 @@
           <div class="where" id="meterWhere"></div>
           <div class="warn" id="meterWarn"></div>
         </div>
-        <h2 style="margin-top:30px" id="uiLogH"></h2>
-        <div id="logWrap"></div>
+        <div class="actions">
+          <button id="hintBtn"></button>
+          <button id="diagnoseBtn"></button>
+        </div>
+        <p id="workStatus" class="work-status" role="status"></p>
+        <div class="hinttext" id="hintText"></div>
       </section>
     </div>
   </div>
 
-  <section class="card diag">
-    <h2 id="uiDiagH"></h2>
+  <section class="card lesson-log" aria-labelledby="uiLogH">
+    <h2 id="uiLogH"></h2>
+    <div id="logWrap"></div>
+  </section>
+  <section class="card diag" id="diagnosePanel" aria-labelledby="uiDiagH" hidden>
+    <h2 id="uiDiagH" tabindex="-1"></h2>
     <p class="predict" id="predictText"></p>
     <div class="options" id="options"></div>
+    <div id="healthyHypothesis" class="actions" hidden><button id="healthyHypothesisBtn"></button></div>
+    <p id="hypothesisStatus" role="status"></p>
     <div class="diagactions">
+      <button id="backBtn"></button>
       <button id="revealBtn" class="btn-amber"></button>
-      <button id="nextBtn"></button>
-      <button id="clearVotes" class="btn-ghost"></button>
+      <button id="nextBtn" hidden></button>
     </div>
-    <div class="explain" id="explain"></div>
+    <div class="explain" id="explain" tabindex="-1"><!-- only rendered on reveal --></div>
   </section>
 
-  <div class="below" hidden>
-    <section class="card">
-      <h2 id="uiRunH"></h2>
-      <ol class="runlist" id="runList"></ol>
-    </section>
-    <section class="card">
-      <h2 id="uiMethodH"></h2>
-      <div id="methodBody"></div>
-    </section>
-  </div>
-
-  <details class="card build" id="buildDetails" hidden>
-    <summary id="uiBuildH"></summary>
-    <div id="buildBody"></div>
-  </details>
 
   <footer id="uiFooter"></footer>
 </div>
@@ -699,7 +805,7 @@ function drawLantern(st){
   T(97,179,"+","desig")+T(97,447,"−","desig")+
   fuseH(276,151,"F1","fuseDrop")+switchH(400,151,st.power,"S1","power",true)+
   gMeasurement("x1Drop","X1",521,115,77,83,
-   "<rect class='sym' x='544' y='139' width='32' height='24'/><path class='sym-line' d='M544,151 H576'/>"+
+   "<path class='sym-line' d='M544,151 H559 M569,151 H576 M553,140 H562 Q569,140 569,151 Q569,162 562,162 H553'/><circle cx='562' cy='151' r='4.4' fill='#111'/>"+
    T(560,112,"X1","desig")+T(560,204,sv?"KOPPLING":"CONNECTOR","lbl-sm"))+
   gMeasurement("w1Drop","W1",696,116,100,86,T(745,112,"W1","desig")+T(745,204,sv?"KABEL":"CABLE","lbl-sm"))+
   lampC(853,304,44,st.glow,"lampV","E1")+T(788,309,"E1","desig","end")+T(803,397,"22 W / 24 V","lbl-sm","end")+
@@ -783,10 +889,11 @@ function overlay(){
   }
   // Earlier readings are retained in the table, not over the wiring.
   /* active measurement: probes + span + value */
-  if(S.lastReading){
-    var m = S.lastReading.meas, a = nodes[m.probe[0]], b = nodes[m.probe[1]];
-    if(a && b && !m.pair && m.mode!=='MΩ' && S.lastReading.warn!=="floating"){
-      var label = S.lastReading.warn==="ohm" ? "Ω !" : fmt(S.lastReading.val,m.unit)+" "+m.unit;
+  var probeReading = S.lastReading || (S.selectedMeas ? {meas:measurement()} : null);
+  if(probeReading){
+    var m = probeReading.meas, a = nodes[m.probe[0]], b = nodes[m.probe[1]];
+    if(a && b && !m.pair && m.mode!=='MΩ' && probeReading.warn!=="floating"){
+      /* Values stay in the meter and log. Probes are shown before Measure. */
       if(m.clamp){
         s += "<circle cx='"+a[0]+"' cy='"+a[1]+"' r='38' fill='none' stroke='#b91c1c' stroke-width='5' stroke-dasharray='10 7'/>"+
           "<rect x='"+(a[0]-9)+"' y='"+(a[1]+34)+"' width='18' height='30' rx='6' fill='#b91c1c'/>";
@@ -890,46 +997,83 @@ function readingFor(m){
   if(sc().id==="pump" && m.id==="stopDrop" && !S.start) return {val:0};
   return {val:val};
 }
-function takeMeasurement(m, logReading){
-  var prev = document.activeElement;
-  var scope=prev && (prev.closest("#sheet") ? "sheet" : prev.closest("#measList") ? "measList" : null);
-  var targets=scope ? Array.from($(scope).querySelectorAll("[data-meas]")) : [];
-  var pos=targets.indexOf(prev);
-  S.selectedMeas = m.id;
-  var r = readingFor(m);
-  S.lastReading = {meas:m, val:r.val, warn:r.warn};
-  var warnEl = $("meterWarn");
-  $("meterMode").textContent = m.mode === "V" ? "V ⎓" : m.mode;
-  $("meterWhere").textContent = tr(m.label) + "  ·  " + (LANG==="sv" ? "normalt " : "normal ") + normal(m);
-  if(r.warn === "ohm" || r.warn === "floating"){
-    $("meterValue").textContent = "— — —";
-    warnEl.textContent = r.warn==="floating" ? tr(L("Öppen krets: noden flyter i modellen. Håll START inne för att kunna dra slutsats.","Open circuit: node floats in the model. Hold START to make the reading diagnostic.")) : tr(UI.warnOhm); warnEl.classList.add("show");
-  } else {
-    $("meterValue").innerHTML = fmt(r.val, m.unit) + "<small>" + m.unit + "</small>";
-    if(r.warn === "off"){ warnEl.textContent = tr(L("Frånkopplat i modellen; 0 V här, inte bevis på verklig spänningslöshet.", "Disconnected in the model; 0 V here does not prove a real circuit is safe.")); warnEl.classList.add("show"); }
-    else warnEl.classList.remove("show");
-    if(logReading!==false && !S.log[m.id]) S.logOrder.push(m.id);
-    if(logReading!==false){ S.log[m.id] = {meas:m, val:r.val}; }
+const PINS={
+  lantern:{supply:"TP1",supplyM:"TP6",fuseIn:"F1·1",fuseOut:"F1·2",switch:"TP2",mid:"TP3",load:"TP4",loadM:"TP5",cable:"W1"},
+  pump:{supply:"TP1",supplyM:"TP7",fuseIn:"F1·1",fuse:"TP2",stop:"TP3",coilL:"TP4/A1",coilR:"A2",motorK:"TP5",motorIn:"TP6",motorOut:"M1·2",cable:"W2"},
+  earth:{source:"Q1·L1 in",sourceM:"Q1·L2 in",load:"TP1",loadM:"TP2",connector:"TP3",cable:"TP4",earth:"TP5",clampA:"A",clampB:"B"}
+};
+const text=(sv,en)=>tr(L(sv,en));
+function html(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function measurement(){return sc().measurements.find(m=>m.id===S.selectedMeas);}
+function probeName(m){
+  if(m.pair)return text("Restström: båda gruppledarna i samma tång","Residual current: clamp around both feeder conductors");
+  if(m.mode==="MΩ")return text("Isolerad grupp: båda ledarna mot skrov","Isolated feeder: both conductors to hull");
+  const p=PINS[sc().id];
+  if(m.clamp)return text("Tång runt en ledare","Clamp one conductor");
+  return (p[m.probe[0]]||m.probe[0])+" → "+(p[m.probe[1]]||m.probe[1]);
+}
+function selectMeasurement(m){
+  S.selectedMeas=m.id; S.lastReading=null; S.guess=""; S.note="";
+  if(S.stage<3)S.stage=1;
+  else if(S.stage===3){S.stage=1;S.choice=null;}
+  $("prediction").value="";
+  const active=document.activeElement, svg=active?.closest("#sheet");
+  const rank=svg?Array.from(svg.querySelectorAll("[data-meas]")).indexOf(active):-1;
+  renderMeasureSelect();renderMeasurement();renderDiagram();renderSteps();renderOptions();
+  if(rank>=0)$("sheet").querySelectorAll("[data-meas]")[rank]?.focus({preventScroll:true});
+  if(innerWidth<1100)$("workPanel").scrollIntoView({block:"start",behavior:"instant"});
+}
+function renderMeter(){
+  const m=measurement(),r=S.lastReading;
+  $("meterMode").textContent=m?(m.mode==="V"?"V ⎓":m.mode):"V ⎓";
+  $("meterWhere").textContent=r
+    ? tr(r.meas.label)+" · "+(r.power?text("PÅ","ON"):text("AV","OFF"))+(sc().id==="pump"?" · "+(r.start?text("START intryckt","START held"):text("START släppt","START released")):"")
+    : m ? text("Förutsäg innan du mäter.","Predict before measuring.") : text("Ingen mätpunkt vald.","No measurement selected.");
+  $("meterValue").textContent="— — —";
+  const warning=$("meterWarn"); warning.classList.remove("show"); warning.textContent="";
+  if(!r)return;
+  if(r.warn==="ohm") warning.textContent=tr(UI.warnOhm);
+  else if(r.warn==="floating") warning.textContent=text("Noden flyter i modellen. Håll START inne för att dra slutsats.","The node floats in the model. Hold START for a diagnostic reading.");
+  else {
+    $("meterValue").textContent=fmt(r.val,r.meas.unit)+(r.val===null?"":" "+r.meas.unit);
+    if(r.warn==="off")warning.textContent=text("0 V i den frånkopplade modellen. Verklig spänningslöshet måste verifieras enligt gällande rutin.","0 V in the disconnected model. Verify actual de-energisation under the applicable procedure.");
   }
-  renderDiagram(); renderMeasurements(); renderLog(); renderSteps();
-  if(pos>=0){var next=$(scope).querySelectorAll("[data-meas]")[pos]; if(next) next.focus({preventScroll:true});}
+  warning.classList.toggle("show",Boolean(warning.textContent));
+}
+function takeMeasurement(){
+ const m=measurement();
+ const guess=S.guess.trim();
+ if(!m || !guess || S.revealed)return;
+ const r=readingFor(m);
+ S.lastReading={meas:m,val:r.val,warn:r.warn,power:S.power,start:S.start};
+ if(r.warn==="ohm"||r.warn==="floating"){
+  S.note=text("Ingen mätning loggad. Ändra kretstillståndet och försök igen.","No reading logged. Change the circuit state and try again.");
+ }else{
+  S.note=text("Mätningen är loggad.","Reading logged.");
+  S.history.push({...S.lastReading,guess});
+  S.stage=2;
+ }
+ renderMeasurement();renderDiagram();renderLog();renderSteps();
 }
 function refreshSelected(){
-  if(S.selectedMeas){
-    var m = sc().measurements.filter(function(x){ return x.id===S.selectedMeas; })[0];
-    if(m){ takeMeasurement(m, false); return; }
-  }
-  renderDiagram();
+ // Changing source or START clears the LCD, never silently measures.
+ S.lastReading=null;S.note="";
+ if(S.stage<3 && S.selectedMeas) S.stage=1;
+ renderMeasurement();renderDiagram();renderSteps();
 }
+
 function resetRound(){
   S.order = [0,1,2,3];
   for(var i=3;i>0;i--){ var p=Math.floor(Math.random()*(i+1)); [S.order[i],S.order[p]]=[S.order[p],S.order[i]]; }
-  S.votes = [0,0,0,0]; S.log = {}; S.logOrder = [];
+  S.log = {}; S.logOrder = []; S.history=[]; S.stage=0;
+  S.choice=null; S.guess=""; S.note=""; S.round=(S.round||0)+1;
+  stopTimer();
   S.revealed = false; S.selectedMeas = null; S.lastReading = null; S.hint = false;
   S.power = true; S.start = true; S.votedOnce = false;
   $("meterValue").textContent = "— — —";
   $("meterMode").textContent = "V ⎓";
   $("meterWhere").textContent = tr(UI.meterIdle);
+  $("prediction").value = "";
   $("meterWarn").classList.remove("show");
   setView("whole");
   renderAll();
@@ -947,45 +1091,56 @@ function randomFault(){
 }
 
 function renderSteps(){
-  var measured = S.logOrder.length > 0;
-  var states = ["done",
-    S.revealed || measured ? "done" : (S.votedOnce ? "done" : "active"),
-    S.revealed ? "done" : (measured ? "active" : ""),
-    S.revealed ? "active" : ""];
-  if(!S.votedOnce && !measured && !S.revealed) states = ["active","","",""];
-  $("steps").innerHTML = UI.steps.map(function(s,i){
-    return "<li class='"+states[i]+"'><span class='n'>"+(states[i]==="done"?"✓":(i+1))+"</span>"+
-      "<span>"+tr(s[0])+"<small>"+tr(s[1])+"</small></span></li>";
-  }).join("");
+ const steps=[L("Välj mätning","Choose measurement"),L("Förutsäg","Predict"),L("Mät och logga","Measure and log"),L("Pröva diagnos","Test hypothesis")];
+ const hints=[L("Peka i schemat eller välj i listan.","Use the drawing or list."),L("Diskutera innan svaret syns.","Discuss before the reading appears."),
+ L("Jämför gissning och utfall.","Compare prediction and result."),L("Motivera innan facit visas.","Give a reason before revealing.")];
+ let p=Math.min(3,S.stage);
+ $("steps").setAttribute("aria-label",text("Arbetsgång","Workflow"));
+ $("steps").innerHTML=steps.map((v,i)=>"<li class='"+(i===p?"active":i<p?"done":"")+"'"+(i===p?" aria-current='step'":"")+"><span class='n'>"+(i+1)+"</span><span>"+tr(v)+"<small>"+tr(hints[i])+"</small></span></li>").join("");
+}
+function setDay(day){
+ S.lesson=day;
+ S.scenario=day===0?0:1; S.healthy=true;
+ resetRound();
 }
 function renderTabs(){
-  $("scenarioTabs").innerHTML = SCENARIOS.map(function(s,i){
-    return "<button data-sc='"+i+"' aria-pressed='"+(i===S.scenario)+"'><b>"+tr(s.tab)+"</b><span>"+tr(s.tabSub)+"</span></button>";
-  }).join("");
-  Array.prototype.forEach.call($("scenarioTabs").children, function(btn){
-    btn.addEventListener("click", function(){
-      S.scenario = parseInt(btn.getAttribute("data-sc"),10);
-      S.healthy = true;
-      resetRound();
-      $("scenarioTabs").children[S.scenario].focus({preventScroll:true});
-    });
-  });
+ $("scenarioTabs").setAttribute("aria-label",text("Välj schema","Choose diagram"));
+ $("scenarioTabs").innerHTML=SCENARIOS.map((s,i)=>"<button data-sc='"+i+"' aria-pressed='"+(i===S.scenario)+"'><b>"+s.dwg+" · "+tr(s.tab)+"</b><small>"+tr(s.tabSub)+"</small></button>").join("");
+ Array.from($("scenarioTabs").children).forEach((btn,i)=>btn.addEventListener("click",()=>{
+  if(i!==S.scenario){S.scenario=i;S.healthy=true;resetRound();}
+  $("scenarioTabs").children[S.scenario].focus({preventScroll:true});
+ }));
+ $("mondayBtn").setAttribute("aria-pressed",String(S.lesson===0));
+ $("wednesdayBtn").setAttribute("aria-pressed",String(S.lesson===1));
 }
 function renderFaultSelect(){
-  var sel = $("faultSelect"), hidden = $("hideFault").checked;
-  if(hidden){
-    sel.closest(".teacherrow").querySelector("label").hidden=true; sel.hidden=true;
-    sel.innerHTML = "<option>"+tr(UI.faultHidden)+"</option>";
-    sel.disabled = true;
-  } else {
-    sel.closest(".teacherrow").querySelector("label").hidden=false; sel.hidden=false;
-    sel.disabled = false;
-    sel.innerHTML = "<option value='4'"+(S.healthy?" selected":"")+">"+tr(UI.healthyOpt)+"</option>"+
-      sc().options.map(function(o,i){
-        return "<option value='"+i+"'"+(!S.healthy && i===S.fault?" selected":"")+">"+"ABCD"[i]+"</option>";
-      }).join("");
-  }
+ $("teacherMenu").hidden=!S.teacher || S.present;
+ if($("teacherMenu").hidden)$("teacherMenu").open=false;
+ $("faultSelect").innerHTML="<option value='4'>"+text("Frisk referens","Healthy baseline")+"</option>"+
+  [0,1,2,3].map(i=>"<option value='"+i+"'>"+text("Fast runda ","Fixed round ")+"ABCD"[i]+"</option>").join("");
+ $("faultSelect").value=String(S.healthy?4:S.fault);
 }
+let timerId=null,timerUntil=0;
+function renderTimer(time=0) {
+ $("chatTimer").setAttribute("aria-pressed",String(Boolean(timerId)));
+ $("chatTimer").textContent=timerId?text("Stoppa svarstid","Stop timer"):text("Svarstid 45 s","Answer timer 45 s");
+ $("chatClock").textContent=timerId?String(time).padStart(2,"0")+" s":"";
+}
+function stopTimer(done){
+ if(timerId)clearInterval(timerId);
+ timerId=null;timerUntil=0;renderTimer();
+ $("timerNotice").textContent=done?text("Svarstiden är slut.","Answer time has ended."):"";
+}
+function toggleTimer(){
+ if(timerId){stopTimer();return;}
+ timerUntil=Date.now()+45000;
+ timerId=setInterval(()=>{
+  const seconds=Math.max(0,Math.ceil((timerUntil-Date.now())/1000));
+  if(!seconds){stopTimer(true);return;}renderTimer(seconds);
+ },200);
+ renderTimer(45);
+}
+
 function renderPower(){
   var p = $("powerBtn");
   p.textContent = S.power ? tr(UI.powerOn) : tr(UI.powerOff);
@@ -996,119 +1151,135 @@ function renderPower(){
   st.textContent = S.start ? tr(UI.startHeld) : tr(UI.startReleased);
   st.setAttribute("aria-pressed", S.start ? "true" : "false");
 }
-function renderMeasurements(){
-  $("measList").innerHTML = sc().measurements.map(function(m){
-    var got = S.log[m.id] ? "<span class='got'>"+fmt(S.log[m.id].val,m.unit)+" "+m.unit+"</span>" : "";
-    return "<button data-meas='"+m.id+"' class='"+(S.selectedMeas===m.id?"sel":"")+"'>"+got+
-      "<b>"+tr(m.label)+"</b><span>"+m.mode+" · "+(LANG==="sv"?"normalt ":"normal ")+normal(m)+"</span></button>";
-  }).join("");
-  Array.prototype.forEach.call($("measList").children, function(btn){
-    btn.addEventListener("click", function(){
-      var id = btn.getAttribute("data-meas");
-      var m = sc().measurements.filter(function(x){ return x.id===id; })[0];
-      if(m) takeMeasurement(m);
-    });
-  });
-  $("measCount").textContent = S.logOrder.length ? UI.measCount(S.logOrder.length) : "";
-  var hint = $("hintText");
-  hint.innerHTML = tr(sc().hint);
-  hint.classList.toggle("show", S.hint);
+function renderMeasureSelect(){
+ const select=$("pointSelect");
+ select.innerHTML="<option value=''>"+text("Välj en mätning…","Choose a measurement…")+"</option>"+
+ sc().measurements.map(m=>"<option value='"+m.id+"'>"+html(tr(m.label))+" · "+m.id+"</option>").join("");
+ select.value=S.selectedMeas||"";
+}
+function renderMeasurement(){
+ const m=measurement(), locked=S.revealed;
+ $("pointSelect").value=m?m.id:"";
+ $("probeDetail").innerHTML=m
+  ? "<code>"+m.id+"</code> · "+html(probeName(m))+
+    (S.present ? "" : " <span class='normal-only'> · "+text("Frisk referens","Healthy reference")+": "+normal(m)+"</span>")
+  : text("Du kan också välja en mätpunkt direkt i schemat.","You can also select a test point in the drawing.");
+ $("prediction").disabled=!m||locked;
+ $("predictionSkip").disabled=!m||locked;
+ $("measureBtn").disabled=!m||!S.guess.trim()||locked;
+ $("diagnoseBtn").disabled=!S.history.length;
+ $("hintText").innerHTML=tr(sc().hint);
+ $("hintText").classList.toggle("show",S.hint);
+ $("hintBtn").setAttribute("aria-expanded",String(S.hint));
+ $("workStatus").textContent=S.note||"";
+ renderMeter();
 }
 function renderLog(){
-  var wrap = $("logWrap");
-  if(!S.logOrder.length){ wrap.innerHTML = "<p class='logempty'>"+tr(UI.logEmpty)+"</p>"; return; }
-  var rows = S.logOrder.map(function(id){
-    var e = S.log[id];
-    return "<tr><td>"+tr(e.meas.label)+"</td><td class='v'>"+fmt(e.val,e.meas.unit)+" "+e.meas.unit+
-      "</td><td style='color:var(--muted)'>"+normal(e.meas)+"</td></tr>";
-  }).join("");
-  wrap.innerHTML = "<table class='log'><tr><th>"+tr(UI.logPoint)+"</th><th>"+tr(UI.logValue)+
-    "</th><th>"+tr(UI.logNormal)+"</th></tr>"+rows+"</table>";
+ const wrap=$("logWrap");
+ if(!S.history.length){
+  wrap.innerHTML="<p>"+text("Inga mätningar än. Förutsäg innan du klickar Mät och logga.","No measurements yet. Predict before clicking Measure and log.")+"</p>";return;
+ }
+ const col=(s,e)=>"<th scope='col'>"+text(s,e)+"</th>";
+ let rows=S.history.map((e,i)=>
+ "<tr><td>"+(i+1)+". "+html(tr(e.meas.label))+"<br><code>"+e.meas.id+"</code></td>"+
+ "<td>"+html(e.guess)+"</td><td class='v'>"+fmt(e.val,e.meas.unit)+(e.val===null?"":" "+e.meas.unit)+"</td>"+
+ "<td>"+(e.power?text("PÅ","ON"):text("AV","OFF"))+
+ (sc().id==="pump"?" / "+(e.start?text("START intryckt","START held"):text("START släppt","START released")):"")+
+ "</td>"+(S.present?"":"<td class='normal-only'>"+normal(e.meas)+"</td>")+"</tr>").join("");
+ wrap.innerHTML="<div class='log-scroll' tabindex='0' aria-label='"+text("Mätlogg","Measurement log")+"'><table class='log'><thead><tr>"+
+  col("Mätning","Measurement")+col("Förutsägelse","Prediction")+col("Uppmätt","Measured")+col("Tillstånd","State")+
+  (S.present?"":col("Frisk referens","Healthy reference"))+"</tr></thead><tbody>"+rows+"</tbody></table></div>";
+}
+function chooseHypothesis(choice){
+ if(S.revealed)return;
+ S.choice=choice;renderOptions();
+ $("options").querySelector("[data-opt='"+choice+"']")?.focus({preventScroll:true});
 }
 function renderOptions(){
-  var total = S.votes.reduce(function(a,b){ return a+b; },0);
-  $("options").innerHTML = S.order.map(function(choice,i){
-    var o = sc().options[choice];
-    var cls = "";
-    if(S.revealed && !S.healthy) cls = choice === S.fault ? "correct" : "wrong";
-    var pct = total ? Math.round(S.votes[i]/total*100) : 0;
-    return "<button class='opt "+cls+"' data-opt='"+i+"'>"+
-      "<span class='letter'>"+"ABCD"[i]+"</span><br>"+tr(o)+
-      (S.revealed && !S.healthy && choice===S.fault ? " ✓" : "")+
-      "<span class='votes'><b>"+S.votes[i]+"</b> "+tr(UI.votes)+(total?" · "+pct+"%":"")+"</span>"+
-      
-      "<span class='bar' style='width:"+pct+"%'></span></button>";
-  }).join("");
-  Array.prototype.forEach.call($("options").children, function(btn){
-    btn.addEventListener("click", function(e){
-      var minus = e.target.getAttribute && e.target.getAttribute("data-minus");
-      if(minus !== null && minus !== undefined){
-        var i = parseInt(minus,10);
-        S.votes[i] = Math.max(0, S.votes[i]-1);
-      } else {
-        S.votes[parseInt(btn.getAttribute("data-opt"),10)]++;
-        S.votedOnce = true;
-      }
-      renderOptions(); renderSteps();
-      $("options").querySelector("[data-opt='"+btn.getAttribute("data-opt")+"']").focus({preventScroll:true});
-    });
-  });
-  var ex = $("explain");
-  if(S.revealed){
-    var head = S.healthy ? tr(UI.healthyH) : "ABCD"[S.order.indexOf(S.fault)]+". "+tr(sc().options[S.fault]);
-    ex.innerHTML = "<h3>"+head+"</h3>"+
-      "<p>"+tr(fault().explain)+"</p>"+
-      "<p class='fix'><b>"+(LANG==="sv"?"Åtgärd: ":"Fix: ")+"</b>"+tr(fault().fix)+"</p>";
-    ex.classList.add("show");
-  } else { ex.classList.remove("show"); ex.innerHTML = ""; }
+ $("diagnosePanel").hidden=S.stage<3;
+ $("healthyHypothesis").hidden=!S.healthy;
+ $("healthyHypothesisBtn").setAttribute("aria-pressed",String(S.choice==="healthy"));
+ $("healthyHypothesisBtn").disabled=S.revealed;
+ $("options").hidden=S.healthy;
+ $("options").innerHTML=S.healthy?"":S.order.map((choice,i)=>{
+  const correct=S.revealed&&choice===S.fault, cls=correct?"correct":"";
+  return "<button class='opt "+cls+"' data-opt='"+i+"' aria-pressed='"+(S.choice===i)+"'"+(S.revealed?" disabled":"")+">"+
+   "<span class='letter'>"+"ABCD"[i]+"</span>"+html(tr(sc().options[choice]))+
+   (correct?" <strong>"+text("Rätt diagnos","Correct diagnosis")+"</strong>":"")+"</button>";
+ }).join("");
+ $("options").querySelectorAll("[data-opt]").forEach(b=>b.addEventListener("click",()=>chooseHypothesis(Number(b.dataset.opt))));
+ $("hypothesisStatus").textContent=S.choice===null
+  ?text("Välj gruppens hypotes innan facit visas.","Choose the group’s hypothesis before revealing.")
+  : text("Gruppens val: ","Group choice: ")+(S.choice==="healthy"?text("frisk krets","healthy circuit"):"ABCD"[S.choice]);
+ $("revealBtn").disabled=S.choice===null||S.revealed;
+ $("nextBtn").hidden=!S.revealed;
+ $("backBtn").hidden=S.revealed;
+ const ex=$("explain");ex.classList.toggle("show",S.revealed);
+ if(S.revealed){
+   const answer=S.healthy?text("Frisk referens","Healthy baseline"):"ABCD"[S.order.indexOf(S.fault)]+". "+tr(sc().options[S.fault]);
+   ex.innerHTML="<h3>"+html(answer)+"</h3><p>"+html(tr(fault().explain))+"</p><p><strong>"+
+    text("Åtgärd: ","Action: ")+"</strong>"+html(tr(fault().fix))+"</p>";
+ }else ex.innerHTML="";
 }
 function renderStatic(){
-  document.documentElement.lang = LANG;
-  $("uiTitle").innerHTML = LANG==="sv" ? "Felsökningssimulator"
-                                       : "Fault Finding Simulator";
-  $("uiSubtitle").textContent = tr(L("Endast simulering. Förutsäg före mätning och jämför förväntat med uppmätt.","Simulation only. Predict before measuring and compare expected with measured."));
-  $("uiHideFault").textContent = tr(UI.hideFault);
-  $("symTag").textContent = tr(UI.symptomTag);
-  $("symText").textContent = tr(S.healthy ? L("Frisk referens: förutsäg och kontrollera normalvärden.", "Healthy baseline: predict and check the normal readings.") : sc().symptom);
-  $("symBrief").textContent = tr(sc().brief);
-  $("dragHint").textContent = tr(UI.drag);
-  $("viewWhole").textContent = tr(UI.viewWhole);
-  $("viewLeft").textContent = tr(UI.viewLeft);
-  $("viewRight").textContent = tr(UI.viewRight);
-  $("zoomFit").textContent = tr(UI.zoomFit);
-  $("legend").innerHTML =
-    "<span><i></i>"+tr(UI.legendPos)+"</span>"+
-    "<span><i class='tp'></i>"+tr(UI.legendTp)+"</span>"+
-    "<span><i class='probe'></i>"+tr(UI.legendProbe)+"</span>"+
-    "<span>"+tr(L("Schemat visar en idealiserad övningskrets.","The drawing is an idealised training circuit."))+"</span>";
-  $("uiScenarioH").innerHTML = tr(UI.scenarioH);
-  $("uiFaultLabel").textContent = tr(UI.faultLabel);
-  $("randomFault").textContent = tr(UI.randomFault);
-  $("uiMeasureH").innerHTML = tr(UI.measureH);
-  $("hintBtn").textContent = tr(UI.hintBtn);
-  $("uiLogH").innerHTML = tr(UI.logH);
-  $("uiDiagH").innerHTML = tr(UI.diagH);
-  $("predictText").innerHTML = tr(UI.predict);
-  $("revealBtn").textContent = tr(UI.reveal);
-  $("nextBtn").textContent = tr(UI.next);
-  $("clearVotes").textContent = tr(UI.clearVotes);
-  $("uiRunH").innerHTML = tr(UI.runH);
-  $("runList").innerHTML = UI.run.map(function(r){
-    return "<li><span class='t'>"+r[0]+" min</span><span>"+tr(r[1])+" <span>"+tr(r[2])+"</span></span></li>";
-  }).join("");
-  $("uiMethodH").innerHTML = tr(UI.methodH);
-  $("methodBody").innerHTML = tr(UI.method);
-  $("uiBuildH").innerHTML = tr(UI.buildH);
-  $("uiFooter").innerHTML = "<span>"+tr(UI.footer)+"</span>";
-  $("langSv").setAttribute("aria-pressed", LANG==="sv" ? "true" : "false");
-  $("langEn").setAttribute("aria-pressed", LANG==="en" ? "true" : "false");
-  if(!S.selectedMeas) $("meterWhere").textContent = tr(UI.meterIdle);
-  // Development notes are not exposed in presentation mode.
+ const set=(id,sv,en)=>$(id).textContent=text(sv,en);
+ document.documentElement.lang=LANG;
+ document.body.classList.toggle("presentation",Boolean(S.present));
+ set("uiTitle","Felsökningslabbet","Fault-finding lab");
+ set("uiSubtitle","Sjöskolan · styr felsökningen tillsammans, en mätning i taget.","Sjöskolan · direct troubleshooting together, one reading at a time.");
+ set("skipWork","Gå till mätpanelen","Skip to the measurement panel");
+ set("courseTitle","Lektionspass","Class session");
+ set("mondayBtn","Måndag · Ellära","Monday · Electrical fundamentals");
+ set("wednesdayBtn","Onsdag · Felsökning","Wednesday · Troubleshooting");
+ $("lessonFocus").textContent=S.lesson===0
+  ?text("Börja i FF-01: mät under last och summera spänningsfallen.","Start with FF-01: measure under load and add the voltage drops.")
+  :text("Börja i FF-02: skilj manöver- och motorkretsen. Gå sedan till FF-03.","Start with FF-02: separate control and motor. Then move to FF-03.");
+ $("roundState").textContent=sc().dwg+" · "+text("Runda ","Round ")+S.round+" · "+(S.healthy?text("Frisk referens","Healthy baseline"):text("Dolt fel","Hidden fault"));
+ set("presentBtn","Presentationsläge","Presentation mode");
+ $("presentBtn").setAttribute("aria-pressed",String(S.present));
+ set("healthyBtn","Frisk referens","Healthy baseline");
+ set("randomFault","Slumpa fel","Random fault");
+ set("teacherSummary","Lärarval","Teacher controls");
+ set("uiFaultLabel","Fast runda","Fixed round");
+ set("seedAdvice","Stäng Lärarval före skärmdelning. Rundans bokstav är inte facits bokstav.","Close Teacher controls before sharing. The round letter is not the answer letter.");
+ $("symTag").textContent=S.healthy?text("Referens","Baseline"):text("Symtom","Symptom");
+ $("symText").textContent=S.healthy ? text("Förutsäg och kontrollera normalvärden.","Predict and check the normal readings.") : tr(sc().symptom);
+ $("symBrief").textContent=tr(sc().brief);
+ $("dragHint").textContent=text("Välj i schemat · dra efter inzoomning","Select in the drawing · drag after zooming");
+ $("viewWhole").textContent=tr(UI.viewWhole);
+ $("viewLeft").textContent=tr(UI.viewLeft);
+ $("viewRight").textContent=tr(UI.viewRight);
+ $("zoomFit").textContent=tr(UI.zoomFit);
+ $("zoomIn").setAttribute("aria-label",text("Zooma in","Zoom in"));
+ $("zoomOut").setAttribute("aria-label",text("Zooma ut","Zoom out"));
+ $("zoomFit").setAttribute("aria-label",text("Anpassa till ritning","Fit drawing"));
+ $("legend").innerHTML="<span><i></i>"+tr(UI.legendPos)+"</span><span><i class='tp'></i>"+tr(UI.legendTp)+
+  "</span><span><i class='probe'></i>"+tr(UI.legendProbe)+"</span>";
+ set("workTitle","Mätpanelen","Measurement panel");
+ set("pointLabel","Välj mätning","Choose a measurement");
+ set("predictionLabel","Gruppens förutsägelse","Group prediction");
+ $("prediction").placeholder=text("Exempel: cirka 24 V","Example: about 24 V");
+ set("predictionSkip","Vet ej","Not sure");
+ set("measureBtn","Mät och logga","Measure and log");
+ set("hintBtn","Visa/dölj mättips","Show or hide measurement tip");
+ set("diagnoseBtn","Till diagnos","Go to diagnosis");
+ set("uiLogH","Mätlogg","Measurement log");
+ set("uiDiagH","Pröva diagnosen","Test your hypothesis");
+ set("predictText","Be om A–D och ett mätvärde som stödjer valet. Inget facit förrän ni väljer att visa det.","Ask for A–D and one reading that supports the choice. No answer is shown until you reveal it.");
+ if(S.healthy)set("predictText","Förklara varför mätningarna stödjer en frisk krets innan referenssvaret visas.","Explain why the readings support a healthy circuit before revealing the baseline answer.");
+ set("healthyHypothesisBtn","Mätningen stödjer frisk krets","The reading supports a healthy circuit");
+ set("backBtn","Till mätning","Back to measurement");
+ set("revealBtn","Visa facit","Reveal answer");
+ set("nextBtn","Ny felrunda","New fault round");
+ set("uiFooter","Övningsmodell utan fysisk utrustning. Schemat är inte en bygghandling och ger inga instruktioner för arbete på verklig anläggning.","Training model without physical equipment. The drawing is not a construction document or a real-world work instruction.");
+ $("langSv").setAttribute("aria-pressed",String(LANG==="sv"));
+ $("langEn").setAttribute("aria-pressed",String(LANG==="en"));
+ renderTimer(timerId ? Math.max(0,Math.ceil((timerUntil-Date.now())/1000)) : 0);
 }
 
 function renderAll(){
-  renderStatic(); renderSteps(); renderTabs(); renderFaultSelect();
-  renderPower(); renderMeasurements(); renderLog(); renderOptions();
+  renderStatic(); renderTabs(); renderFaultSelect(); renderPower();
+  renderMeasureSelect(); renderMeasurement(); renderLog(); renderOptions(); renderSteps();
   renderDiagram(); renderViewButtons();
 }
 
@@ -1120,25 +1291,56 @@ function toggleStart(){
   S.start = !S.start; renderPower(); refreshSelected();
 }
 function init(){
-  const teacher = new URLSearchParams(location.search).get("teacher")==="1";
-  $("teacherTools").hidden=!teacher;
+  S.teacher=new URLSearchParams(location.search).get("teacher")==="1";
+  S.present=new URLSearchParams(location.search).get("present")==="1";
+  S.lesson=0;
   S.healthy=true;
   resetRound();
 
-  $("langSv").addEventListener("click", function(){ LANG="sv"; renderAll(); refreshSelected(); });
-  $("langEn").addEventListener("click", function(){ LANG="en"; renderAll(); refreshSelected(); });
-  $("hideFault").addEventListener("change", renderFaultSelect);
-  $("faultSelect").addEventListener("change", function(e){ pickFault(parseInt(e.target.value,10)); });
-  $("randomFault").addEventListener("click", randomFault);
-  $("nextBtn").addEventListener("click", randomFault);
-  $("powerBtn").addEventListener("click", togglePower);
-  $("startBtn").addEventListener("click", toggleStart);
-  $("hintBtn").addEventListener("click", function(){ S.hint = !S.hint; renderMeasurements(); renderDiagram(); });
-  $("revealBtn").addEventListener("click", function(){
-    S.revealed = true; renderOptions(); renderSteps(); renderDiagram();
-    $("explain").scrollIntoView({behavior: reducedMotion ? "auto" : "smooth", block:"nearest"});
+  $("langSv").addEventListener("click",()=>{LANG="sv";renderAll();});
+  $("langEn").addEventListener("click",()=>{LANG="en";renderAll();});
+  $("presentBtn").addEventListener("click",()=>{S.present=!S.present;renderAll();});
+  $("mondayBtn").addEventListener("click",()=>{if(S.lesson!==0)setDay(0);});
+  $("wednesdayBtn").addEventListener("click",()=>{if(S.lesson!==1)setDay(1);});
+  $("faultSelect").addEventListener("change",e=>{pickFault(Number(e.target.value));$("teacherMenu").open=false;$("teacherSummary").focus();});
+  $("healthyBtn").addEventListener("click",()=>pickFault(4));
+  $("randomFault").addEventListener("click",randomFault);
+  $("nextBtn").addEventListener("click",()=>{randomFault();$("workTitle").focus();});
+  $("powerBtn").addEventListener("click",togglePower);
+  $("startBtn").addEventListener("click",toggleStart);
+  $("pointSelect").addEventListener("change",e=>{
+    const real=sc().measurements.find(m=>m.id===e.target.value);
+    if(real)selectMeasurement(real);
+    else {
+      S.selectedMeas=null;S.lastReading=null;S.guess="";S.note="";
+      if(S.stage<3)S.stage=0;
+      $("prediction").value="";
+      renderMeasurement();renderDiagram();renderSteps();
+    }
   });
-  $("clearVotes").addEventListener("click", function(){ S.votes=[0,0,0,0]; renderOptions(); });
+  $("prediction").addEventListener("input",e=>{
+    S.guess=e.target.value;
+    $("measureBtn").disabled=!measurement()||!S.guess.trim()||S.revealed;
+  });
+  $("predictionSkip").addEventListener("click",()=>{
+    S.guess=text("Vet ej","Not sure");$("prediction").value=S.guess;
+    $("measureBtn").disabled=false;$("measureBtn").focus();
+  });
+  $("predictForm").addEventListener("submit",e=>{e.preventDefault();takeMeasurement();});
+  $("chatTimer").addEventListener("click",toggleTimer);
+  $("hintBtn").addEventListener("click",()=>{S.hint=!S.hint;renderMeasurement();renderDiagram();});
+  $("diagnoseBtn").addEventListener("click",()=>{
+    if(!S.history.length)return;S.stage=S.revealed?4:3;renderSteps();renderOptions();$("uiDiagH").focus();
+  });
+  $("backBtn").addEventListener("click",()=>{
+    if(S.revealed)return;S.stage=2;renderSteps();renderOptions();$("workTitle").focus();
+  });
+  $("healthyHypothesisBtn").addEventListener("click",()=>chooseHypothesis("healthy"));
+  $("revealBtn").addEventListener("click",()=>{
+    if(!S.history.length||S.choice===null||S.revealed||S.stage!==3)return;
+    S.revealed=true;S.stage=4;renderOptions();renderSteps();renderMeasurement();renderDiagram();$("explain").focus();
+  });
+
   Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function(btn){
     btn.addEventListener("click", function(){ setView(btn.getAttribute("data-view")); });
   });
@@ -1185,7 +1387,7 @@ function init(){
     if(measEl){
       var id = measEl.getAttribute("data-meas");
       var m = sc().measurements.filter(function(x){ return x.id===id; })[0];
-      if(m) takeMeasurement(m);
+      if(m) selectMeasurement(m);
     }
   });
   sheet.addEventListener("keydown", function(e){
@@ -1200,7 +1402,7 @@ function init(){
     else if(el.getAttribute("data-action")==="start") toggleStart();
     else {
       var m = sc().measurements.filter(function(x){ return x.id===el.getAttribute("data-meas"); })[0];
-      if(m) takeMeasurement(m);
+      if(m) selectMeasurement(m);
     }
     if(el.getAttribute("data-action")) sheet.querySelector("[data-action='"+el.getAttribute("data-action")+"']")?.focus({preventScroll:true});
   });
@@ -1210,4 +1412,5 @@ else init();
 </script>
 </body>
 </html>
+
 

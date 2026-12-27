@@ -1,30 +1,17 @@
-# Felsökningssimulator / Fault Finding Simulator
+# Felsökningslabbet / Fault Finding Lab
 
-Tre interaktiva, svartvita övningsscheman för Sjöskolans distansundervisning:
+Ett fristående webblabb för Sjöskolans distansundervisning. [Öppna labbet](https://nj22az.github.io/fault-finding-simulator/) eller spara `index.html` och öppna det offline. Svenska är standard; EN byter gränssnittsspråk.
 
-- **FF-01 Lanternan:** Ohms lag och spänningsfall under last. TP3 delar plussträckan i X1 och W1.
-- **FF-02 Länspumpen:** manöver och kraft som separata grenar, med gemensam 24 V DC-matning. START har ingen självhållning i modellen.
-- **FF-03 IT-systemet:** 230 V mellan polerna. Idealiserade, resistiva indikatorgrenar, första fel och ett tillstånd efter frånkoppling. Ingen modell av kapacitiva läckvägar eller transienter.
+- **Måndag · Ellära:** startar i FF-01 Lanternan, 24 V DC med spänningsfall under last.
+- **Onsdag · Felsökning:** startar i FF-02 Länspumpen, med separata manöver- och kraftgrenar. Öppna FF-03 för det isolerade IT-systemet.
+- **Arbetsgång:** välj en mätning i schemat eller listan → förutsäg → mät och logga → pröva diagnosen. Val av mätpunkt visar inte resultatet. Tidigare mätningar ändras inte vid byte av mätpunkt, matningsläge eller START.
+- **Skärmdelning:** [lärarvyn](https://nj22az.github.io/fault-finding-simulator/?teacher=1) kan välja en fast runda via Lärarval. Stäng Lärarval eller använd Presentationsläge innan ni delar skärm. Fast rundbokstav och diagnosbokstav är olika saker. Presentationsläge är inte ett åtkomstskydd; webbappen innehåller modellen.
+- **Tangentbord och mobil:** använd Tab, Enter och Blanksteg. Förstora eller visa en halva av schemat i smal vy; mätlistan ger ett alternativ till att klicka på små symboler.
 
-[Läs online](https://nj22az.github.io/fault-finding-simulator/) eller öppna `index.html` i webbläsaren. Sidan är fristående och kan användas offline. Svenska är standard; EN byter gränssnittsspråk. Rita inte in verkliga anläggningsdata i den här modellen.
+## Säkerhet och förenklingar
 
-## Lektion
+Pedagogiska, IEC-inspirerade scheman. Inte godkända fartygsscheman och inte en instruktion för arbete på en verklig anläggning. Resistans- och isolationsprov visas som idealiserade prov på spänningslösa, avskilda objekt. FF-03 är en förenklad resistiv modell utan kapacitans, verkliga indikatorer kan bete sig annorlunda. En mörk lampa bevisar aldrig spänningslöshet.
 
-1. Börja i friskt läge. Förutsäg innan ni klickar: röd prob, svart prob och förväntat värde.
-2. Slumpa ett fel. Dela kretsen med en mätning som skiljer två hypoteser.
-3. Läs sedan uppmätt värde, jämför med förväntat och skriv slutsatsen.
-4. Rösta A–D och visa lösningen efter att alla fått tänka. Svarens ordning blandas per runda.
+## Efter en ändring
 
-**För undervisaren:** `?teacher=1` visar en kontroll för att välja fasta övningsfall. Dölj valet när skärmen delas. Bokstaven som väljer ett fall är inte nödvändigtvis bokstaven för rätt svar. Detta är presentationsstöd, inte åtkomstskydd; webbappen innehåller modellen och kan avslöja sitt eget facit. Den separata lärarmanualen med fullständigt facit ska inte delas med eleverna.
-
-## Begränsningar och säkerhet
-
-En pedagogisk simulator, inte ett godkänt elschema eller instruktion för arbete på en verklig anläggning. Skrov och DC-minus är inte utbytbara begrepp. Verkliga IT-system kan ha andra polspänningar mot skrov än den balanserade undervisningsmodellen. Indikatorer bevisar aldrig spänningslöshet. Resistans- och isolationsprov visas enbart som idealiserade prov på spänningslösa, avskilda objekt. I verkligheten gäller anläggningens arbets- och säkerhetsrutiner.
-
-## Kontroll efter ändringar
-
-- Öppna alla tre scheman på bred och smal skärm; kontrollera att etiketter, mätlistor och visningar fungerar på svenska och engelska.
-- Navigera med Tab och Enter/Blanksteg. Kontrollera att diagrammets fokus inte tappas efter en mätning.
-- I FF-01 ska riktade spänningsfall summera till matningen, med avrundningsmarginal.
-- I FF-02 ska START i viloläge bryta styrningen. Matning fram till kraftgrenens öppna kontakt är inte samma sak som att motorn går.
-- I FF-03 ska varje hel indikator följa sin egen spänning. Kontrollera att frånkopplat läge inte tillskrivs driftvärden.
+Kontrollera val → förutsägelse → avläsning → logg → diagnos → avsiktligt facit. Prova friskt läge, samtliga 12 fel, mätblockering i spänningssatt läge, loggen efter att START växlas, tangentbord och båda språken. Appens mät-ID:n är avsiktligt stabila. Lärarens talmanus, kommenterade facit och mätkort är privata och ingår inte i sajten.
