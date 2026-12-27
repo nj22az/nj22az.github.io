@@ -4,7 +4,7 @@
 
 The owner: "push it to my nj22az.github.io projects". Added [`felsokning/`](felsokning/README.md): a Swedish presentation on how to find an electrical fault on board, one self-contained HTML file (5.7 MB, reveal.js 6, animated SVG circuit drawings, no films, no outside requests), and `Checklista.pdf`. The lessons are on 28 and 30 December 2026, so keep the address and the page codes (`#/m6`, `#/o2`) as they are.
 
-A fifth card, `px-card-fault`, is in Tools & Learning on the homepage (category `learn`). With it: entries in `config.js` (`projects` and `projectExplorer`) and `sitemap.xml`, two rules in `css/project-explorer.css` with a rebuilt bundle, new `?v=` values in `index.html`, credits in `THIRD_PARTY_NOTICES.md`, and `tools/office-home/review.browser.mjs` now expects five cards and the new link. Direct main update, no PR.
+A fifth card, `px-card-fault`, is in Tools & Learning on the homepage (category `learn`). With it: entries in `config.js` (`projects` and `projectExplorer`) and `sitemap.xml`, two rules in `css/project-explorer.css` with a rebuilt bundle, new `?v=` values in `index.html`, credits in `THIRD_PARTY_NOTICES.md`, and `tools/office-home/review.browser.mjs` now expects five cards and the new link. The first push (`48316da`) failed the Office homepage design review: the workflow checks out only the folders it lists, so the card's picture was missing there. `felsokning` is now in that list in `.github/workflows/office-home.yml`. Direct main updates, no PR.
 
 `felsokning/index.html` is a built file: do not edit it by hand. The owner keeps the source and the teacher's guide outside this public repository. How to rebuild is in the [README](felsokning/README.md).
 

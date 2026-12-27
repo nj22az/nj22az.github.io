@@ -20,6 +20,7 @@ jobs:
             css
             camera
             elteknik/files
+            felsokning
             tools/office-home
       # Johansson Town has its own repository since 7 November 2026; the homepage's harbour uses its title art and renderer.
       - uses: actions/checkout@v4
