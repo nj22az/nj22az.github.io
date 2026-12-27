@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Felsökningssimulator — Fault Finding Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Black lines on white, like a printed drawing sheet.
+     Colour is used only where it means something:
+     red = probe + / fault / warning, green = correct / START,
+     pale yellow = a lamp that is lit. */
+  :root{
+    --ink:#111111; --muted:#3d3d3d; --soft:#c8c8c8; --wash:#f2f2f2;
+    --red:#b91c1c; --green:#146c2e; --lit:#ffe08a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#ffffff;color:var(--ink);
+    font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:18px;line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button{font:inherit;font-weight:700;color:var(--ink);background:#fff;
+    border:1.5px solid var(--ink);border-radius:4px;
+    min-height:46px;padding:.55rem .95rem;cursor:pointer}
+  button:hover{background:var(--wash)}
+  button:active{transform:translateY(1px)}
+  button:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  select{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--ink);
+    border-radius:4px;min-height:46px;padding:.5rem .7rem;max-width:100%}
+  h1,h2,h3{margin:0;line-height:1.15;font-weight:700}
+  .wrap{max-width:1440px;margin:0 auto;padding:18px clamp(14px,2.5vw,32px) 44px}
+
+  header.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;
+    justify-content:space-between;padding:4px 0 16px;border-bottom:3px solid var(--ink)}
+  .titleblock{min-width:0;max-width:100%}
+  .titleblock h1{font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-.01em;overflow-wrap:break-word}
+  .titleblock p{margin:.4rem 0 0;max-width:min(68ch,100%);font-size:1.05rem}
+  .topcontrols{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .langtoggle{display:flex;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+  .langtoggle button{border:0;border-radius:0;min-height:46px;padding:.5rem 1.05rem}
+  .langtoggle button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .switch{display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;min-height:46px;
+    padding:.4rem .8rem;border:1.5px solid var(--ink);border-radius:4px;background:#fff;font-weight:700}
+  .switch input{width:22px;height:22px;accent-color:var(--ink);margin:0}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 22px;margin:18px 0 22px;padding:0;list-style:none}
+  .steps li{display:flex;gap:.65rem;align-items:flex-start;border-top:3px solid var(--soft);
+    padding-top:.6rem;color:var(--muted);font-weight:700}
+  .steps .n{flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+    background:#fff;border:2px solid var(--soft);font-family:"IBM Plex Mono",monospace;font-size:1rem}
+  .steps li.active{color:var(--ink);border-top-color:var(--ink)}
+  .steps li.active .n{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .steps li.done{color:var(--ink);border-top-color:var(--ink)}
+  .steps li.done .n{border-color:var(--ink)}
+  .steps small{display:block;font-weight:400;font-size:.92rem;color:var(--muted)}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(340px,1fr);gap:26px;align-items:start}
+  .card{padding:0}
+  .card h2{font-size:1.4rem;border-bottom:2px solid var(--ink);padding-bottom:.4rem;margin-bottom:.9rem}
+
+  /* ---------- drawing sheet: black lines, white frame ---------- */
+  .sheetcard{border:2.5px solid var(--ink);background:#fff}
+  .symptom{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:baseline;
+    border-bottom:1.5px solid var(--ink);padding:.85rem 1.1rem}
+  .symptom .tag{font-family:"IBM Plex Mono",monospace;font-size:.85rem;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;
+    border:1.5px solid var(--ink);padding:.1rem .5rem}
+  .symptom .txt{font-size:1.3rem;font-weight:700;line-height:1.3}
+  .symptom .brief{font-size:1rem;width:100%;max-width:95ch}
+  .sheetbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    padding:.6rem .8rem;border-bottom:1px solid var(--soft)}
+  .sheetbar .views,.sheetbar .zooms{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .sheetbar button{min-height:42px;padding:.35rem .8rem;font-size:.98rem}
+  .sheetbar button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .sheetbar .hintline{color:var(--muted);font-size:.95rem}
+  .sheet{position:relative;background:#fff}
+  .sheet svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+  .sheet svg.panning{cursor:grabbing}
+  .legend{display:flex;gap:8px 24px;flex-wrap:wrap;padding:.7rem 1.1rem;
+    border-top:1px solid var(--soft);font-size:.98rem}
+  .legend span{display:inline-flex;gap:.5rem;align-items:center}
+  .legend i{display:inline-block;width:28px;height:5px;background:var(--ink)}
+  .legend i.tp{width:14px;height:14px;border-radius:50%;background:#fff;border:3.5px solid var(--ink)}
+  .legend i.probe{width:14px;height:14px;border-radius:50%;background:var(--red);border:2px solid var(--ink)}
+
+  /* ---------- SVG schematic ---------- */
+  .sheet text{font-family:"Atkinson Hyperlegible",sans-serif;fill:var(--ink);
+    paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+  .sheet .lbl{font-size:26px;font-weight:700}
+  .sheet .lbl-sm{font-size:21px;font-weight:700}
+  .sheet .desig{font-size:21px;font-weight:700;font-family:"IBM Plex Mono",monospace}
+  .sheet .tp-lbl{font-size:18px;font-weight:700;font-family:"IBM Plex Mono",monospace}
+  .sheet .wire{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+  .sheet .w-pos{stroke-width:5}
+  .sheet .w-neg{stroke-width:5}
+  .sheet .w-earth{stroke-width:4}
+  .sheet .w-ctrl{stroke-width:3.5}
+  .sheet .w-dead{opacity:.2}
+  /* current: white dots travelling along the black wire */
+  .sheet .flow{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;
+    stroke-dasharray:.1 19.9;animation:dashmove .8s linear infinite;pointer-events:none}
+  @keyframes dashmove{to{stroke-dashoffset:-20}}
+  .sheet .sym{fill:#fff;stroke:var(--ink);stroke-width:3.5}
+  .sheet .sym-line{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+  .sheet .sym-amber{fill:var(--lit);stroke:var(--ink);stroke-width:3.5}
+  .sheet .node-dot{fill:var(--ink)}
+  .sheet .tp{fill:#fff;stroke:var(--ink);stroke-width:4}
+  .sheet .hit{fill:transparent;stroke:none}
+  .sheet [data-meas],.sheet [data-action]{cursor:pointer}
+  .sheet [data-meas]:hover .sym,.sheet [data-action]:hover .sym{stroke-width:6}
+  .sheet [data-meas]:hover .tp{fill:var(--ink)}
+  .sheet [data-meas]:focus,.sheet [data-action]:focus{outline:none}
+  .sheet [data-meas]:focus .sym,.sheet [data-action]:focus .sym{stroke-width:6}
+  .sheet [data-meas]:focus .tp{stroke-width:7}
+  .sheet .blade{stroke:var(--ink);stroke-width:5;stroke-linecap:round;transition:transform .25s}
+  .sheet .spanline{stroke:var(--red);stroke-width:3;stroke-dasharray:8 7;fill:none}
+  .sheet .probe-pin{stroke:var(--ink);stroke-width:2.5}
+  .sheet .probe-txt{stroke:none;fill:#fff;font-weight:700}
+  .sheet .valtag rect{fill:#fff;stroke:var(--ink);stroke-width:2.5}
+  .sheet .valtag text{font-family:"IBM Plex Mono",monospace;font-weight:700;fill:var(--ink)}
+  .sheet .logtag rect{fill:#fff;stroke:#666;stroke-width:2}
+  .sheet .logtag text{font-family:"IBM Plex Mono",monospace;font-weight:700;fill:var(--ink)}
+  .sheet .faultring{fill:none;stroke:var(--red);stroke-width:4.5;stroke-dasharray:12 9;
+    transform-origin:center;transform-box:fill-box;animation:ringpulse 1.1s ease-in-out infinite}
+  @keyframes ringpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.09);opacity:.6}}
+  .sheet .faulttag rect{fill:#fff;stroke:var(--red);stroke-width:3}
+  .sheet .faulttag text{font-weight:700;fill:var(--red);letter-spacing:.06em}
+  .sheet .rotor{transform-origin:center;transform-box:fill-box;animation:spin 1.1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .sheet .halfline{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:14 10;opacity:.65}
+  .sheet .titleblock rect{fill:#fff;stroke:var(--ink);stroke-width:2}
+  .sheet .titleblock text{font-family:"IBM Plex Mono",monospace;fill:var(--ink);stroke:none}
+  .sheet .frame{fill:none;stroke:var(--ink);stroke-width:3}
+  .sheet .frame2{fill:none;stroke:var(--ink);stroke-width:1}
+
+  /* ---------- side ---------- */
+  .side{display:flex;flex-direction:column;gap:28px}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tabs button{text-align:left;line-height:1.25;padding:.65rem .7rem}
+  .tabs button b{display:block;font-size:1.08rem}
+  .tabs button span{font-size:.88rem;font-weight:400;color:var(--muted)}
+  .tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .tabs button[aria-pressed="true"] span{color:#e2e2e2}
+  .teacherrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+  .teacherrow label{font-weight:700;font-size:.98rem}
+  .teacherrow select{flex:1 1 160px}
+  .btn-amber{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn-amber:hover{background:#333}
+  .powerrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .powerrow button{flex:1 1 140px}
+  .powerrow button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .powerrow button.off{border-color:var(--red);color:var(--red)}
+
+  .meter{border:2.5px solid var(--ink);border-radius:6px;padding:14px;background:#fff}
+  .meter .lcd{background:#eef0ea;border:2px solid var(--ink);border-radius:4px;padding:.55rem .95rem;
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:82px}
+  .meter .mode{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.05rem}
+  .meter .value{font-family:"IBM Plex Mono",monospace;font-weight:700;
+    font-size:clamp(2.2rem,5vw,3rem);line-height:1;text-align:right}
+  .meter .value small{font-size:1.15rem;margin-left:.3rem}
+  .meter .where{font-weight:700;margin-top:.65rem;font-size:1.02rem;min-height:1.5em}
+  .meter .warn{display:none;background:#fdecea;border:1.5px solid var(--red);color:#7a130c;
+    border-radius:4px;padding:.55rem .75rem;font-weight:700;margin-top:.6rem}
+  .meter .warn.show{display:block}
+
+  .meas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .meas button{text-align:left;line-height:1.3;padding:.65rem .8rem;font-weight:400}
+  .meas button b{display:block;font-size:1.05rem}
+  .meas button span{font-size:.92rem;color:var(--muted)}
+  .meas button.sel{background:var(--ink);color:#fff}
+  .meas button.sel span{color:#e2e2e2}
+  .meas button .got{float:right;font-family:"IBM Plex Mono",monospace;
+    font-weight:700;font-size:1.05rem;color:var(--ink)}
+  .meas button.sel .got{color:#fff}
+  .hintbar{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .hinttext{display:none;background:var(--wash);border:1.5px dashed var(--ink);
+    border-radius:4px;padding:.8rem 1rem;margin-top:12px;max-width:95ch}
+  .hinttext.show{display:block}
+
+  .log{width:100%;border-collapse:collapse;font-size:1rem}
+  .log th{text-align:left;border-bottom:2px solid var(--ink);padding:.4rem .45rem}
+  .log td{border-bottom:1px solid var(--soft);padding:.5rem .45rem}
+  .log td.v{font-family:"IBM Plex Mono",monospace;font-weight:700;white-space:nowrap;font-size:1.08rem}
+  .logempty{color:var(--muted);margin:.3rem 0}
+
+  .diag{margin-top:34px}
+  .diag .predict{margin:.1rem 0 1rem;max-width:85ch;font-size:1.05rem}
+  .options{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .opt{position:relative;text-align:left;padding:.9rem .95rem 3.2rem;line-height:1.35;font-weight:400;font-size:1.05rem}
+  .opt .letter{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:3px;
+    background:var(--ink);color:#fff;font-family:"IBM Plex Mono",monospace;font-weight:700;margin-bottom:.55rem}
+  .opt .votes{position:absolute;left:.95rem;bottom:.75rem;font-family:"IBM Plex Mono",monospace;
+    color:var(--muted);font-size:.95rem}
+  .opt .votes b{color:var(--ink);font-size:1.2rem}
+  .opt .minus{position:absolute;right:.6rem;bottom:.55rem;min-height:42px;min-width:46px;
+    padding:.2rem .6rem;border:1.5px solid var(--ink);border-radius:4px;
+    display:inline-grid;place-items:center;font-weight:700;background:#fff}
+  .opt .bar{position:absolute;left:0;bottom:0;height:6px;background:var(--ink);width:0;transition:width .3s}
+  .opt.correct{border:3px solid var(--green);background:#e7f3ea}
+  .opt.correct .letter{background:var(--green)}
+  .opt.wrong{opacity:.45}
+  .diagactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .explain{display:none;margin-top:18px;border:2.5px solid var(--ink);border-radius:4px;padding:18px 20px}
+  .explain.show{display:block}
+  .explain h3{font-size:1.45rem;margin-bottom:.4rem}
+  .explain p{margin:.4rem 0;max-width:90ch}
+  .explain .fix{border-top:1.5px dashed var(--ink);padding-top:.7rem;margin-top:.8rem}
+
+  .below{display:grid;grid-template-columns:1.2fr .8fr;gap:34px;margin-top:38px}
+  .runlist{margin:.2rem 0 0;padding:0;list-style:none}
+  .runlist li{display:flex;gap:.9rem;padding:.65rem 0;border-bottom:1px solid var(--soft)}
+  .runlist li:last-child{border-bottom:0}
+  .runlist .t{flex:0 0 82px;font-family:"IBM Plex Mono",monospace;font-weight:700}
+  #methodBody p{margin:.55rem 0;max-width:75ch}
+  details.build{margin-top:38px;border-top:2px solid var(--ink);padding-top:14px}
+  details.build summary{cursor:pointer;font-size:1.4rem;font-weight:700;
+    min-height:46px;display:flex;align-items:center;gap:.5rem}
+  pre{background:var(--wash);border:1px solid var(--soft);border-radius:4px;padding:16px;
+    white-space:pre-wrap;overflow-wrap:anywhere;
+    font-family:"IBM Plex Mono",monospace;font-size:.92rem;line-height:1.6;color:var(--ink)}
+  .buildgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:1rem 0}
+  .buildgrid div{border-top:3px solid var(--ink);padding-top:.7rem}
+  .buildgrid b{display:block;margin-bottom:.3rem;font-size:1.05rem}
+  footer{color:var(--muted);font-size:.98rem;margin-top:26px;border-top:1px solid var(--soft);padding-top:14px}
+  footer b{color:var(--ink)}
+
+  @media (max-width:1080px){
+    .grid{grid-template-columns:1fr}
+    .options{grid-template-columns:1fr 1fr}
+    .below{grid-template-columns:1fr}
+    .buildgrid{grid-template-columns:1fr}
+    .side{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  }
+  @media (max-width:680px){
+    body{font-size:17px}
+    .steps{grid-template-columns:1fr 1fr}
+    .tabs{grid-template-columns:1fr}
+    .meas{grid-template-columns:1fr}
+    .options{grid-template-columns:1fr}
+    .side{grid-template-columns:1fr}
+    .symptom .txt{font-size:1.15rem}
+    .sheetbar .hintline{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto} *{transition:none!important}
+    .sheet .flow,.sheet .rotor,.sheet .faultring{animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="titleblock">
+      <h1 id="uiTitle">Felsökningssimulator</h1>
+      <p id="uiSubtitle"></p>
+    </div>
+    <div class="topcontrols">
+      <label class="switch"><input type="checkbox" id="hideFault" checked> <span id="uiHideFault"></span></label>
+      <div class="langtoggle" role="group" aria-label="Language">
+        <button id="langSv" aria-pressed="true">SV</button>
+        <button id="langEn" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <ol class="steps" id="steps"></ol>
+
+  <div class="grid">
+    <div>
+      <section class="card sheetcard" aria-label="Line diagram">
+        <div class="symptom">
+          <span class="tag" id="symTag"></span>
+          <span class="txt" id="symText"></span>
+          <span class="brief" id="symBrief"></span>
+        </div>
+        <div class="sheetbar">
+          <div class="views">
+            <button data-view="whole" aria-pressed="true" id="viewWhole"></button>
+            <button data-view="left" aria-pressed="false" id="viewLeft"></button>
+            <button data-view="right" aria-pressed="false" id="viewRight"></button>
+          </div>
+          <span class="hintline" id="dragHint"></span>
+          <div class="zooms">
+            <button id="zoomOut" aria-label="Zoom out">−</button>
+            <button id="zoomFit" aria-label="Fit"></button>
+            <button id="zoomIn" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div class="sheet" id="sheet"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <section class="card" style="margin-top:30px">
+        <h2 id="uiMeasureH"></h2>
+        <div class="meas" id="measList"></div>
+        <div class="hintbar">
+          <button id="hintBtn" class="btn-ghost"></button>
+          <span id="measCount" style="color:var(--muted)"></span>
+        </div>
+        <div class="hinttext" id="hintText"></div>
+      </section>
+    </div>
+
+    <div class="side">
+      <section class="card">
+        <h2 id="uiScenarioH"></h2>
+        <div class="tabs" id="scenarioTabs"></div>
+        <div class="teacherrow">
+          <label for="faultSelect" id="uiFaultLabel"></label>
+          <select id="faultSelect"></select>
+          <button id="randomFault" class="btn-ghost"></button>
+        </div>
+        <div class="powerrow">
+          <button id="powerBtn" aria-pressed="true"></button>
+          <button id="startBtn" aria-pressed="true" style="display:none"></button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="meter" aria-live="polite">
+          <div class="lcd">
+            <div class="mode" id="meterMode">V ⎓</div>
+            <div class="value" id="meterValue">— — —</div>
+          </div>
+          <div class="where" id="meterWhere"></div>
+          <div class="warn" id="meterWarn"></div>
+        </div>
+        <h2 style="margin-top:30px" id="uiLogH"></h2>
+        <div id="logWrap"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card diag">
+    <h2 id="uiDiagH"></h2>
+    <p class="predict" id="predictText"></p>
+    <div class="options" id="options"></div>
+    <div class="diagactions">
+      <button id="revealBtn" class="btn-amber"></button>
+      <button id="nextBtn"></button>
+      <button id="clearVotes" class="btn-ghost"></button>
+    </div>
+    <div class="explain" id="explain"></div>
+  </section>
+
+  <div class="below">
+    <section class="card">
+      <h2 id="uiRunH"></h2>
+      <ol class="runlist" id="runList"></ol>
+    </section>
+    <section class="card">
+      <h2 id="uiMethodH"></h2>
+      <div id="methodBody"></div>
+    </section>
+  </div>
+
+  <details class="card build" id="buildDetails" open>
+    <summary id="uiBuildH"></summary>
+    <div id="buildBody"></div>
+  </details>
+
+  <footer id="uiFooter"></footer>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Felsökningssimulator / Fault Finding Simulator
+   The line diagram IS the rig: interactive SVG schematics.
+   The circuit is DATA (scenarios -> faults -> readings);
+   the SVG draws symbols, wires, probes and live state.
+   ============================================================ */
+var LANG = "sv";
+function L(sv, en){ return {sv:sv, en:en}; }
+function tr(o){ return o ? (o[LANG] || o.sv || "") : ""; }
+function $(id){ return document.getElementById(id); }
+var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var UI = {
+  subtitle: L("Ingen utrustning behövs — du delar skärm och arbetar direkt i linjeschemat. Klicka på komponenter och mätpunkter, eleverna förutsäger i chatten, du mäter. Ett dolt fel i taget, precis som ombord.",
+              "No equipment needed — share your screen and work directly in the line diagram. Click components and test points, students predict in the chat, you measure. One hidden fault at a time, just like on board."),
+  hideFault: L("Dölj felet för eleverna","Hide the fault from students"),
+  steps: [
+    [L("Observera","Observe"), L("Vad är symptomet?","What is the symptom?")],
+    [L("Förutsäg","Predict"), L("A–D i chatten, innan mätning","A–D in the chat, before measuring")],
+    [L("Mät","Measure"), L("Halvera felet, ett mätvärde i taget","Half-split, one reading at a time")],
+    [L("Diagnos","Diagnose"), L("Beviset pekar ut felet","The evidence names the fault")]
+  ],
+  symptomTag: L("Symptom","Symptom"),
+  drag: L("Klicka på en komponent eller mätpunkt för att mäta · dra för att panorera",
+          "Click a component or test point to measure · drag to pan"),
+  viewWhole: L("Hela schemat","Whole diagram"), viewLeft: L("Vänster halva","Left half"),
+  viewRight: L("Höger halva","Right half"), zoomFit: L("Passa","Fit"),
+  legendPos: L("ledning","wire"), legendTp: L("mätpunkt (klickbar)","test point (clickable)"),
+  legendProbe: L("prober: röd +, svart −","probes: red +, black −"), legendFlow: L("vita prickar på ledningen = ström flyter","white dots on the wire = current flowing"),
+  scenarioH: L("Scenario","Scenario"),
+  faultLabel: L("Lärarval: dolt fel","Teacher: seeded fault"),
+  faultHidden: L("••• dolt för eleverna","••• hidden from students"),
+  healthyOpt: L("Frisk anläggning (demo av normalt)","Healthy system (demo of normal)"),
+  healthyH: L("Inget fel — frisk anläggning","No fault — healthy system"),
+  randomFault: L("Slumpa nytt fel","Random new fault"),
+  powerOn: L("Spänning: PÅ","Power: ON"), powerOff: L("Spänning: AV","Power: OFF"),
+  startHeld: L("START: intryckt","START: held in"), startReleased: L("START: släppt","START: released"),
+  measureH: L("Mätningar","Measurements"),
+  meterIdle: L("Klicka på en komponent eller mätpunkt i schemat — eller välj en mätning nedan. Proberna markeras i diagrammet.",
+               "Click a component or test point in the diagram — or pick a measurement below. The probes are marked on the diagram."),
+  hintBtn: L("Halveringsledtråd","Half-split hint"),
+  measCount: function(n){ return LANG==="sv" ? (n+" mätningar gjorda") : (n+" measurements taken"); },
+  logH: L("Mätprotokoll","Measurement log"),
+  logEmpty: L("Inga mätvärden ännu. Förutsäg först — mät sedan.","No readings yet. Predict first — then measure."),
+  logPoint: L("Mätpunkt","Measurement"), logValue: L("Värde","Reading"), logNormal: L("Normalt","Normal"),
+  diagH: L("Diagnos — rösta A–D","Diagnosis — vote A–D"),
+  predict: L("<b>Till eleverna:</b> skriv A, B, C eller D i chatten <b>innan</b> första mätningen. Läraren klickar på alternativen för att räkna rösterna. Rösta igen efter mätningarna — vem bytte åsikt, och vilket mätvärde avgjorde?",
+             "<b>To the students:</b> type A, B, C or D in the chat <b>before</b> the first measurement. The teacher clicks the options to tally votes. Vote again after measuring — who changed their mind, and which reading decided it?"),
+  votes: L("röster","votes"),
+  reveal: L("Visa felet i schemat","Reveal the fault on the diagram"),
+  next: L("Nästa fel →","Next fault →"),
+  clearVotes: L("Nollställ röster","Clear votes"),
+  faultTag: L("FELET","THE FAULT"),
+  halfTag: L("HALVERINGSLINJE","HALF-SPLIT LINE"),
+  warnOhm: L("Stäng av spänningen först! Resistans mäts alltid spänningslöst — annars ljuger mätaren och kan gå sönder.",
+             "Switch the power off first! Resistance is always measured dead — otherwise the meter lies and can be damaged."),
+  warnOff: L("Anläggningen är spänningslös — 0 V är förväntat. Slå på för spänningsmätning under last.",
+             "The system is dead — 0 V is expected. Switch on to measure voltage under load."),
+  runH: L("Så kör du det på distans (35 min)","How to run it remotely (35 min)"),
+  run: [
+    ["0–5", L("<b>Dela skärm, läs symptomet högt.</b>","<b>Share your screen, read the symptom aloud.</b>"),
+            L("Följ strömvägen i schemat med muspekaren, från matning till last och tillbaka. Vad vet vi? Vad vet vi inte?","Trace the current path on the diagram with the pointer, supply to load and back. What do we know? What don't we know?")],
+    ["5–10", L("<b>Förutsäg i chatten.</b>","<b>Predict in the chat.</b>"),
+             L("Alla skriver A–D. Räkna rösterna på alternativen. Ingen rättning än.","Everyone types A–D. Tally the votes on the options. No correcting yet.")],
+    ["10–25", L("<b>Mät tillsammans i schemat.</b>","<b>Measure together on the diagram.</b>"),
+              L("Klassen väljer nästa mätpunkt, du klickar den. Fråga varje gång: »Vad förväntar du dig — och vad skulle det bevisa?« Halvera, gissa aldrig.","The class picks the next test point, you click it. Ask every time: “What do you expect — and what would it prove?” Half-split, never guess.")],
+    ["25–30", L("<b>Rösta igen, visa felet.</b>","<b>Vote again, reveal the fault.</b>"),
+              L("Felet ringas in direkt i schemat. Vilket mätvärde var det avgörande beviset?","The fault is ringed right on the diagram. Which reading was the decisive evidence?")],
+    ["30–35", L("<b>Slumpa nytt fel, byt scenario.</b>","<b>Randomise a new fault, switch scenario.</b>"),
+              L("Tre scheman × fyra fel = tolv rundor, plus frisk demo av normalt. Det räcker till båda passen, med quiz som avslutning.","Three diagrams × four faults = twelve rounds, plus a healthy demo of normal. Enough for both lessons, with a quiz to finish.")]
+  ],
+  methodH: L("Metoden — samma varje gång","The method — same every time"),
+  method: L("<p><b>1. Symptom, inte orsak.</b> »Lanternan lyser svagt« är ett symptom. Felet är fortfarande okänt.</p>"+
+            "<p><b>2. Halvera.</b> Mät mitt i kedjan. Felet är antingen före eller efter mätpunkten — halva anläggningen är friad med ett enda mätvärde.</p>"+
+            "<p><b>3. Mät under last.</b> Spänningsfall syns bara när ström flyter. En enda kardel kan pipa genomgångstestet men kollapsa under last.</p>"+
+            "<p><b>4. Jämför med normalt.</b> Ett mätvärde betyder inget förrän du vet vad det borde vara. Därför står normalvärdet vid varje mätpunkt.</p>"+
+            "<p><b>5. Bevis före byte.</b> Byt aldrig en komponent på en gissning. Peka på mätvärdet som dömer den.</p>",
+            "<p><b>1. Symptom, not cause.</b> “The light is dim” is a symptom. The fault is still unknown.</p>"+
+            "<p><b>2. Half-split.</b> Measure in the middle of the chain. The fault is either before or after that point — half the system is cleared with one reading.</p>"+
+            "<p><b>3. Measure under load.</b> Voltage drop only appears while current flows. A single strand can pass the continuity beep yet collapse under load.</p>"+
+            "<p><b>4. Compare with normal.</b> A reading means nothing until you know what it should be. That is why every measurement shows its normal value.</p>"+
+            "<p><b>5. Evidence before replacement.</b> Never swap a part on a guess. Point to the reading that condemns it.</p>"),
+  buildH: L("Så är den byggd (SVG)","How it is built (SVG)"),
+  footer: L("<b>Säkerhet:</b> allt här är simulerat. Ombord gäller alltid: bryt, lås, mät spänningslöst innan du rör — och resistans mäts aldrig på en spänningssatt krets.",
+            "<b>Safety:</b> everything here is simulated. On board the rule stands: isolate, lock out, prove dead before you touch — and never measure resistance on a live circuit.")
+};
+
+/* ---------------- scenarios: the circuit is data ----------------
+   readings: value per measurement id. null = OL (open line).
+   probe: node keys in the SVG diagram (see NODES below).
+   state drives the diagram: lamp glow, flow, contactor, earth lamps. */
+var SCENARIOS = [
+{
+  id:"lantern", load:"lamp", dwg:"FF-01", supplyLabel:"24 V ⎓", halfX:500,
+  tab:L("Lanternan","Navigation light"), tabSub:L("spänningsfall under last","voltage drop under load"),
+  symptom:L("Styrbordslanternan lyser svagt. Den andra lanternan på samma panel lyser normalt.",
+            "The starboard navigation light is dim. The other light on the same panel is normal."),
+  brief:L("24 V DC, 22 W lampa. Normal ström ≈ 0,92 A. Felet sitter i den här grenen — men var? Följ plusledningen från matningen till lampan, och minusreturen hem igen.",
+          "24 V DC, 22 W lamp. Normal current ≈ 0.92 A. The fault is in this branch — but where? Follow the positive lead from supply to lamp, and the negative return home again."),
+  hint:L("<b>Halvera:</b> mät spänningen över själva lampan först. Sedan över plusledningen och över minusreturen. Det största spänningsfallet pekar rakt på felet — summan av alla fall ska bli matningsspänningen (Kirchhoff). Den streckade linjen i schemat visar halveringen.",
+         "<b>Half-split:</b> measure across the lamp itself first. Then across the positive lead and across the negative return. The biggest drop points straight at the fault — all drops must sum to the supply voltage (Kirchhoff). The dashed line on the diagram marks the split."),
+  measurements:[
+    {id:"supply", mode:"V", unit:"V", probe:["supply","supplyM"], label:L("Matning vid panelen","Supply at the panel"), normal:"≈ 24 V"},
+    {id:"fuseDrop", mode:"V", unit:"V", probe:["fuseIn","fuseOut"], label:L("Över säkringen","Across the fuse"), normal:"≈ 0 V"},
+    {id:"plusDrop", mode:"V", unit:"V", probe:["switch","load"], label:L("Över plusledning + koppling","Across + lead + connector"), normal:"< 0,3 V"},
+    {id:"lampV", mode:"V", unit:"V", probe:["load","loadM"], label:L("Över lampan","Across the lamp"), normal:"≈ 23,4 V"},
+    {id:"minusDrop", mode:"V", unit:"V", probe:["loadM","supplyM"], label:L("Över minusreturen","Across the − return"), normal:"< 0,3 V"},
+    {id:"current", mode:"A", unit:"A", probe:["cable","cable"], clamp:true, label:L("Ström i grenen (tång)","Branch current (clamp)"), normal:"≈ 0,92 A"},
+    {id:"plusR", mode:"Ω", unit:"Ω", probe:["switch","load"], label:L("Resistans plusledning","Resistance, + lead"), normal:"≈ 0,4 Ω"},
+    {id:"minusR", mode:"Ω", unit:"Ω", probe:["loadM","supplyM"], label:L("Resistans minusretur","Resistance, − return"), normal:"≈ 0,4 Ω"}
+  ],
+  options:[
+    L("Oxiderad koppling på plusledningen","Corroded connector on the positive lead"),
+    L("En enda kardel kvar i pluskabeln","One single strand left in the positive cable"),
+    L("Dålig minusretur / jordpunkt","Poor negative return / earth point"),
+    L("Låg matningsspänning från panelen","Low supply voltage from the panel")
+  ],
+  healthy:{loc:null, state:{glow:1,current:1},
+    readings:{supply:24.0,fuseDrop:0.04,plusDrop:0.25,lampV:23.4,minusDrop:0.25,current:0.92,plusR:0.4,minusR:0.4},
+    explain:L("Så här ser normalt ut: 23,4 V över lampan, bara 0,25 V fall i vardera ledningen, 0,92 A. Visa den här först, så har eleverna något att jämföra varje fel mot.",
+              "This is what normal looks like: 23.4 V across the lamp, only 0.25 V drop in each lead, 0.92 A. Show this first, so students have something to compare every fault against."),
+    fix:L("Ingen åtgärd. Slumpa ett fel och kör rundan.","No action. Randomise a fault and run the round.")},
+  faults:[
+    {loc:"connector", state:{glow:.32,current:.67},
+     readings:{supply:24.1,fuseDrop:0.05,plusDrop:7.6,lampV:16.2,minusDrop:0.17,current:0.62,plusR:12.3,minusR:0.4},
+     explain:L("Matningen är frisk (24,1 V) men 7,6 V försvinner över plusledningen och kopplingen. Lampan får bara 16,2 V. Oxid i kopplingen fungerar som ett motstånd i serie — det stjäl spänning och blir varmt.",
+               "The supply is healthy (24.1 V) but 7.6 V vanishes across the positive lead and connector. The lamp only gets 16.2 V. Corrosion in the connector acts as a series resistor — it steals voltage and gets hot."),
+     fix:L("Öppna kopplingen, rengör till blank metall, byt skadad kabelsko, skydda mot fukt. Mät igen under last: fallet ska vara under 0,3 V.",
+           "Open the connector, clean to bright metal, replace the damaged lug, protect against moisture. Re-measure under load: the drop should be under 0.3 V.")},
+    {loc:"cable", state:{glow:.45,current:.74},
+     readings:{supply:24.0,fuseDrop:0.04,plusDrop:5.9,lampV:17.7,minusDrop:0.16,current:0.68,plusR:8.7,minusR:0.4},
+     explain:L("Genomgångstestet piper glatt — en enda kardel räcker för pipet. Men under last faller 5,9 V över kabeln. Det är därför man mäter spänningsfall med strömmen på, aldrig bara kontinuitet.",
+               "The continuity beeper sings happily — one strand is enough for the beep. But under load 5.9 V drops across the cable. That is why you measure voltage drop with current flowing, never continuity alone."),
+     fix:L("Byt kabeln hela vägen, leta efter skavpunkten som åt upp kardelerna och skydda den nya kabeln där.",
+           "Replace the cable end to end, find the chafe point that ate the strands, and protect the new cable there.")},
+    {loc:"minus", state:{glow:.42,current:.71},
+     readings:{supply:24.2,fuseDrop:0.05,plusDrop:0.25,lampV:17.0,minusDrop:6.8,current:0.65,plusR:0.4,minusR:10.5},
+     explain:L("Plusledningen är oskyldig (0,25 V fall). I stället faller 6,8 V över minusreturen. Alla letar på plussidan — men strömmen måste hem också. Halveringen friade plus halva kretsen med en mätning.",
+               "The positive lead is innocent (0.25 V drop). Instead 6.8 V drops across the negative return. Everyone searches the plus side — but the current has to get home too. Half-splitting cleared half the circuit with one reading."),
+     fix:L("Rengör jordpunkten till blank metall, byt rostig bult och bricka, dra åt och mät fallet igen under last.",
+           "Clean the earth point to bright metal, replace the rusty bolt and washer, tighten, and re-measure the drop under load.")},
+    {loc:"supply", state:{glow:.44,current:.72},
+     readings:{supply:17.8,fuseDrop:0.03,plusDrop:0.2,lampV:17.2,minusDrop:0.17,current:0.66,plusR:0.4,minusR:0.4},
+     explain:L("Alla spänningsfall i grenen är små och normala — men matningen vid panelen är bara 17,8 V. Felet sitter före grenen: batteri, laddning eller huvudmatning. Den andra lanternan »lyste normalt« var alltså fel observerat, eller så har den LED.",
+               "Every drop in the branch is small and normal — but the supply at the panel is only 17.8 V. The fault is upstream: battery, charging or main feed. So “the other light looked normal” was a mis-observation — or it is LED."),
+     fix:L("Mät batterispänningen vilande och under laddning, kontrollera huvudkabelns anslutningar. Fixa källan, inte grenen.",
+           "Measure battery voltage at rest and under charge, check the main cable connections. Fix the source, not the branch.")}
+  ]
+},
+{
+  id:"pump", load:"motor", dwg:"FF-02", supplyLabel:"24 V ⎓", halfX:500,
+  tab:L("Pumpen startar inte","Pump won't start"), tabSub:L("manöverkrets, kontaktor","control circuit, contactor"),
+  symptom:L("Länspumpen startar inte. Inget ljud, ingen rörelse. START-knappen känns normal.",
+            "The bilge pump won't start. No sound, no movement. The START button feels normal."),
+  brief:L("Övre raden är manöverkretsen: säkring → STOPP (NC) → START (NO) → kontaktorspole K1. Nedre raden är motorkretsen: K1:s huvudkontakt → överlast F2 → motor. Håll START intryckt när du mäter — klicka på START i schemat för att släppa/trycka.",
+          "The top row is the control circuit: fuse → STOP (NC) → START (NO) → contactor coil K1. The bottom row is the motor circuit: K1 main contact → overload F2 → motor. Keep START held while measuring — click START on the diagram to release/press it."),
+  hint:L("<b>Halvera manöverkretsen:</b> mät spänningen till minus efter STOPP-knappen, med START intryckt. 24 V där = felet är efteråt (spole/motor). 0 V = felet är före (säkring/STOPP). Ett mätvärde, halva kretsen friad. Den streckade linjen i schemat visar halveringen.",
+         "<b>Half-split the control circuit:</b> measure voltage to negative after the STOP button, START held. 24 V there = fault is downstream (coil/motor). 0 V = fault is upstream (fuse/STOP). One reading, half the circuit cleared. The dashed line on the diagram marks the split."),
+  measurements:[
+    {id:"supply", mode:"V", unit:"V", probe:["supply","supplyM"], label:L("Matning vid panelen","Supply at the panel"), normal:"≈ 24 V"},
+    {id:"afterFuse", mode:"V", unit:"V", probe:["fuse","supplyM"], label:L("Efter säkringen → minus","After the fuse → negative"), normal:"≈ 24 V"},
+    {id:"afterStop", mode:"V", unit:"V", probe:["stop","supplyM"], label:L("Efter STOPP → minus","After STOP → negative"), normal:"≈ 24 V"},
+    {id:"coilTop", mode:"V", unit:"V", probe:["coilL","supplyM"], needsStart:true, label:L("Spolens plus → minus (START intryckt)","Coil + → negative (START held)"), normal:"≈ 24 V"},
+    {id:"acrossCoil", mode:"V", unit:"V", probe:["coilL","coilR"], needsStart:true, label:L("Över kontaktorspolen","Across the contactor coil"), normal:"≈ 24 V"},
+    {id:"motorV", mode:"V", unit:"V", probe:["motorIn","motorOut"], needsStart:true, label:L("Vid motorn (START intryckt)","At the motor (START held)"), normal:"≈ 24 V"},
+    {id:"coilR", mode:"Ω", unit:"Ω", probe:["coilL","coilR"], label:L("Spolens resistans","Coil resistance"), normal:"≈ 180 Ω"},
+    {id:"current", mode:"A", unit:"A", probe:["cable","cable"], clamp:true, needsStart:true, label:L("Motorström (tång)","Motor current (clamp)"), normal:"≈ 6 A"}
+  ],
+  options:[
+    L("Säkringen har gått","The fuse has blown"),
+    L("STOPP-knappens NC-kontakt är öppen","The STOP button's NC contact is open"),
+    L("Kontaktorspolen är avbrott (öppen)","The contactor coil is open-circuit"),
+    L("Överlastskyddet har löst ut","The overload relay has tripped")
+  ],
+  healthy:{loc:null, state:{glow:0,current:1,contactor:true,motor:true},
+    readings:{supply:24.0,afterFuse:24.0,afterStop:24.0,coilTop:24.0,acrossCoil:24.0,motorV:24.0,coilR:180,current:6.0},
+    explain:L("Så här ser normalt ut: 24 V hela vägen genom manöverkretsen, kontaktorn drar, motorn går med 6 A. Släpp START i schemat och se kontaktorn falla — det är manöverkretsens hela idé.",
+              "This is what normal looks like: 24 V all the way through the control circuit, the contactor pulls in, the motor runs at 6 A. Release START on the diagram and watch the contactor drop out — that is the whole idea of a control circuit."),
+    fix:L("Ingen åtgärd. Slumpa ett fel och kör rundan.","No action. Randomise a fault and run the round.")},
+  faults:[
+    {loc:"fuse", state:{glow:0,current:0,contactor:false},
+     readings:{supply:24.1,afterFuse:0,afterStop:0,coilTop:0,acrossCoil:0,motorV:0,coilR:182,current:0},
+     explain:L("24 V före säkringen, 0 V efter. Allt nedströms är dött men friskt — spolen mäter 182 Ω. En säkring går sällan utan anledning: leta efter kortslutningen eller den tröga pumpen innan du bara byter.",
+               "24 V before the fuse, 0 V after. Everything downstream is dead but healthy — the coil measures 182 Ω. A fuse rarely blows without a reason: look for the short or the stiff pump before you just replace it."),
+     fix:L("Mät resistansen mot minus nedströms innan ny säkring. Byt till rätt värde, starta och mät motorströmmen.",
+           "Measure resistance to negative downstream before fitting a new fuse. Fit the correct rating, start, and clamp the motor current.")},
+    {loc:"stop", state:{glow:0,current:0,contactor:false},
+     readings:{supply:24.0,afterFuse:24.0,afterStop:0,coilTop:0,acrossCoil:0,motorV:0,coilR:178,current:0},
+     explain:L("Spänningen tar sig förbi säkringen men dör vid STOPP-knappen. NC-kontakten ska vara sluten i vila — här är den öppen, som om någon håller STOPP intryckt för alltid. Manöverkretsen är en kedja: en öppen länk, allt stannar.",
+               "Voltage gets past the fuse but dies at the STOP button. The NC contact should be closed at rest — here it is open, as if someone is holding STOP forever. The control circuit is a chain: one open link stops everything."),
+     fix:L("Byt kontaktblocket i STOPP-knappen. Kontrollera att nödstoppet inte är intryckt och låst — det händer oftare än man tror.",
+           "Replace the contact block in the STOP button. Check the emergency stop is not pressed and latched — it happens more often than anyone admits.")},
+    {loc:"switch", state:{glow:0,current:0,contactor:false},
+     readings:{supply:24.2,afterFuse:24.2,afterStop:24.2,coilTop:24.2,acrossCoil:24.2,motorV:0,coilR:null,current:0},
+     explain:L("Full spänning över spolen — 24,2 V — men kontaktorn drar inte och spolen mäter OL (avbrott). Spänning framme + ingen funktion + oändlig resistans = komponenten själv är död. Beviset är komplett.",
+               "Full voltage across the coil — 24.2 V — but the contactor doesn't pull in and the coil measures OL (open). Voltage present + no function + infinite resistance = the component itself is dead. The evidence is complete."),
+     fix:L("Byt spolen eller hela kontaktorn (rätt spolspänning!). Mät den nya spolens resistans innan montering som jämförelse.",
+           "Replace the coil or the whole contactor (correct coil voltage!). Measure the new coil's resistance before fitting, for comparison.")},
+    {loc:"overload", state:{glow:0,current:0,contactor:true},
+     readings:{supply:24.0,afterFuse:24.0,afterStop:24.0,coilTop:24.0,acrossCoil:24.0,motorV:0,coilR:180,current:0},
+     explain:L("Titta i schemat: kontaktorn drar och huvudkontakten sluter — manöverkretsen är frisk. Men 0 V når motorn. Överlastskyddet F2 i motorkretsen har löst ut. Att se vilken krets som lever är halva diagnosen.",
+               "Look at the diagram: the contactor pulls in and the main contact closes — the control circuit is healthy. But 0 V reaches the motor. The overload relay F2 in the motor circuit has tripped. Seeing which circuit is alive is half the diagnosis."),
+     fix:L("Fråga varför den löste: trög pump, igensatt sugledning, för hög ström? Återställ först när orsaken är hittad, mät sedan strömmen under drift.",
+           "Ask why it tripped: stiff pump, blocked suction, excess current? Reset only once the cause is found, then clamp the current while running.")}
+  ]
+},
+{
+  id:"earth", load:"earth", dwg:"FF-03", supplyLabel:"230 V ~", halfX:540,
+  tab:L("Jordfel ombord","Earth fault on board"), tabSub:L("isolerat system, jordlampor","insulated system, earth lamps"),
+  symptom:L("Jordfelslamporna på huvudtavlan beter sig onormalt. Allt ombord fungerar fortfarande.",
+            "The earth-fault lamps on the main switchboard are behaving abnormally. Everything on board still works."),
+  brief:L("230 V isolerat system (IT): ingen pol är jordad. Jordlamporna mellan L1/L2 och skrovet ska lysa lika. Första jordfelet stoppar ingenting — det är en varning. Andra felet är en kortslutning genom skrovet.",
+          "230 V insulated (IT) system: neither pole is earthed. The earth lamps between L1/L2 and the hull should glow equally. The first earth fault stops nothing — it is a warning. The second fault is a short circuit through the hull."),
+  hint:L("<b>Läs lamporna, mät sedan:</b> mät L1→skrov och L2→skrov. Friskt system: ≈115 V på båda. Den pol som dras mot 0 V är den med jordfel. Isolationsmät sedan grupp för grupp, spänningslöst, tills felet är inringat.",
+         "<b>Read the lamps, then measure:</b> measure L1→hull and L2→hull. Healthy system: ≈115 V on both. The pole pulled toward 0 V carries the earth fault. Then insulation-test feeder by feeder, dead, until the fault is cornered."),
+  measurements:[
+    {id:"l1Earth", mode:"V~", unit:"V", probe:["load","earth"], label:L("L1 → skrov (jord)","L1 → hull (earth)"), normal:"≈ 115 V"},
+    {id:"l2Earth", mode:"V~", unit:"V", probe:["loadM","earth"], label:L("L2 → skrov (jord)","L2 → hull (earth)"), normal:"≈ 115 V"},
+    {id:"l1l2", mode:"V~", unit:"V", probe:["load","loadM"], label:L("L1 → L2","L1 → L2"), normal:"≈ 230 V"},
+    {id:"insA", mode:"MΩ", unit:"MΩ", probe:["connector","earth"], label:L("Isolation grupp A (värmare)","Insulation, feeder A (heaters)"), normal:"> 10 MΩ"},
+    {id:"insB", mode:"MΩ", unit:"MΩ", probe:["cable","earth"], label:L("Isolation grupp B (belysning)","Insulation, feeder B (lighting)"), normal:"> 10 MΩ"},
+    {id:"current", mode:"A", unit:"A", probe:["cable","cable"], clamp:true, label:L("Jordfelsström (tång runt båda)","Earth-fault current (clamp both)"), normal:"≈ 0 A"}
+  ],
+  options:[
+    L("Jordfel på L1, grupp A (värmare)","Earth fault on L1, feeder A (heaters)"),
+    L("Jordfel på L2, grupp B (belysning)","Earth fault on L2, feeder B (lighting)"),
+    L("Inget jordfel — en jordlampa är trasig","No earth fault — an earth lamp has failed"),
+    L("Andra jordfelet — kortslutning genom skrovet","Second earth fault — short circuit through the hull")
+  ],
+  healthy:{loc:null, state:{glow:0,current:0,earth:[.5,.5]},
+    readings:{l1Earth:115,l2Earth:115,l1l2:230,insA:80,insB:65,current:0},
+    explain:L("Så här ser normalt ut: båda jordlamporna lyser lika svagt, 115 V från vardera polen till skrovet. Skrovet »flyter« mitt emellan polerna. Varje avvikelse från det här är en varning värd att jaga samma dag.",
+              "This is what normal looks like: both earth lamps glow equally dim, 115 V from each pole to the hull. The hull “floats” midway between the poles. Any deviation from this is a warning worth hunting the same day."),
+    fix:L("Ingen åtgärd. Slumpa ett fel och kör rundan.","No action. Randomise a fault and run the round.")},
+  faults:[
+    {loc:"connector", state:{glow:0,current:.08,earth:[1,.08]},
+     readings:{l1Earth:18,l2Earth:212,l1l2:230,insA:0.02,insB:45,current:0.08},
+     explain:L("L1 dras mot skrovet (18 V) medan L2 stiger till 212 V mot skrov. L1-lampan lyser starkt, L2 nästan inte alls. Isolationsmätningen dömer grupp A: 0,02 MΩ. Systemet går vidare — men nästa jordfel på L2 blir en kortslutning.",
+               "L1 is pulled toward the hull (18 V) while L2 rises to 212 V to hull. The L1 lamp burns bright, L2 barely at all. Insulation testing condemns feeder A: 0.02 MΩ. The system keeps running — but the next earth fault on L2 becomes a short circuit."),
+     fix:L("Koppla bort grupp A, leta fukt/skada i värmarna, torka eller byt. Ett jordfel ombord är en uppgift för idag, inte för nästa varv.",
+           "Isolate feeder A, hunt moisture/damage in the heaters, dry out or replace. An earth fault on board is today's job, not next dry-dock's.")},
+    {loc:"cable", state:{glow:0,current:.08,earth:[.08,1]},
+     readings:{l1Earth:215,l2Earth:15,l1l2:230,insA:60,insB:0.03,current:0.09},
+     explain:L("Spegelbilden: L2 dras mot skrovet (15 V), L1 stiger till 215 V. Grupp B mäter 0,03 MΩ mot skrov. Lamporna sa vilken pol, isolationsmätningen sa vilken grupp. Två mätningar, felet inringat.",
+               "The mirror image: L2 is pulled to the hull (15 V), L1 rises to 215 V. Feeder B measures 0.03 MΩ to hull. The lamps named the pole, the insulation test named the feeder. Two measurements, fault cornered."),
+     fix:L("Koppla bort grupp B, halvera belysningskretsen armatur för armatur med isolationsmätaren tills den fuktiga armaturen hittas.",
+           "Isolate feeder B, half-split the lighting circuit fitting by fitting with the insulation tester until the damp fitting is found.")},
+    {loc:"load", state:{glow:0,current:0,earth:[0,.5]},
+     readings:{l1Earth:115,l2Earth:115,l1l2:230,insA:80,insB:65,current:0},
+     explain:L("En lampa är släckt, men mätvärdena är perfekta: 115 V på båda polerna, isolationen utmärkt. Det finns inget jordfel — själva varningslampan har gått. Kontrollera alltid instrumentet innan du tror på det.",
+               "One lamp is dark, but the readings are perfect: 115 V on both poles, insulation excellent. There is no earth fault — the warning lamp itself has failed. Always check the instrument before you believe it."),
+     fix:L("Byt lampan, testa jordfelsindikeringen. Och notera: en släckt varningslampa ser ut som lugn — tills den dag den behövs.",
+           "Replace the lamp, test the earth-fault indication. And note: a dead warning lamp looks like calm — until the day it is needed.")},
+    {loc:"earth", state:{glow:0,current:0,earth:[0,0],tripped:true},
+     readings:{l1Earth:4,l2Earth:6,l1l2:9,insA:0.01,insB:0.02,current:0},
+     explain:L("Brytarna har löst och tavlan är nästan död. Det första jordfelet ignorerades, det andra kom på motsatt pol — och skrovet blev ledaren mellan dem. Det är exakt därför första felet jagas samma dag.",
+               "The breakers have tripped and the board is nearly dead. The first earth fault was ignored, the second arrived on the opposite pole — and the hull became the conductor between them. That is exactly why the first fault is hunted the same day."),
+     fix:L("Återställ ingenting förrän båda felen är hittade med isolationsmätare, grupp för grupp. Sedan: rutin för jordfelslarm som ingen får tysta och glömma.",
+           "Reset nothing until both faults are found with the insulation tester, feeder by feeder. Then: an earth-fault alarm routine nobody may silence and forget.")}
+  ]
+}
+];
+
+/* ---------------- state ---------------- */
+var S = {
+  scenario:0, fault:0, healthy:false, power:true, start:true, revealed:false,
+  votes:[0,0,0,0], log:{}, logOrder:[], selectedMeas:null, lastReading:null,
+  hint:false, votedOnce:false, view:"whole"
+};
+function sc(){ return SCENARIOS[S.scenario]; }
+function fault(){ return S.healthy ? sc().healthy : sc().faults[S.fault]; }
+function diagramState(){
+  var st = fault().state;
+  return {
+    power:S.power, start:S.start,
+    glow: S.power ? (st.glow||0) : 0,
+    flow: S.power ? (st.current||0) : 0,
+    contactor: !!(S.power && S.start && st.contactor),
+    motor: !!(S.power && S.start && st.motor),
+    earth: S.power ? (st.earth || [.5,.5]) : [0,0],
+    tripped: !!st.tripped
+  };
+}
+
+/* ---------------- SVG schematic ----------------
+   Node coordinates per diagram: probes, test points and the
+   fault ring all anchor here. viewBox is 0 0 1000 620. */
+var NODES = {
+  lantern:{supply:[150,150],supplyM:[150,470],fuseIn:[262,150],fuseOut:[358,150],
+    switch:[508,150],connector:[600,150],cable:[735,150],load:[850,238],loadM:[850,382],
+    minus:[600,470],earth:[600,470]},
+  pump:{supply:[130,140],supplyM:[130,500],fuse:[332,140],stop:[462,140],
+    coilL:[602,140],coilR:[758,140],cable:[548,335],motorIn:[598,335],motorOut:[724,335],
+    overload:[460,335],switch:[680,140]},
+  earth:{supply:[140,150],supplyM:[140,470],load:[352,150],loadM:[352,470],
+    connector:[450,150],cable:[650,150],earth:[830,325]}
+};
+var LOCS = {
+  lantern:{connector:[600,150],cable:[735,150],minus:[600,470],supply:[150,310]},
+  pump:{fuse:[270,140],stop:[400,140],switch:[680,140],overload:[460,335]},
+  earth:{connector:[450,325],cable:[650,325],load:[830,235],earth:[830,325]}
+};
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function T(x,y,text,cls,anchor){
+  return "<text x='"+x+"' y='"+y+"' class='"+(cls||"lbl")+"' text-anchor='"+(anchor||"middle")+"'>"+esc(text)+"</text>";
+}
+function wire(d,cls,flowDur){
+  var s = "<path class='wire "+cls+"' d='"+d+"'/>";
+  if(flowDur) s += "<path class='flow' d='"+d+"' style='animation-duration:"+flowDur+"s'/>";
+  return s;
+}
+function dot(x,y){ return "<circle class='node-dot' cx='"+x+"' cy='"+y+"' r='6'/>"; }
+function tp(x,y,meas,label,dx,dy){
+  return "<g data-meas='"+meas+"' tabindex='0' role='button' aria-label='"+esc(label)+"'>"+
+    "<circle class='hit' cx='"+x+"' cy='"+y+"' r='30'/>"+
+    "<circle class='tp' cx='"+x+"' cy='"+y+"' r='10'/>"+
+    T(x+(dx||0),y+(dy==null?-20:dy),label,"tp-lbl")+"</g>";
+}
+function hitRect(x,y,w,h){ return "<rect class='hit' x='"+x+"' y='"+y+"' width='"+w+"' height='"+h+"' rx='12'/>"; }
+function fuseH(x,y,desig,meas){
+  return "<g data-meas='"+meas+"' tabindex='0' role='button' aria-label='"+desig+"'>"+hitRect(x-52,y-42,104,84)+
+    "<rect class='sym' x='"+(x-38)+"' y='"+(y-15)+"' width='76' height='30'/>"+
+    "<line class='sym-line' x1='"+(x-38)+"' y1='"+y+"' x2='"+(x+38)+"' y2='"+y+"'/>"+
+    T(x,y-30,desig,"desig")+"</g>";
+}
+function fuseV(x,y,desig,meas){
+  return "<g data-meas='"+meas+"' tabindex='0' role='button' aria-label='"+desig+"'>"+hitRect(x-42,y-52,84,104)+
+    "<rect class='sym' x='"+(x-15)+"' y='"+(y-34)+"' width='30' height='68'/>"+
+    "<line class='sym-line' x1='"+x+"' y1='"+(y-34)+"' x2='"+x+"' y2='"+(y+34)+"'/>"+
+    T(x+34,y+6,desig,"desig","start")+"</g>";
+}
+function switchH(x,y,closed,desig,action,labelAbove){
+  var px=x-26, ex=closed?x+26:x+16, ey=closed?y:y-32;
+  return "<g data-action='"+action+"' tabindex='0' role='button' aria-label='"+desig+"'>"+hitRect(x-54,y-58,108,96)+
+    dot(px,y)+dot(x+26,y)+
+    "<line class='blade' x1='"+px+"' y1='"+y+"' x2='"+ex+"' y2='"+ey+"'/>"+
+    T(x, labelAbove?y-52:y+44, desig,"desig")+"</g>";
+}
+function lampC(x,y,r,glow,meas,desig){
+  var rays = "";
+  if(glow>.5){
+    for(var i=0;i<8;i++){
+      var a=i/8*Math.PI*2, x1=x+Math.cos(a)*(r+10), y1=y+Math.sin(a)*(r+10),
+          x2=x+Math.cos(a)*(r+26), y2=y+Math.sin(a)*(r+26);
+      rays += "<line x1='"+x1.toFixed(0)+"' y1='"+y1.toFixed(0)+"' x2='"+x2.toFixed(0)+"' y2='"+y2.toFixed(0)+
+        "' stroke='#111111' stroke-width='4' stroke-linecap='round' opacity='"+(glow*.8).toFixed(2)+"'/>";
+    }
+  }
+  var d=r*.62;
+  return "<g data-meas='"+meas+"' tabindex='0' role='button' aria-label='"+esc(desig||"lamp")+"'>"+hitRect(x-r-16,y-r-16,(r+16)*2,(r+16)*2)+
+    rays+
+    "<circle cx='"+x+"' cy='"+y+"' r='"+r+"' fill='#ffe08a' opacity='"+(glow*.85).toFixed(2)+"'/>"+
+    "<circle class='sym' cx='"+x+"' cy='"+y+"' r='"+r+"' fill-opacity='0'/>"+
+    "<line class='sym-line' x1='"+(x-d)+"' y1='"+(y-d)+"' x2='"+(x+d)+"' y2='"+(y+d)+"'/>"+
+    "<line class='sym-line' x1='"+(x+d)+"' y1='"+(y-d)+"' x2='"+(x-d)+"' y2='"+(y+d)+"'/></g>";
+}
+function earthSym(x,y){
+  return "<path class='wire w-earth' d='M"+x+","+(y-34)+" L"+x+","+y+"'/>"+
+    "<line class='sym-line' x1='"+(x-26)+"' y1='"+y+"' x2='"+(x+26)+"' y2='"+y+"' stroke='#111111'/>"+
+    "<line class='sym-line' x1='"+(x-17)+"' y1='"+(y+11)+"' x2='"+(x+17)+"' y2='"+(y+11)+"' stroke='#111111'/>"+
+    "<line class='sym-line' x1='"+(x-8)+"' y1='"+(y+22)+"' x2='"+(x+8)+"' y2='"+(y+22)+"' stroke='#111111'/>";
+}
+function supplyBox(x,y,w,h,title,sub,meas,ac){
+  var sym = ac
+    ? "<circle class='sym' cx='"+x+"' cy='"+(y-28)+"' r='30' fill-opacity='0'/>"+T(x,y-16,"~","lbl")
+    : "<line class='sym-line' x1='"+(x-34)+"' y1='"+(y-42)+"' x2='"+(x+34)+"' y2='"+(y-42)+"'/>"+
+      "<line class='sym-line' x1='"+(x-16)+"' y1='"+(y-26)+"' x2='"+(x+16)+"' y2='"+(y-26)+"' stroke-width='7'/>";
+  return "<g data-meas='"+meas+"' tabindex='0' role='button' aria-label='"+esc(title)+"'>"+hitRect(x-w/2-8,y-h/2-8,w+16,h+16)+
+    "<rect class='sym' x='"+(x-w/2)+"' y='"+(y-h/2)+"' width='"+w+"' height='"+h+"' rx='10'/>"+sym+
+    T(x,y+34,title,"lbl-sm")+T(x,y+64,sub,"desig")+"</g>";
+}
+function pill(cx,cy,text,cls,fs){
+  var w = Math.max(64, text.length*(fs*.62)+26), h = fs+18;
+  return "<g class='"+cls+"'><rect x='"+(cx-w/2)+"' y='"+(cy-h/2)+"' width='"+w+"' height='"+h+"' rx='"+(h/2)+"'/>"+
+    "<text x='"+cx+"' y='"+(cy+fs*.36)+"' font-size='"+fs+"' text-anchor='middle'>"+esc(text)+"</text></g>";
+}
+
+function drawLantern(st){
+  var sv = LANG==="sv", dead = st.power?"":" w-dead";
+  var dur = st.flow>.03 ? (0.85/Math.max(.3,st.flow)).toFixed(2) : 0;
+  var s = "";
+  s += wire("M150,215 L150,150 L272,150","w-pos"+dead,dur);
+  s += wire("M348,150 L440,150","w-pos"+dead,dur);
+  s += wire("M492,150 L850,150 L850,256","w-pos"+dead,dur);
+  s += wire("M850,364 L850,470 L150,470 L150,405","w-neg"+dead,dur);
+  s += supplyBox(150,310,120,190, sv?"MATNING":"SUPPLY","24 V ⎓","supply",false);
+  s += T(118,178,"+","desig")+T(118,448,"−","desig");
+  s += fuseH(310,150,"F1","fuseDrop");
+  s += switchH(466,150,st.power,"S1","power",true);
+  /* connector terminal block X1 */
+  s += "<g data-meas='plusDrop' tabindex='0' role='button' aria-label='X1'>"+hitRect(552,104,96,92)+
+    "<rect x='566' y='126' width='68' height='48' fill='none' stroke='#111111' stroke-width='2.5' stroke-dasharray='7 6'/>"+
+    "<circle class='sym' cx='586' cy='150' r='10'/><circle class='sym' cx='614' cy='150' r='10'/>"+
+    T(600,112,"X1","desig")+T(600,204,sv?"KOPPLING":"CONNECTOR","lbl-sm")+"</g>";
+  /* cable run */
+  s += "<g data-meas='current' tabindex='0' role='button' aria-label='cable'>"+hitRect(668,104,140,92)+
+    "<line class='wire w-pos"+dead+"' x1='676' y1='150' x2='794' y2='150' stroke-width='9'/>"+
+    T(735,112,"W1","desig")+T(735,204,sv?"KABEL":"CABLE","lbl-sm")+"</g>";
+  s += lampC(850,310,54,st.glow,"lampV",sv?"LANTERNA":"NAV LIGHT");
+  s += T(786,318,"E1","desig","end")+T(850,436,sv?"LANTERNA 22 W":"NAV LIGHT 22 W","lbl-sm");
+  /* minus return junction + earth point */
+  s += "<g data-meas='minusDrop' tabindex='0' role='button' aria-label='minus'>"+hitRect(540,428,120,110)+
+    "<rect class='sym' x='566' y='458' width='68' height='24'/>"+dot(600,470)+
+    T(600,448,"X2","desig")+"</g>";
+  s += earthSym(600,540);
+  s += T(430,512,sv?"MINUSRETUR":"− RETURN","lbl-sm")+T(556,546,sv?"JORDPUNKT":"EARTH POINT","lbl-sm","end");
+  s += tp(150,150,"supply","TP1",34,-16)+tp(508,150,"plusDrop","TP2",0,-24)+
+       tp(850,238,"lampV","TP3",-44,6)+tp(600,470,"minusDrop","TP4",0,44)+tp(150,470,"supply","TP5",34,26);
+  return s;
+}
+
+function drawPump(st){
+  var sv = LANG==="sv", dead = st.power?"":" w-dead";
+  var ctrlFlow = st.contactor ? 1.3 : 0;
+  var motorFlow = st.motor ? 0.55 : 0;
+  var s = "";
+  s += T(52,66,sv?"MANÖVERKRETS":"CONTROL CIRCUIT","lbl-sm","start");
+  s += T(245,282,sv?"MOTORKRETS":"MOTOR CIRCUIT","lbl-sm","start");
+  /* control row */
+  s += wire("M130,215 L130,140 L232,140","w-pos"+dead,ctrlFlow);
+  s += wire("M308,140 L372,140","w-pos"+dead,ctrlFlow);
+  s += wire("M428,140 L502,140","w-pos"+dead,ctrlFlow);
+  s += wire("M558,140 L620,140","w-pos"+dead,ctrlFlow);
+  s += wire("M740,140 L850,140 L850,500 L130,500 L130,425","w-neg"+dead,ctrlFlow);
+  /* motor branch */
+  s += wire("M215,140 L215,335 L300,335","w-pos"+dead,motorFlow);
+  s += wire("M352,335 L422,335","w-pos"+dead,motorFlow);
+  s += wire("M498,335 L600,335","w-pos"+dead,motorFlow);
+  s += wire("M720,335 L850,335","w-pos"+dead,motorFlow);
+  s += dot(215,140)+dot(850,335);
+  s += supplyBox(130,320,110,210,sv?"MATNING":"SUPPLY","24 V ⎓","supply",false);
+  s += T(100,172,"+","desig")+T(100,476,"−","desig");
+  s += fuseH(270,140,"F1","afterFuse");
+  /* STOP NC */
+  s += "<g data-meas='afterStop' tabindex='0' role='button' aria-label='STOP'>"+hitRect(338,66,124,116)+
+    dot(372,140)+dot(428,140)+
+    "<path class='sym-line' d='M372,140 L372,120 L428,120 L428,140'/>"+
+    "<line class='sym-line' x1='400' y1='120' x2='400' y2='96'/>"+
+    "<rect x='378' y='78' width='44' height='18' rx='6' fill='#b91c1c' stroke='#111111' stroke-width='3'/>"+
+    T(400,196,(sv?"STOPP":"STOP")+" NC","lbl-sm")+"</g>";
+  /* START NO — clickable, toggles held/released */
+  var bridgeY = st.start && st.power ? 120 : 104;
+  s += "<g data-action='start' tabindex='0' role='button' aria-label='START'>"+hitRect(468,58,124,124)+
+    dot(502,140)+dot(558,140)+
+    "<path class='sym-line' d='M502,140 L502,"+bridgeY+" L558,"+bridgeY+" L558,140'/>"+
+    "<line class='sym-line' x1='530' y1='"+bridgeY+"' x2='530' y2='88'/>"+
+    "<rect x='508' y='70' width='44' height='18' rx='6' fill='#146c2e' stroke='#111111' stroke-width='3'/>"+
+    T(530,196,"START NO","lbl-sm")+
+    T(530,222, st.start?(sv?"INTRYCKT":"HELD"):(sv?"SLÄPPT":"RELEASED"),"tp-lbl")+"</g>";
+  /* contactor coil K1 */
+  s += "<g data-meas='acrossCoil' tabindex='0' role='button' aria-label='K1 coil'>"+hitRect(606,92,148,110)+
+    "<rect class='"+(st.contactor?"sym-amber":"sym")+"' x='620' y='116' width='120' height='48'/>"+
+    T(680,148,"K1","desig")+T(694,196,sv?"SPOLE":"COIL","lbl-sm","start")+"</g>";
+  /* dashed mechanical link coil -> main contact */
+  s += "<path d='M680,164 L680,252 L326,252 L326,306' fill='none' stroke='#111111' stroke-width='2.5' stroke-dasharray='8 8'/>";
+  /* main contact K1 */
+  var cex = st.contactor?352:342, cey = st.contactor?335:303;
+  s += "<g data-meas='motorV' tabindex='0' role='button' aria-label='K1 contact'>"+hitRect(272,282,108,104)+
+    dot(300,335)+dot(352,335)+
+    "<line class='blade' x1='300' y1='335' x2='"+cex+"' y2='"+cey+"'/>"+
+    T(326,376,"K1","desig")+"</g>";
+  /* overload F2 */
+  s += "<g data-meas='motorV' tabindex='0' role='button' aria-label='F2'>"+hitRect(402,288,116,100)+
+    "<rect class='sym' x='422' y='318' width='76' height='34'/>"+
+    "<path class='sym-line' d='M434,344 Q460,318 486,344'/>"+
+    T(460,300,"F2","desig")+T(460,384,sv?"ÖVERLAST":"OVERLOAD","lbl-sm")+"</g>";
+  /* cable clamp point */
+  s += "<g data-meas='current' tabindex='0' role='button' aria-label='clamp'>"+hitRect(508,292,84,88)+
+    T(550,306,"W2","desig")+"</g>";
+  /* motor */
+  var rotor = "";
+  for(var i=0;i<3;i++){
+    var a=i/3*Math.PI*2;
+    rotor += "<line x1='"+(660+Math.cos(a)*34).toFixed(0)+"' y1='"+(335+Math.sin(a)*34).toFixed(0)+
+      "' x2='"+(660+Math.cos(a)*50).toFixed(0)+"' y2='"+(335+Math.sin(a)*50).toFixed(0)+
+      "' stroke='#111111' stroke-width='6' stroke-linecap='round'/>";
+  }
+  s += "<g data-meas='motorV' tabindex='0' role='button' aria-label='motor'>"+hitRect(584,259,152,152)+
+    "<circle class='sym' cx='660' cy='335' r='60' fill-opacity='0'/>"+
+    "<g class='"+(st.motor?"rotor":"")+"' opacity='"+(st.motor?1:.35)+"'>"+rotor+"</g>"+
+    T(660,352,"M","lbl")+
+    T(660,434,sv?"LÄNSPUMP":"BILGE PUMP","lbl-sm")+"</g>";
+  s += T(500,540,sv?"MINUSRETUR":"− RETURN","lbl-sm");
+  s += tp(332,140,"afterFuse","TP1",0,-24)+tp(462,140,"afterStop","TP2",0,-24)+
+       tp(602,140,"coilTop","TP3",-6,-24)+tp(598,335,"motorV","TP4",-14,52);
+  return s;
+}
+
+function drawEarth(st){
+  var sv = LANG==="sv", dead = (st.power && !st.tripped)?"":" w-dead";
+  var feederFlow = (st.power && !st.tripped) ? 1.2 : 0;
+  var s = "";
+  s += wire("M140,210 L140,150 L240,150","w-pos"+dead,0);
+  s += wire("M292,150 L830,150","w-pos"+dead,0);
+  s += wire("M140,410 L140,470 L830,470","w-neg"+dead,0);
+  s += supplyBox(140,310,120,200,sv?"GENERATOR":"GENERATOR","230 V ~","l1l2",true);
+  s += T(352,124,"L1","desig")+T(352,506,"L2","desig");
+  s += switchH(266,150,st.power && !st.tripped,"Q1","power",true);
+  if(st.tripped) s += T(266,214,sv?"UTLÖST":"TRIPPED","tp-lbl");
+  /* feeder A: heaters */
+  s += wire("M450,150 L450,184","w-ctrl"+dead,feederFlow);
+  s += wire("M450,252 L450,282","w-ctrl"+dead,feederFlow);
+  s += wire("M450,392 L450,470","w-ctrl"+dead,feederFlow);
+  s += fuseV(450,218,"F1","insA");
+  var zig = "M450,282";
+  for(var i=0;i<6;i++){ zig += " L"+(i%2?432:468)+","+(296+i*15); }
+  zig += " L450,392";
+  s += "<g data-meas='insA' tabindex='0' role='button' aria-label='feeder A'>"+hitRect(388,262,124,150)+
+    "<path class='sym-line' d='"+zig+"'/>"+
+    T(414,292,"R1","desig","end")+"</g>";
+  s += T(414,322,sv?"GRUPP A":"FEEDER A","lbl-sm","end")+T(414,350,sv?"VÄRMARE":"HEATERS","lbl-sm","end");
+  /* feeder B: lighting */
+  s += wire("M650,150 L650,184","w-ctrl"+dead,feederFlow);
+  s += wire("M650,252 L650,295","w-ctrl"+dead,feederFlow);
+  s += wire("M650,379 L650,470","w-ctrl"+dead,feederFlow);
+  s += fuseV(650,218,"F2","insB");
+  s += lampC(650,337,42,(st.power&&!st.tripped)?.75:0,"insB",sv?"BELYSNING":"LIGHTING");
+  s += T(596,344,"E1","desig","end");
+  s += T(712,330,sv?"GRUPP B":"FEEDER B","lbl-sm","start")+T(712,358,sv?"BELYSNING":"LIGHTING","lbl-sm","start");
+  /* earth-lamp branch to hull */
+  s += wire("M830,150 L830,199","w-ctrl"+dead,0);
+  s += wire("M830,271 L830,379","w-ctrl"+dead,0);
+  s += wire("M830,451 L830,470","w-ctrl"+dead,0);
+  s += lampC(830,235,36,st.earth[0],"l1Earth","L1 earth lamp");
+  s += lampC(830,415,36,st.earth[1],"l2Earth","L2 earth lamp");
+  s += T(752,242,"H1","desig","end")+T(752,422,"H2","desig","end");
+  s += wire("M830,325 L902,325","w-earth",0)+dot(830,325);
+  var hatch = "";
+  for(var j=0;j<6;j++){ hatch += "<line x1='902' y1='"+(262+j*24)+"' x2='922' y2='"+(246+j*24)+"' stroke='#111111' stroke-width='3'/>"; }
+  s += "<line x1='902' y1='252' x2='902' y2='398' stroke='#111111' stroke-width='7' stroke-linecap='round'/>"+hatch;
+  s += T(880,438,sv?"SKROV":"HULL","lbl-sm","start")+T(830,512,sv?"JORDLAMPOR":"EARTH LAMPS","lbl-sm");
+  s += tp(352,150,"l1Earth","TP1",0,-26)+tp(352,470,"l2Earth","TP2",0,44)+
+       tp(450,150,"insA","TP3",-34,-16)+tp(650,150,"insB","TP4",34,-16);
+  return s;
+}
+
+/* probes, value tags, fault ring, half-split line */
+function overlay(){
+  var s = "", nodes = NODES[sc().id];
+  if(S.hint){
+    s += "<line class='halfline' x1='"+sc().halfX+"' y1='64' x2='"+sc().halfX+"' y2='500'/>"+
+      pill(sc().halfX,52,tr(UI.halfTag),"valtag",17);
+  }
+  /* small tags for earlier readings */
+  var seen = {};
+  S.logOrder.forEach(function(id){
+    var e = S.log[id]; if(id === S.selectedMeas) return;
+    var a = nodes[e.meas.probe[0]], b = nodes[e.meas.probe[1]];
+    if(!a || !b) return;
+    var key = e.meas.probe.join("-"); if(seen[key]) return; seen[key] = 1;
+    var mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2, horiz = Math.abs(a[0]-b[0]) >= Math.abs(a[1]-b[1]);
+    var tx = e.meas.clamp ? a[0] : (horiz ? mx : mx + (mx>500?-72:72));
+    var ty = e.meas.clamp ? a[1]+58 : (horiz ? my+42 : my);
+    s += pill(tx,ty,fmt(e.val,e.meas.unit)+" "+e.meas.unit,"logtag",16);
+  });
+  /* active measurement: probes + span + value */
+  if(S.lastReading){
+    var m = S.lastReading.meas, a = nodes[m.probe[0]], b = nodes[m.probe[1]];
+    if(a && b){
+      var label = S.lastReading.warn==="ohm" ? "Ω !" : fmt(S.lastReading.val,m.unit)+" "+m.unit;
+      if(m.clamp){
+        s += "<circle cx='"+a[0]+"' cy='"+a[1]+"' r='38' fill='none' stroke='#b91c1c' stroke-width='5' stroke-dasharray='10 7'/>"+
+          "<rect x='"+(a[0]-9)+"' y='"+(a[1]+34)+"' width='18' height='30' rx='6' fill='#b91c1c'/>"+
+          pill(a[0],a[1]-62,label,"valtag",22);
+      } else {
+        var mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2, horiz = Math.abs(a[0]-b[0]) >= Math.abs(a[1]-b[1]);
+        s += "<line class='spanline' x1='"+a[0]+"' y1='"+a[1]+"' x2='"+b[0]+"' y2='"+b[1]+"'/>";
+        s += "<circle class='probe-pin' cx='"+a[0]+"' cy='"+a[1]+"' r='13' fill='#b91c1c'/>"+
+             "<text x='"+a[0]+"' y='"+(a[1]+7)+"' class='probe-txt' font-size='19' text-anchor='middle'>+</text>";
+        s += "<circle class='probe-pin' cx='"+b[0]+"' cy='"+b[1]+"' r='13' fill='#111111'/>"+
+             "<text x='"+b[0]+"' y='"+(b[1]+7)+"' class='probe-txt' font-size='19' text-anchor='middle'>−</text>";
+        var tx = horiz ? mx : mx + (mx>500?-86:86);
+        var ty = horiz ? (my<200 ? my+52 : my-46) : my;
+        s += pill(tx,ty,label,"valtag",23);
+      }
+    }
+  }
+  if(S.revealed && fault().loc){
+    var p = LOCS[sc().id][fault().loc];
+    if(p){
+      s += "<circle class='faultring' cx='"+p[0]+"' cy='"+p[1]+"' r='64'/>"+
+        pill(p[0], p[1]<190 ? p[1]+92 : p[1]-92, tr(UI.faultTag),"faulttag",20);
+    }
+  }
+  return s;
+}
+
+var VIEWBOX = {x:0,y:0,w:1000,h:620};
+function setView(name){
+  S.view = name;
+  if(name==="left") VIEWBOX = {x:0,y:30,w:560,h:560};
+  else if(name==="right") VIEWBOX = {x:440,y:30,w:560,h:560};
+  else VIEWBOX = {x:0,y:0,w:1000,h:620};
+  applyViewBox(); renderViewButtons();
+}
+function applyViewBox(){
+  var svg = $("sheet").querySelector("svg");
+  if(svg) svg.setAttribute("viewBox", VIEWBOX.x+" "+VIEWBOX.y+" "+VIEWBOX.w+" "+VIEWBOX.h);
+}
+function zoomBy(f){
+  var cx = VIEWBOX.x+VIEWBOX.w/2, cy = VIEWBOX.y+VIEWBOX.h/2;
+  var w = Math.max(280, Math.min(1000, VIEWBOX.w*f)), h = w*0.62;
+  VIEWBOX = {x:cx-w/2, y:cy-h/2, w:w, h:h};
+  clampView(); applyViewBox();
+}
+function clampView(){
+  VIEWBOX.x = Math.max(-60, Math.min(1060-VIEWBOX.w, VIEWBOX.x));
+  VIEWBOX.y = Math.max(-40, Math.min(660-VIEWBOX.h, VIEWBOX.y));
+}
+function renderViewButtons(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-view")===S.view ? "true" : "false");
+  });
+}
+
+function renderDiagram(){
+  var st = diagramState(), body = "";
+  if(sc().id==="lantern") body = drawLantern(st);
+  else if(sc().id==="pump") body = drawPump(st);
+  else body = drawEarth(st);
+  var sv = LANG==="sv";
+  var titleBlock =
+    "<g class='titleblock'><rect x='678' y='516' width='308' height='90'/>"+
+    "<line x1='678' y1='546' x2='986' y2='546' stroke='#111111' stroke-width='1.5'/>"+
+    "<line x1='678' y1='576' x2='986' y2='576' stroke='#111111' stroke-width='1.5'/>"+
+    "<text x='690' y='537' font-size='17'>"+sc().dwg+" · "+esc(tr(sc().tab).toUpperCase())+"</text>"+
+    "<text x='690' y='567' font-size='17'>"+esc(sc().supplyLabel)+" · "+(sv?"LINJESCHEMA":"LINE DIAGRAM")+"</text>"+
+    "<text x='690' y='597' font-size='17'>"+(sv?"EJ SKALENLIG · TP = MÄTPUNKT":"NTS · TP = TEST POINT")+"</text></g>";
+  $("sheet").innerHTML =
+    "<svg viewBox='"+VIEWBOX.x+" "+VIEWBOX.y+" "+VIEWBOX.w+" "+VIEWBOX.h+"' role='group' aria-label='"+esc(tr(sc().tab))+"'>"+
+    "<rect x='0' y='0' width='1000' height='620' fill='#ffffff'/>"+
+    "<rect class='frame' x='14' y='14' width='972' height='592'/>"+
+    "<rect class='frame2' x='22' y='22' width='956' height='576'/>"+
+    body + overlay() + titleBlock + "</svg>";
+}
+
+/* ---------------- UI logic ---------------- */
+function fmt(val, unit){
+  if(val === null || val === undefined) return "OL";
+  var s;
+  if(Math.abs(val) >= 100) s = val.toFixed(0);
+  else if(Math.abs(val) >= 10) s = val.toFixed(1);
+  else s = val.toFixed(2);
+  if(LANG === "sv") s = s.replace(".", ",");
+  return s;
+}
+function readingFor(m){
+  var val = fault().readings[m.id];
+  if(m.mode === "Ω" || m.mode === "MΩ"){
+    if(S.power) return {warn:"ohm"};
+    return {val:val};
+  }
+  if(!S.power) return {val:0, warn:"off"};
+  if(m.needsStart && !S.start) return {val:0};
+  return {val:val};
+}
+function takeMeasurement(m){
+  S.selectedMeas = m.id;
+  var r = readingFor(m);
+  S.lastReading = {meas:m, val:r.val, warn:r.warn};
+  var warnEl = $("meterWarn");
+  $("meterMode").textContent = m.mode === "V" ? "V ⎓" : m.mode;
+  $("meterWhere").textContent = tr(m.label) + "  ·  " + (LANG==="sv" ? "normalt " : "normal ") + m.normal;
+  if(r.warn === "ohm"){
+    $("meterValue").textContent = "— — —";
+    warnEl.textContent = tr(UI.warnOhm); warnEl.classList.add("show");
+  } else {
+    $("meterValue").innerHTML = fmt(r.val, m.unit) + "<small>" + m.unit + "</small>";
+    if(r.warn === "off"){ warnEl.textContent = tr(UI.warnOff); warnEl.classList.add("show"); }
+    else warnEl.classList.remove("show");
+    if(!S.log[m.id]) S.logOrder.push(m.id);
+    S.log[m.id] = {meas:m, val:r.val};
+  }
+  renderDiagram(); renderMeasurements(); renderLog(); renderSteps();
+}
+function refreshSelected(){
+  if(S.selectedMeas){
+    var m = sc().measurements.filter(function(x){ return x.id===S.selectedMeas; })[0];
+    if(m){ takeMeasurement(m); return; }
+  }
+  renderDiagram();
+}
+function resetRound(){
+  S.votes = [0,0,0,0]; S.log = {}; S.logOrder = [];
+  S.revealed = false; S.selectedMeas = null; S.lastReading = null; S.hint = false;
+  S.power = true; S.start = true; S.votedOnce = false;
+  $("meterValue").textContent = "— — —";
+  $("meterMode").textContent = "V ⎓";
+  $("meterWhere").textContent = tr(UI.meterIdle);
+  $("meterWarn").classList.remove("show");
+  setView("whole");
+  renderAll();
+}
+function pickFault(idx){ /* idx 0-3 = fault A-D, 4 = healthy demo */
+  S.healthy = (idx === 4);
+  if(!S.healthy) S.fault = idx;
+  resetRound();
+}
+function randomFault(){
+  var n = sc().faults.length, next = S.fault;
+  while(n > 1 && next === S.fault && !S.healthy) next = Math.floor(Math.random()*n);
+  if(S.healthy) next = Math.floor(Math.random()*n);
+  pickFault(next);
+}
+
+function renderSteps(){
+  var measured = S.logOrder.length > 0;
+  var states = ["done",
+    S.revealed || measured ? "done" : (S.votedOnce ? "done" : "active"),
+    S.revealed ? "done" : (measured ? "active" : ""),
+    S.revealed ? "active" : ""];
+  if(!S.votedOnce && !measured && !S.revealed) states = ["active","","",""];
+  $("steps").innerHTML = UI.steps.map(function(s,i){
+    return "<li class='"+states[i]+"'><span class='n'>"+(states[i]==="done"?"✓":(i+1))+"</span>"+
+      "<span>"+tr(s[0])+"<small>"+tr(s[1])+"</small></span></li>";
+  }).join("");
+}
+function renderTabs(){
+  $("scenarioTabs").innerHTML = SCENARIOS.map(function(s,i){
+    return "<button data-sc='"+i+"' aria-pressed='"+(i===S.scenario)+"'><b>"+tr(s.tab)+"</b><span>"+tr(s.tabSub)+"</span></button>";
+  }).join("");
+  Array.prototype.forEach.call($("scenarioTabs").children, function(btn){
+    btn.addEventListener("click", function(){
+      S.scenario = parseInt(btn.getAttribute("data-sc"),10);
+      S.healthy = false;
+      S.fault = Math.floor(Math.random()*sc().faults.length);
+      resetRound();
+    });
+  });
+}
+function renderFaultSelect(){
+  var sel = $("faultSelect"), hidden = $("hideFault").checked;
+  if(hidden){
+    sel.innerHTML = "<option>"+tr(UI.faultHidden)+"</option>";
+    sel.disabled = true;
+  } else {
+    sel.disabled = false;
+    sel.innerHTML = "<option value='4'"+(S.healthy?" selected":"")+">"+tr(UI.healthyOpt)+"</option>"+
+      sc().options.map(function(o,i){
+        return "<option value='"+i+"'"+(!S.healthy && i===S.fault?" selected":"")+">"+"ABCD"[i]+". "+tr(o)+"</option>";
+      }).join("");
+  }
+}
+function renderPower(){
+  var p = $("powerBtn");
+  p.textContent = S.power ? tr(UI.powerOn) : tr(UI.powerOff);
+  p.setAttribute("aria-pressed", S.power ? "true" : "false");
+  p.classList.toggle("off", !S.power);
+  var st = $("startBtn");
+  st.style.display = sc().load === "motor" ? "" : "none";
+  st.textContent = S.start ? tr(UI.startHeld) : tr(UI.startReleased);
+  st.setAttribute("aria-pressed", S.start ? "true" : "false");
+}
+function renderMeasurements(){
+  $("measList").innerHTML = sc().measurements.map(function(m){
+    var got = S.log[m.id] ? "<span class='got'>"+fmt(S.log[m.id].val,m.unit)+" "+m.unit+"</span>" : "";
+    return "<button data-meas='"+m.id+"' class='"+(S.selectedMeas===m.id?"sel":"")+"'>"+got+
+      "<b>"+tr(m.label)+"</b><span>"+m.mode+" · "+(LANG==="sv"?"normalt ":"normal ")+m.normal+"</span></button>";
+  }).join("");
+  Array.prototype.forEach.call($("measList").children, function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-meas");
+      var m = sc().measurements.filter(function(x){ return x.id===id; })[0];
+      if(m) takeMeasurement(m);
+    });
+  });
+  $("measCount").textContent = S.logOrder.length ? UI.measCount(S.logOrder.length) : "";
+  var hint = $("hintText");
+  hint.innerHTML = tr(sc().hint);
+  hint.classList.toggle("show", S.hint);
+}
+function renderLog(){
+  var wrap = $("logWrap");
+  if(!S.logOrder.length){ wrap.innerHTML = "<p class='logempty'>"+tr(UI.logEmpty)+"</p>"; return; }
+  var rows = S.logOrder.map(function(id){
+    var e = S.log[id];
+    return "<tr><td>"+tr(e.meas.label)+"</td><td class='v'>"+fmt(e.val,e.meas.unit)+" "+e.meas.unit+
+      "</td><td style='color:var(--muted)'>"+e.meas.normal+"</td></tr>";
+  }).join("");
+  wrap.innerHTML = "<table class='log'><tr><th>"+tr(UI.logPoint)+"</th><th>"+tr(UI.logValue)+
+    "</th><th>"+tr(UI.logNormal)+"</th></tr>"+rows+"</table>";
+}
+function renderOptions(){
+  var total = S.votes.reduce(function(a,b){ return a+b; },0);
+  $("options").innerHTML = sc().options.map(function(o,i){
+    var cls = "";
+    if(S.revealed && !S.healthy) cls = i === S.fault ? "correct" : "wrong";
+    var pct = total ? Math.round(S.votes[i]/total*100) : 0;
+    return "<button class='opt "+cls+"' data-opt='"+i+"'>"+
+      "<span class='letter'>"+"ABCD"[i]+"</span><br>"+tr(o)+
+      (S.revealed && !S.healthy && i===S.fault ? " ✓" : "")+
+      "<span class='votes'><b>"+S.votes[i]+"</b> "+tr(UI.votes)+(total?" · "+pct+"%":"")+"</span>"+
+      "<span class='minus' data-minus='"+i+"' role='button' aria-label='−1'>−1</span>"+
+      "<span class='bar' style='width:"+pct+"%'></span></button>";
+  }).join("");
+  Array.prototype.forEach.call($("options").children, function(btn){
+    btn.addEventListener("click", function(e){
+      var minus = e.target.getAttribute && e.target.getAttribute("data-minus");
+      if(minus !== null && minus !== undefined){
+        var i = parseInt(minus,10);
+        S.votes[i] = Math.max(0, S.votes[i]-1);
+      } else {
+        S.votes[parseInt(btn.getAttribute("data-opt"),10)]++;
+        S.votedOnce = true;
+      }
+      renderOptions(); renderSteps();
+    });
+  });
+  var ex = $("explain");
+  if(S.revealed){
+    var head = S.healthy ? tr(UI.healthyH) : "ABCD"[S.fault]+". "+tr(sc().options[S.fault]);
+    ex.innerHTML = "<h3>"+head+"</h3>"+
+      "<p>"+tr(fault().explain)+"</p>"+
+      "<p class='fix'><b>"+(LANG==="sv"?"Åtgärd: ":"Fix: ")+"</b>"+tr(fault().fix)+"</p>";
+    ex.classList.add("show");
+  } else { ex.classList.remove("show"); ex.innerHTML = ""; }
+}
+function renderStatic(){
+  document.documentElement.lang = LANG;
+  $("uiTitle").innerHTML = LANG==="sv" ? "Felsökningssimulator"
+                                       : "Fault Finding Simulator";
+  $("uiSubtitle").textContent = tr(UI.subtitle);
+  $("uiHideFault").textContent = tr(UI.hideFault);
+  $("symTag").textContent = tr(UI.symptomTag);
+  $("symText").textContent = tr(sc().symptom);
+  $("symBrief").textContent = tr(sc().brief);
+  $("dragHint").textContent = tr(UI.drag);
+  $("viewWhole").textContent = tr(UI.viewWhole);
+  $("viewLeft").textContent = tr(UI.viewLeft);
+  $("viewRight").textContent = tr(UI.viewRight);
+  $("zoomFit").textContent = tr(UI.zoomFit);
+  $("legend").innerHTML =
+    "<span><i></i>"+tr(UI.legendPos)+"</span>"+
+    "<span><i class='tp'></i>"+tr(UI.legendTp)+"</span>"+
+    "<span><i class='probe'></i>"+tr(UI.legendProbe)+"</span>"+
+    "<span>"+tr(UI.legendFlow)+"</span>";
+  $("uiScenarioH").innerHTML = tr(UI.scenarioH);
+  $("uiFaultLabel").textContent = tr(UI.faultLabel);
+  $("randomFault").textContent = tr(UI.randomFault);
+  $("uiMeasureH").innerHTML = tr(UI.measureH);
+  $("hintBtn").textContent = tr(UI.hintBtn);
+  $("uiLogH").innerHTML = tr(UI.logH);
+  $("uiDiagH").innerHTML = tr(UI.diagH);
+  $("predictText").innerHTML = tr(UI.predict);
+  $("revealBtn").textContent = tr(UI.reveal);
+  $("nextBtn").textContent = tr(UI.next);
+  $("clearVotes").textContent = tr(UI.clearVotes);
+  $("uiRunH").innerHTML = tr(UI.runH);
+  $("runList").innerHTML = UI.run.map(function(r){
+    return "<li><span class='t'>"+r[0]+" min</span><span>"+tr(r[1])+" <span>"+tr(r[2])+"</span></span></li>";
+  }).join("");
+  $("uiMethodH").innerHTML = tr(UI.methodH);
+  $("methodBody").innerHTML = tr(UI.method);
+  $("uiBuildH").innerHTML = tr(UI.buildH);
+  $("uiFooter").innerHTML = "<span>"+tr(UI.footer)+"</span>";
+  $("langSv").setAttribute("aria-pressed", LANG==="sv" ? "true" : "false");
+  $("langEn").setAttribute("aria-pressed", LANG==="en" ? "true" : "false");
+  if(!S.selectedMeas) $("meterWhere").textContent = tr(UI.meterIdle);
+  renderBuild();
+}
+function renderBuild(){
+  var code = [
+"// 1. The circuit is DATA. One fault = one row of readings.",
+"var faults = [",
+"  { name:'Corroded connector', loc:'connector',",
+"    readings:{ supply:24.1, plusDrop:7.6, lampV:16.2, current:0.62 },",
+"    state:{ glow:0.32, current:0.67 } },",
+"  { name:'One strand left', loc:'cable',",
+"    readings:{ supply:24.0, plusDrop:5.9, lampV:17.7, current:0.68 },",
+"    state:{ glow:0.45, current:0.74 } }",
+"];",
+"",
+"// 2. The diagram is one inline SVG per scenario, drawn",
+"//    from helper functions: fuseH(), switchH(), lampC(),",
+"//    earthSym(). Wires are paths; current is an animated",
+"//    dotted overlay (stroke-dasharray + @keyframes).",
+"//    Lamp glow, contactor blade and earth lamps all read",
+"//    from fault.state — the diagram shows live behaviour.",
+"",
+"// 3. Every component and test point is clickable:",
+"<g data-meas='plusDrop' tabindex='0'> ...connector X1... </g>",
+"sheet.addEventListener('click', function(e){",
+"  var g = e.target.closest('[data-meas]');",
+"  if(g) takeMeasurement(byId(g.dataset.meas));",
+"});",
+"",
+"// 4. Measuring = look up the number, draw the probes.",
+"function takeMeasurement(m){",
+"  var a = NODES[m.probe[0]], b = NODES[m.probe[1]];",
+"  drawProbes(a, b);            // red +, black −, span line",
+"  meter.textContent = fault.readings[m.id] + ' V';",
+"  if(m.mode === 'Ω' && powerOn) warn('Switch off first!');",
+"}",
+"",
+"// 5. Zoom / half-split views are just viewBox changes:",
+"svg.setAttribute('viewBox', '440 30 560 560'); // right half"
+  ].join("\n");
+  var cards = LANG==="sv" ? [
+    ["Kretsen är data, inte fysik","Varje fel är en rad med färdigräknade mätvärden som stämmer med Kirchhoff. Ingen kretssimulator behövs — du bestämmer värdena som en lärare, eleverna hittar dem som felsökare."],
+    ["Schemat är levande SVG","Symboler ritas av små hjälpfunktioner (säkring, brytare, lampa, jord). Strömmen är animerade prickar längs ledningarna, lampans ljusstyrka och kontaktorns kontakt kommer från felets state. Allt är klickbart: komponenter, mätpunkter, START och brytare."],
+    ["Nytt scenario = ny tabell + en ritfunktion","Lägg till ett scenarioobjekt med symptom, mätpunkter, fyra alternativ och fyra fel, plus en funktion som ritar schemat. Samma multimeter, samma omröstning — till exempel startmotorkrets eller kylvattenpump."]
+  ] : [
+    ["The circuit is data, not physics","Each fault is a row of pre-calculated readings that obey Kirchhoff. No circuit simulator needed — you set the values as a teacher, students discover them as fault-finders."],
+    ["The diagram is living SVG","Symbols are drawn by small helpers (fuse, switch, lamp, earth). Current is animated dots along the wires; lamp brightness and the contactor contact come from the fault's state. Everything is clickable: components, test points, START and switches."],
+    ["New scenario = new table + one draw function","Add a scenario object with a symptom, measurements, four options and four faults, plus a function that draws the schematic. Same multimeter, same vote — for example a starter-motor circuit or a cooling-water pump."]
+  ];
+  $("buildBody").innerHTML =
+    "<div class='buildgrid'>"+cards.map(function(c){
+      return "<div><b>"+c[0]+"</b><span>"+c[1]+"</span></div>";
+    }).join("")+"</div><pre>"+code.replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</pre>";
+}
+function renderAll(){
+  renderStatic(); renderSteps(); renderTabs(); renderFaultSelect();
+  renderPower(); renderMeasurements(); renderLog(); renderOptions();
+  renderDiagram(); renderViewButtons();
+}
+
+/* ---------------- wiring ---------------- */
+function togglePower(){
+  S.power = !S.power; renderPower(); refreshSelected();
+}
+function toggleStart(){
+  S.start = !S.start; renderPower(); refreshSelected();
+}
+function init(){
+  S.fault = Math.floor(Math.random()*sc().faults.length);
+  renderAll();
+
+  $("langSv").addEventListener("click", function(){ LANG="sv"; renderAll(); refreshSelected(); });
+  $("langEn").addEventListener("click", function(){ LANG="en"; renderAll(); refreshSelected(); });
+  $("hideFault").addEventListener("change", renderFaultSelect);
+  $("faultSelect").addEventListener("change", function(e){ pickFault(parseInt(e.target.value,10)); });
+  $("randomFault").addEventListener("click", randomFault);
+  $("nextBtn").addEventListener("click", randomFault);
+  $("powerBtn").addEventListener("click", togglePower);
+  $("startBtn").addEventListener("click", toggleStart);
+  $("hintBtn").addEventListener("click", function(){ S.hint = !S.hint; renderMeasurements(); renderDiagram(); });
+  $("revealBtn").addEventListener("click", function(){
+    S.revealed = true; renderOptions(); renderSteps(); renderDiagram();
+    $("explain").scrollIntoView({behavior: reducedMotion ? "auto" : "smooth", block:"nearest"});
+  });
+  $("clearVotes").addEventListener("click", function(){ S.votes=[0,0,0,0]; renderOptions(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function(btn){
+    btn.addEventListener("click", function(){ setView(btn.getAttribute("data-view")); });
+  });
+  $("zoomIn").addEventListener("click", function(){ zoomBy(0.75); });
+  $("zoomOut").addEventListener("click", function(){ zoomBy(1.33); });
+  $("zoomFit").addEventListener("click", function(){ setView("whole"); });
+
+  /* diagram interaction: click components / test points, drag to pan */
+  var sheet = $("sheet"), drag = null, suppressClick = false;
+  sheet.addEventListener("pointerdown", function(e){
+    drag = {x:e.clientX, y:e.clientY, vx:VIEWBOX.x, vy:VIEWBOX.y, moved:false};
+  });
+  sheet.addEventListener("pointermove", function(e){
+    if(!drag) return;
+    var svg = sheet.querySelector("svg"); if(!svg) return;
+    var rect = svg.getBoundingClientRect();
+    var dx = (e.clientX-drag.x) * VIEWBOX.w/rect.width;
+    var dy = (e.clientY-drag.y) * VIEWBOX.h/rect.height;
+    if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y) > 6){
+      drag.moved = true; svg.classList.add("panning");
+    }
+    if(drag.moved && VIEWBOX.w < 1000){
+      VIEWBOX.x = drag.vx - dx; VIEWBOX.y = drag.vy - dy;
+      clampView(); applyViewBox();
+    }
+  });
+  sheet.addEventListener("pointerup", function(){
+    if(drag && drag.moved) suppressClick = true;
+    drag = null;
+    var svg = sheet.querySelector("svg"); if(svg) svg.classList.remove("panning");
+  });
+  sheet.addEventListener("click", function(e){
+    if(suppressClick){ suppressClick = false; return; }
+    var actionEl = e.target.closest ? e.target.closest("[data-action]") : null;
+    if(actionEl){
+      if(actionEl.getAttribute("data-action")==="power") togglePower();
+      else if(actionEl.getAttribute("data-action")==="start") toggleStart();
+      return;
+    }
+    var measEl = e.target.closest ? e.target.closest("[data-meas]") : null;
+    if(measEl){
+      var id = measEl.getAttribute("data-meas");
+      var m = sc().measurements.filter(function(x){ return x.id===id; })[0];
+      if(m) takeMeasurement(m);
+    }
+  });
+  sheet.addEventListener("keydown", function(e){
+    if(e.key !== "Enter" && e.key !== " ") return;
+    var el = e.target.closest ? e.target.closest("[data-meas],[data-action]") : null;
+    if(!el) return;
+    e.preventDefault();
+    if(el.getAttribute("data-action")==="power") togglePower();
+    else if(el.getAttribute("data-action")==="start") toggleStart();
+    else {
+      var m = sc().measurements.filter(function(x){ return x.id===el.getAttribute("data-meas"); })[0];
+      if(m) takeMeasurement(m);
+    }
+  });
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+</script>
+</body>
+</html>
