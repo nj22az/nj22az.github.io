@@ -123,13 +123,15 @@ hand.
 Where the numbers live: `ecr_place.py` (WT_DOOR, ROOM_DOORS, TRUNK, AIRCON, SUPPLY, RETURN, RELIEF), `spec.py` (the
 ladder `ladder-ecr-escape` and its hatch, which cut the main deck), `steel.py` (the opening in the port wall).
 
-Open after the audit:
+Follow-up (10 December 2026, the owner: "use CAD first"), drawn on JS6-602-4 and then built:
 
-- The trunk ends in the engine room entrance casing. To count as a safe place outside the machinery space the casing must
-  be kept apart from the engine room stair well by an A-60 division and a self-closing door: for the engine room drawings.
-- The windows to the engine room stand in an A-60 boundary (SOLAS II-2/9.4.1.3): their glazing must be A-60 certified.
-- The opening in the port wall and the hatch in the main deck show on the website after the owner's `make.sh`; the web
-  room file (`rooms.bin.gz`) carries the doors, trunk, ladder and ventilation now.
+- The escape lobby: the after end of the port casing on the main deck (yard 23.2 to 25.0, `ga.py` space
+  `ecr-escape-lobby`) is parted from the engine room stair by an A-60 bulkhead and has its own self-closing A-60 door to
+  the lanes (`steel.py`), so the trunk ends in a safe position outside the machinery space (SOLAS II-2/13.4.1.4).
+- The windows to the engine room: A-60 fire-rated glazing, type approved, in A-60 frames (SOLAS II-2/9.4.1.3),
+  specified on sheets 1, 3 and 4.
+- The opening in the port wall, the hatch in the main deck and the lobby's walls show on the website after the owner's
+  `make.sh`; the web room file (`rooms.bin.gz`) carries the doors, trunk, ladder and ventilation now.
 
 ## What is still open
 

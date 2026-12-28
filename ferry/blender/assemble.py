@@ -71,7 +71,7 @@ STAND = {
     'hold-stair': (7.0, TT, 47.6), 'er-platform': (0.0, S.PLATFORM, 22.0),
     'uptake-s': (-6.4, _ramp(19.7), 19.7), 'er-vent': (-6.4, _ramp(30.8), 30.8), 'aux-vent': (-6.4, _ramp(42.6), 42.6),
     'hold-vent': (-6.4, _ramp(56.4), 56.4), 'fixed-ramp': (-5.7, _ramp(39.0), 39.0),
-    'main-stair-p': (8.4, MD, 73.2), 'main-stair-s': (-8.4, MD, 73.2), 'er-entrance': (8.9, MD, 25.0), 'hold-stair-head': (8.9, MD, 49.0),
+    'main-stair-p': (8.4, MD, 73.2), 'main-stair-s': (-8.4, MD, 73.2), 'er-entrance': (8.9, MD, 26.2), 'ecr-escape-lobby': (8.9, MD, 24.6), 'hold-stair-head': (8.9, MD, 49.0),
     'fore-store': (0.0, MD, 112.0),
     'aft-deck': (0.0, UD, 21.8), 'funnel-p': (6.6, UD, 19.7), 'funnel-s': (-6.6, UD, 19.7), 'ramp-cover': (-3.0, UD, 45.0),
     'stair-head-p': (8.2, UD, 84.8), 'stair-head-s': (-8.2, UD, 84.8), 'forecastle': (0.0, UD + 0.05, 107.0),
