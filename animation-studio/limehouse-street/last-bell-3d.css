@@ -1,0 +1,11 @@
+#lastbell-journal,#lastbell-dialog{font:500 15px/1.45 system-ui,sans-serif;color:#f8ecd5;background:#211e19f5;border:1px solid #aa8c5a;border-radius:10px;box-shadow:0 6px 24px #0008}
+#lastbell-journal{position:fixed;z-index:23;top:calc(env(safe-area-inset-top) + 114px);left:50%;transform:translateX(-50%);padding:7px 13px;min-height:44px;width:max-content;max-width:85vw;cursor:pointer}
+#lastbell-dialog{z-index:90;position:fixed;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 11px);left:50%;transform:translateX(-50%);width:min(650px,calc(100vw - 28px));padding:14px;max-height:62vh;overflow:auto;text-align:left;font-size:16px}
+#lastbell-dialog[hidden]{display:none}
+#lastbell-dialog header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#lastbell-dialog strong{font:600 1.25rem/1.2 Georgia,serif;color:#f3d9a8}
+#lastbell-dialog p{padding:0;margin:6px 0 12px}
+#lastbell-dialog button{font:600 14px/1.2 system-ui,sans-serif;cursor:pointer;color:#f8eaca;background:#36302a;border:1px solid #927748;border-radius:5px;padding:8px 11px;min-height:44px;margin:2px}
+#lastbell-dialog button:focus-visible,#lastbell-journal:focus-visible{outline:2px solid #ffdc92;outline-offset:3px}
+#lastbell-dialog button:hover{background:#55412d}
+@media(max-width:600px){#lastbell-journal{font-size:12px;top:calc(env(safe-area-inset-top) + 105px);min-height:37px}#lastbell-dialog{padding:10px;font-size:15px}}
