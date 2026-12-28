@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#12161d">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Limehouse Street — Walkable Preview</title>
+<meta name="claude:search" content="A walkable 3D web preview of a foggy Victorian riverside street at night, built from procedural buildings, gas lamps and wet cobbles, with people, animals, chimney smoke and a procedural soundscape. Walk with WASD or a touch stick, drag to look, step into a laundry, a pub, a ship chandlery and an eel and pie house, walk down to a Thames dockside, and inspect labelled set pieces. It looks like a photographed miniature film set, in the manner of a first-person exploration game.">
+<link rel="stylesheet" href="styles.css?v=performers-mocap-r02">
+<link rel="stylesheet" href="talk-portraits.css?v=live-head-r05">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<link rel="author" href="assets/motion/CMU-credit.txt">
+</head>
+<body data-cam="first">
+<canvas id="view" aria-label="Limehouse Street walkable 3D preview"></canvas>
+
+<div id="loading">
+  <div class="boot-card">
+    <div class="boot-eyebrow">JOHANSSON ANIMATION STUDIOS · WEB PREVIEW</div>
+    <div class="title">Limehouse Street</div>
+    <div id="loading-status">Starting…</div>
+    <div id="loading-lore" class="boot-lore"></div>
+  </div>
+</div>
+
+<!-- Safe-Area Apple HUD Layer (ported from After the Rain) -->
+<div id="hud-root" class="hud-root">
+  <header id="top-toolbar" class="top-toolbar">
+    <button id="btn-location" class="apple-pill pill-40 glass-pill" type="button" title="Places &amp; Go To (H)">
+      <span class="dot dot-amber"></span>
+      <strong class="loc-title">Limehouse Street</strong>
+      <span class="sep">·</span>
+      <span id="place" class="zone-text">Hero Block</span>
+    </button>
+
+    <nav class="toolbar-cluster" aria-label="Street controls">
+      <button id="btn-bag" class="apple-pill pill-40 glass-pill" type="button" title="Satchel, Album &amp; Notebook (B)">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span id="lbl-bag">2s 6d</span>
+      </button>
+      <button id="btn-sound" class="apple-pill pill-40 glass-pill" type="button" title="Sound on / off (N)" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+        <span id="lbl-sound">Sound</span>
+      </button>
+      <button id="btn-cam" class="apple-pill pill-40 glass-pill" type="button" title="First / third person (V)">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.5-3.8 4.4-5.5 7.5-5.5s6 1.7 7.5 5.5"/></svg>
+        <span id="lbl-cam">1st</span>
+      </button>
+      <button id="btn-map" class="apple-pill pill-40 glass-pill" type="button" title="Toggle Minimap (M)">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="15.8,8.2 13.5,13.5 8.2,15.8 10.5,10.5"/></svg>
+        <span id="lbl-map">Map</span>
+      </button>
+      <button id="btn-weather" class="apple-pill pill-circle-40 glass-pill" type="button" title="Toggle Fog / Drizzle (G)" aria-label="Toggle Drizzle" aria-pressed="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 15.5A4.5 4.5 0 0 1 7 6.6a5.5 5.5 0 0 1 10.6 1.7A3.8 3.8 0 0 1 17.5 15.5H6.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.5 18.5l-1 2.2M12.5 18.5l-1 2.2M16.5 18.5l-1 2.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-photo" class="apple-pill pill-circle-40 glass-pill" type="button" title="1888 Pocket Camera (C)" aria-label="1888 Pocket Camera">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="14" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+      <button id="btn-reset" class="apple-pill pill-circle-40 glass-pill" type="button" title="Back to start (R)" aria-label="Reset position">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-help" class="apple-pill pill-circle-40 glass-pill" type="button" title="Controls &amp; Go To (H)" aria-label="Controls and Help">
+        <span class="help-glyph">?</span>
+      </button>
+    </nav>
+  </header>
+
+  <div id="sound-hint" class="toast-pill" hidden>Tap or press a key to hear the street</div>
+  <div id="toast-pill" class="toast-pill activity-toast" role="status" aria-live="polite"></div>
+
+  <canvas id="minimap" width="236" height="150" aria-label="Minimap"></canvas>
+  <div id="fps"></div>
+
+  <!-- Center visionOS Crosshair -->
+  <div id="crosshair-layer" class="crosshair-layer">
+    <div id="reticle" class="vision-reticle"></div>
+  </div>
+
+  <!-- Bottom-Left Minimalist Frosted Virtual Thumbstick -->
+  <div id="thumbstick" class="thumbstick" aria-label="Walk thumbstick">
+    <div id="thumbstick-knob" class="thumbstick-knob"></div>
+  </div>
+
+  <!-- Bottom-Center Contextual Apple Action Bar -->
+  <div id="action-bar" class="action-bar">
+    <button id="prompt" class="apple-pill pill-44 amber-pill" type="button" hidden><kbd>E</kbd> Inspect <span></span></button>
+  </div>
+
+  <!-- Frosted Inspect Sheet -->
+  <section id="inspect" class="modal-sheet" hidden role="dialog" aria-labelledby="inspect-title">
+    <div class="sheet-grabber"></div>
+    <header class="sheet-header">
+      <h2 id="inspect-title" class="sheet-title"></h2>
+      <button id="inspect-close" class="apple-pill pill-circle-34 tertiary-pill" type="button" aria-label="Close">
+        <svg class="ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <p id="inspect-body" class="sheet-copy"></p>
+    <div id="inspect-actions" class="sheet-actions" hidden></div>
+    <details id="inspect-notes">
+      <summary>Production notes</summary>
+      <div id="inspect-status"></div>
+      <p id="inspect-notes-body"></p>
+    </details>
+  </section>
+
+  <!-- Cast Character Dialogue Sheet (Johansson World style) -->
+  <section id="talk-sheet" class="modal-sheet talk-sheet" hidden role="dialog" aria-labelledby="talk-title" aria-describedby="talk-body">
+    <div class="sheet-grabber"></div>
+    <div class="talk-cast">
+      <figure id="talk-frame" class="talk-frame" aria-hidden="true" hidden>
+        <canvas id="talk-live-head" width="156" height="176"></canvas>
+      </figure>
+      <div class="talk-text">
+        <header class="sheet-header">
+          <div class="talk-hdr">
+            <span id="talk-dot" class="dot"></span>
+            <div>
+              <h2 id="talk-title" class="sheet-title">Lizzie</h2>
+              <p id="talk-role" class="sheet-subtitle">Cabaret Singer · Limehouse</p>
+            </div>
+          </div>
+          <button id="btn-talk-close" class="apple-pill pill-circle-34 tertiary-pill" type="button" aria-label="Close">
+            <svg class="ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <p id="talk-body" class="sheet-copy talk-quote" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button id="btn-talk-next" class="apple-pill pill-34 tertiary-pill" type="button">Next line</button>
+      <button id="btn-talk-action" class="apple-pill pill-34 amber-pill" type="button"></button>
+    </div>
+  </section>
+
+  <!-- 1888 Pocket Camera Viewfinder Overlay -->
+  <section id="camera-layer" class="camera-layer" hidden aria-label="1888 Pocket Camera">
+    <div id="cam-grid" class="cam-grid">
+      <span class="gl-v1"></span><span class="gl-v2"></span>
+      <span class="gl-h1"></span><span class="gl-h2"></span>
+    </div>
+    <div id="cam-flash" class="cam-flash"></div>
+    <div class="cam-top-bar">
+      <div class="apple-pill pill-40 glass-pill">
+        <span class="dot dot-amber"></span>
+        <span id="cam-badge-lbl">1888 CAMERA · 35mm · Gaslight</span>
+      </div>
+      <div class="toolbar-cluster">
+        <button id="btn-cam-freeze" class="apple-pill pill-40 glass-pill" type="button" aria-pressed="false">Freeze</button>
+        <button id="btn-cam-grid" class="apple-pill pill-40 glass-pill" type="button" aria-pressed="true">Grid</button>
+        <button id="btn-cam-exit" class="apple-pill pill-circle-40 tertiary-pill" type="button" aria-label="Close Camera">
+          <svg class="ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <button id="btn-cam-shutter" class="cam-shutter" type="button" aria-label="Take Photo">
+      <span class="cam-shutter-inner"></span>
+    </button>
+    <div class="cam-bottom-bar glass-pill">
+      <div class="cam-seg-group" id="cam-lenses">
+        <button type="button" data-fov="78" data-lbl="24mm" class="apple-pill pill-34 tertiary-pill">24mm</button>
+        <button type="button" data-fov="60" data-lbl="35mm" class="apple-pill pill-34 amber-pill">35mm</button>
+        <button type="button" data-fov="42" data-lbl="50mm" class="apple-pill pill-34 tertiary-pill">50mm</button>
+      </div>
+      <span class="cam-div"></span>
+      <div class="cam-seg-group" id="cam-looks">
+        <button type="button" data-look="gaslight" data-lbl="Gaslight" class="apple-pill pill-34 amber-pill">Gaslight</button>
+        <button type="button" data-look="sepia" data-lbl="Sepia" class="apple-pill pill-34 tertiary-pill">Sepia</button>
+        <button type="button" data-look="silver" data-lbl="Silver Gelatin" class="apple-pill pill-34 tertiary-pill">Silver</button>
+        <button type="button" data-look="plate" data-lbl="Wet Plate" class="apple-pill pill-34 tertiary-pill">Plate</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Frosted Help & Go-To Sheet -->
+  <section id="help" class="modal-sheet help-sheet" hidden role="dialog" aria-labelledby="help-title">
+    <div class="sheet-grabber"></div>
+    <header class="sheet-header">
+      <div>
+        <h2 id="help-title" class="sheet-title">Limehouse Street</h2>
+        <p class="sheet-subtitle">Walkable 1888 London Preview · 7 film sets</p>
+      </div>
+      <button id="help-close" class="apple-pill pill-circle-34 tertiary-pill" type="button" aria-label="Close">
+        <svg class="ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <p class="sheet-copy">A foggy riverside street in 1888: 110 m of Limehouse Street, a lane to the practice yard, and a branch down to the Thames dockside and river stairs. Seven studio film sets are walkable (Rosie's Laundry, Su's home, The Hound &amp; Hen, the ship chandlery, the eel and pie house, both sides of the hero street, and the dockside).</p>
+    <div class="cols">
+      <div class="ctrl-card">
+        <h3>Desktop</h3>
+        <ul>
+          <li><kbd>W A S D</kbd> walk, <kbd>Shift</kbd> run</li>
+          <li>Drag to look · Double-click for Pointer Lock</li>
+          <li><kbd>E</kbd> inspect · <kbd>B</kbd> satchel &amp; notebook · <kbd>V</kbd> 1st/3rd person</li>
+          <li><kbd>M</kbd> map · <kbd>N</kbd> sound · <kbd>G</kbd> drizzle · <kbd>C</kbd> camera · <kbd>R</kbd> reset</li>
+        </ul>
+      </div>
+      <div class="ctrl-card">
+        <h3>Touch (iPhone &amp; iPad)</h3>
+        <ul>
+          <li>Bottom-left frosted stick: walk (push to edge to run)</li>
+          <li>Drag anywhere on screen: look around</li>
+          <li>Aim crosshair &amp; tap (or tap Inspect pill) to inspect</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Go to</h3>
+    <div id="goto"></div>
+    <h3>3D Victorian Props</h3>
+    <div id="props-3d-row" class="sheet-actions">
+      <button type="button" data-prop3d="tankard" class="apple-pill pill-34 tertiary-pill">Pewter Tankard</button>
+      <button type="button" data-prop3d="lantern" class="apple-pill pill-34 tertiary-pill">Hurricane Lantern</button>
+      <button type="button" data-prop3d="flatiron" class="apple-pill pill-34 tertiary-pill">Rosie's Flat Iron</button>
+      <button type="button" data-prop3d="watch" class="apple-pill pill-34 tertiary-pill">Gold Pocket Watch</button>
+    </div>
+    <p class="route-row"><button id="btn-walk" class="apple-pill pill-40 amber-pill" type="button">Walk the route: yard → laundry → pub → wharf</button></p>
+    <p class="label rights">© Johansson Animation Studios. All rights reserved. Not licensed for reuse. three.js is © its authors (MIT).</p>
+  </section>
+
+  <!-- 1888 Satchel, Pocket Album, Notebook & Parallel Chronicle Sheet -->
+  <section id="journal-sheet" class="modal-sheet journal-sheet" hidden role="dialog" aria-labelledby="journal-title">
+    <div class="sheet-grabber"></div>
+    <header class="sheet-header">
+      <div>
+        <h2 id="journal-title" class="sheet-title">Limehouse Satchel &amp; Notebook</h2>
+        <p id="journal-purse" class="sheet-subtitle">Purse: 2s 6d · Errands: 0/5</p>
+      </div>
+      <button id="journal-close" class="apple-pill pill-circle-34 tertiary-pill" type="button" aria-label="Close">
+        <svg class="ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div id="journal-tabs" class="journal-tabs" role="tablist">
+      <button type="button" role="tab" data-tab="satchel" class="apple-pill pill-34 amber-pill" aria-selected="true">Satchel</button>
+      <button type="button" role="tab" data-tab="album" class="apple-pill pill-34 tertiary-pill" aria-selected="false">Album</button>
+      <button type="button" role="tab" data-tab="notebook" class="apple-pill pill-34 tertiary-pill" aria-selected="false">Notebook</button>
+      <button type="button" role="tab" data-tab="chronicle" class="apple-pill pill-34 tertiary-pill" aria-selected="false">Chronicle</button>
+    </div>
+    <div id="journal-body" class="journal-body"></div>
+  </section>
+
+  <!-- 3D Victorian Prop 360° Studio Inspector -->
+  <section id="studio-layer" class="studio-layer" hidden aria-label="3D Prop Inspector">
+    <canvas id="studio-canvas" class="studio-canvas"></canvas>
+    <div class="studio-hint glass-pill">Drag to spin 360° · Scroll to zoom</div>
+    <div class="studio-zoom-stack">
+      <button id="btn-zoom-in" class="apple-pill pill-34 glass-pill" type="button">Zoom +</button>
+      <button id="btn-zoom-out" class="apple-pill pill-34 glass-pill" type="button">Zoom −</button>
+      <button id="btn-zoom-reset" class="apple-pill pill-34 glass-pill" type="button">Reset</button>
+    </div>
+    <div class="studio-bottom-card">
+      <h2 id="studio-title" class="sheet-title"></h2>
+      <div id="studio-sub" class="studio-sub"></div>
+      <p id="studio-note" class="sheet-copy"></p>
+      <div class="sheet-actions" style="margin-bottom:0;justify-content:flex-end;">
+        <button id="btn-studio-close" class="apple-pill pill-34 amber-pill" type="button">Put Back</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="rights">© Johansson Animation Studios. All rights reserved. Not licensed for reuse.</div>
+</div>
+
+<script type="module" src="src/main.js?v=live-head-main-r01"></script>
+</body>
+</html>
