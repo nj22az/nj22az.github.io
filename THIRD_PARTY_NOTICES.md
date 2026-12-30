@@ -109,6 +109,12 @@ These support `camera/`, the camera and photo editor. Its Looks are Johansson Wo
 | [Zen Maru Gothic](https://github.com/googlefonts/zen-marugothic) | Bold web font for headings, from Fontsource 5.3.1 Latin and Latin Extended subsets. | [SIL Open Font License 1.1](assets/fonts/zen-maru/OFL.txt). |
 | [PhotoSwipe 5.4.4](https://github.com/dimsemenov/PhotoSwipe) | Studio document and project image previews. | [MIT](assets/vendor/photoswipe/LICENSE). |
 
+## Agent skills for film work
+
+| Project and creator | Documented use | Licence and retained notices |
+| --- | --- | --- |
+| [motion-design-skill — LottieFiles](https://github.com/lottiefiles/motion-design-skill) | Version d77a9fc. Its guidance pages are kept in `.claude/skills/film-motion/lottiefiles-original/`; `film-motion/SKILL.md` adapts the ideas to character films. A development aid only, not part of the website. | MIT, © 2025 LottieFiles. [Licence](.claude/skills/film-motion/lottiefiles-original/LICENSE). |
+
 ## References and discovery catalogues
 
 These acknowledgements distinguish research and inspiration from shipped code:
