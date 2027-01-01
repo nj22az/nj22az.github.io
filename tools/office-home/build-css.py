@@ -9,13 +9,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / 'css/office-portfolio.bundle.css'
 HOME_MODULES = (
-    'css/office-mascots.css',
-    'css/project-explorer.css',
     'css/office-home.css',
     'css/office-calendar.css',
-    'css/office-blog.css',
-    'animation-studio/studio.css',
     'css/site-family.css',
+    'css/office-work.css',
 )
 
 

@@ -17,17 +17,17 @@ async function reviewHomepage(page, requests, profile) {
   const assets = requests.map(url => new URL(url).pathname);
   assert.deepEqual(assets.filter(path => harbour.test(path)), [], 'Retired harbour requests: '+profile);
   assert.deepEqual(assets.filter(path => /three\.module|\/johansson-town\/(?:runtime|vendor|src)\//.test(path)), [], 'Apps and 3D remain deferred: '+profile);
-  assert.equal(await page.locator('#blog article').count(), 5, 'Complete Field Notes previews: '+profile);
+  assert.equal(await page.locator('#blog article').count(), 3, 'Three complete Field Notes previews: '+profile);
   await reviewListings(page,profile);
   assert.deepEqual(assets.filter(path => unlisted.test(path)), [], 'No training or maintenance preload: '+profile);
-  assert.deepEqual(await page.locator('#project-grid a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href'))), ['/camera/']);
-  assert.equal(await page.locator('#project-grid .px-card').count(),1);
+  assert.equal(await page.locator('#home .office-feature').getAttribute('href'), '/animation-studio/limehouse/');
+  assert.deepEqual(await page.locator('#project-grid > a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href'))),
+    ['/after-the-rain/', '/ferry/', '/camera/']);
   if (profile === 'JavaScript disabled') return;
-  const details=page.locator('.px-card-camera summary');
-  await details.focus();
-  await page.keyboard.press('Enter');
-  assert(await page.locator('.px-card-camera details[open]').isVisible());
-  await page.keyboard.press('Enter');
+  await page.locator('#nav-hamburger').click();
+  await page.locator('#menu-overlay [href="#about"]').click();
+  assert(await page.locator('#about .office-specs').isVisible(), 'About menu opens the biography');
+  await page.locator('#about summary').click();
 }
 
 // Existing bookmarks still work. Keep these out of the public directories.
@@ -62,15 +62,15 @@ try{
  }
  for(const [profile,width,height,zoom] of [['desktop',1440,1000,1],['ipad-portrait',768,1024,1],['ipad-landscape',1024,768,1],['phone',390,844,1],['small-phone',320,844,1],['desktop-200pct',720,500,2]]){
   const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:zoom,reducedMotion:'reduce',colorScheme:'light',hasTouch:profile!=='desktop'&&zoom===1}),page=await pageFor(context,current.url),errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
-  await page.goto(current.url);await page.locator('.px-card').first().waitFor();
+  await page.goto(current.url);await page.locator('.office-project').first().waitFor();
   assert.equal(await page.locator('html').getAttribute('data-theme'),'clarity');
-  await page.evaluate(()=>localStorage.setItem('nj-theme','popwave'));await page.reload();await page.locator('.px-card').first().waitFor();assert.equal(await page.locator('html').getAttribute('data-theme'),'clarity','Homepage remains stable despite a saved alternate theme');assert.equal(await page.evaluate(()=>localStorage.getItem('nj-theme')),'popwave','Homepage preserves other-page preference');
+  await page.evaluate(()=>localStorage.setItem('nj-theme','popwave'));await page.reload();await page.locator('.office-project').first().waitFor();assert.equal(await page.locator('html').getAttribute('data-theme'),'clarity','Homepage remains stable despite a saved alternate theme');assert.equal(await page.evaluate(()=>localStorage.getItem('nj-theme')),'popwave','Homepage preserves other-page preference');
   const appearance=page.locator('.office-appearance-toggle');
   assert.equal(await page.locator('html').getAttribute('data-office-mode'),'light');
   await appearance.focus();await page.keyboard.press('Enter');
   assert.equal(await page.locator('html').getAttribute('data-office-mode'),'dark');
   assert.equal(await appearance.getAttribute('aria-pressed'),'true');
-  await page.reload();await page.locator('.px-card').first().waitFor();
+  await page.reload();await page.locator('.office-project').first().waitFor();
   assert.equal(await page.locator('html').getAttribute('data-office-mode'),'dark','Explicit mode persists');
   await appearance.waitFor();
   assert.equal(await page.evaluate(()=>localStorage.getItem('nj-theme')),'popwave');
@@ -80,7 +80,7 @@ try{
   await page.evaluate(()=>document.querySelector('#projects').scrollIntoView({block:'start',behavior:'instant'}));await page.screenshot({path:resolve(out,profile+'-dark-projects.png')});
   const contrasts=await page.evaluate(()=>{
     function lum(c){const v=c.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;});return .2126*v[0]+.7152*v[1]+.0722*v[2];}
-    return [['.px-summary','.px-card'],['.office-summary','body'],['.nav-hamburger','.nav-hamburger']].map(([fg,bg])=>{const a=lum(getComputedStyle(document.querySelector(fg)).color),b=lum(getComputedStyle(document.querySelector(bg)).backgroundColor);return {selector:fg,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};});
+    return [['.office-project p','body'],['.office-summary','body'],['.nav-hamburger','.nav-hamburger']].map(([fg,bg])=>{const a=lum(getComputedStyle(document.querySelector(fg)).color),b=lum(getComputedStyle(document.querySelector(bg)).backgroundColor);return {selector:fg,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};});
   });assert(contrasts.every(x=>x.ratio>=4.5),JSON.stringify(contrasts));
   const darkLayout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,background:getComputedStyle(document.body).backgroundColor,button:document.querySelector('.office-appearance-toggle').getBoundingClientRect().width}));
   assert.equal(darkLayout.background,'rgb(0, 0, 0)');assert(!darkLayout.overflow);assert(darkLayout.button>=44);
@@ -90,33 +90,33 @@ try{
   await page.locator('#nav-hamburger').click();assert.equal(await page.locator('#menu-overlay').getAttribute('aria-hidden'),'false');await page.keyboard.press('Escape');
   await appearance.click();assert.equal(await page.locator('html').getAttribute('data-office-mode'),'light');
   await page.emulateMedia({colorScheme:'dark'});assert.equal(await page.locator('html').getAttribute('data-office-mode'),'light','Explicit choice overrides system');
-  await page.evaluate(()=>localStorage.removeItem('nj-office-appearance'));await page.reload();await page.locator('.px-card').first().waitFor();
+  await page.evaluate(()=>localStorage.removeItem('nj-office-appearance'));await page.reload();await page.locator('.office-project').first().waitFor();
   assert.equal(await page.locator('html').getAttribute('data-office-mode'),'dark','System dark on first visit');
   await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.officeMode==='light'&&getComputedStyle(document.querySelector('.office-heading')).color===getComputedStyle(document.querySelector('#project-heading')).color);
   assert.equal(await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Animation Studio'}).getAttribute('href'),'/animation-studio/');
   const headings=await page.locator('.office-heading,#project-heading').evaluateAll(els=>els.map(e=>getComputedStyle(e).color));assert.equal(headings[0],headings[1]);
-  for (const card of await page.locator('#project-grid img').all()) {
+  for (const card of await page.locator('#project-grid > a').all()) {
     await card.scrollIntoViewIfNeeded();
-    await card.evaluate(node => node.decode());
+    await card.locator('img').evaluate(node => node.decode());
   }
   const layout=await page.evaluate(()=>({
     overflow:document.documentElement.scrollWidth>innerWidth+1,
     gridHeight:document.querySelector('#project-grid').getBoundingClientRect().height,
-    targets:[...document.querySelectorAll('#projects a, .office-actions a, #projects summary')].map(e=>{
+    targets:[...document.querySelectorAll('#projects a, .office-actions a, #about summary, .office-feature')].map(e=>{
       const {width,height}=e.getBoundingClientRect();
       return {label:e.textContent.trim().slice(0,40),width,height};
     })
   }));
   assert(!layout.overflow,'No horizontal overflow: '+profile);
   assert(layout.targets.every(t=>t.width>=44&&t.height>=44),'44px controls: '+profile);
-  if(profile==='desktop') assert(layout.gridHeight<580,'Single camera card fits in one row');
+  if(profile==='desktop') assert(layout.gridHeight<500,'Three current projects fit in one row');
   await page.locator('#home img:visible').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.screenshot({path:resolve(out,profile+'-home.png')});await page.evaluate(()=>document.querySelector('#projects').scrollIntoView({block:'start',behavior:'instant'}));await page.screenshot({path:resolve(out,profile+'-projects.png')});
   await reviewFooter(page, profile);
   const toolsLink=page.locator('.office-actions').getByRole('link',{name:'Projects',exact:true});
   assert.equal(await toolsLink.getAttribute('href'),'#projects');
   await reviewHomepage(page, requests, profile);
-  await page.locator('.studio-home-link').getByRole('link',{name:'Visit the studio'}).click();
+  await page.locator('.office-actions').getByRole('link',{name:'Visit the studio'}).click();
   await page.waitForURL('**/animation-studio/');
   await reviewListings(page, 'Studio '+profile);
   assert.deepEqual(await page.locator('.studio-project h3').allTextContents(),['After the Rain','Limehouse','Chisum']);
@@ -233,10 +233,10 @@ try{
  plainPage.on('request',request=>plainRequests.push(request.url()));
  await plainPage.goto(current.url+'/');
  const homeOrder=await plainPage.locator('main > section').evaluateAll(sections=>sections.slice(0,4).map(s=>s.id||s.getAttribute('aria-labelledby')));
- assert.deepEqual(homeOrder,['home','about','projects','studio-home-heading']);
+ assert.deepEqual(homeOrder,['home','about','projects','blog']);
  assert(await plainPage.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Field Notes'}).isVisible());
  assert(await plainPage.getByText('I commission and calibrate precision materials-testing systems',{exact:false}).isVisible());
- assert.equal(await plainPage.locator('.office-specs dt').count(),3);
+ assert.equal(await plainPage.locator('.office-specs dt').count(),4);
  assert(await plainPage.getByRole('navigation',{name:'Professional contact'}).getByRole('link',{name:'Contact on LinkedIn'}).isVisible());
  assert.equal(await plainPage.locator('link[rel="stylesheet"]').count(),1);
  await reviewHomepage(plainPage, plainRequests, 'JavaScript disabled');

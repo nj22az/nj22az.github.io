@@ -1,0 +1,222 @@
+/* Office introduction, featured production and selected projects. */
+.office-home #main-content {
+  --column-gap: clamp(32px, 5vw, 72px);
+  width: min(var(--family-width), 100% - var(--family-gutter) * 2);
+  margin: 0 auto;
+  padding-top: var(--family-header);
+  font-family: var(--font-body);
+}
+.office-home #main-content :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  color: var(--ink);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -.032em;
+}
+.office-home #main-content h2 { font-size: clamp(1.75rem, 2.6vw, 2.25rem); }
+.office-home #main-content h3 { font-size: clamp(1.28rem, 1.7vw, 1.52rem); }
+.office-home #main-content :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--family-focus);
+  outline-offset: 3px;
+}
+.office-home #main-content :is(#about, #projects, #locations, #journal, #blog) {
+  scroll-margin-top: calc(var(--family-header) - 48px);
+}
+.office-home #main-content :is(a, button) { touch-action: manipulation; }
+.office-home .office-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  font: 650 .9rem/1.35 var(--font-body);
+  color: var(--accent);
+  text-underline-offset: .22em;
+}
+.office-home .office-text-link:hover,
+.office-home #main-content :is(.office-project:hover h3, .office-notes a:hover h3, .office-feature:hover h2) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+}
+.office-home .office-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+}
+body.office-home.site-family #home {
+  display: grid;
+  gap: var(--column-gap);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  align-items: center;
+  padding: clamp(28px, 4vw, 56px) 0;
+  background: none;
+}
+.office-home #home .office-introduction { padding: 0; }
+.office-home #main-content .office-eyebrow {
+  display: block;
+  margin: 0 0 16px;
+  color: var(--accent);
+  font: 700 .75rem/1.4 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.office-home #home .office-heading {
+  margin-bottom: 20px;
+  max-width: 18ch;
+  font-size: clamp(2.6rem, 4.65vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -.048em;
+}
+.office-home #home .office-summary {
+  margin-bottom: 26px;
+  max-width: 46ch;
+  font: 400 clamp(1rem, 1.34vw, 1.15rem)/1.58 var(--font-body);
+}
+.office-home #home .site-button { gap: 14px; padding: 12px 18px; border-radius: 9px; }
+.office-home #home .office-actions { gap: 12px; }
+body.office-home #main-content #about, body.office-home #main-content #locations {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 10px 0;
+  border-block: 1px solid var(--border);
+}
+.office-home #about details { flex: 1; }
+.office-home #about .office-text-link { flex: none; }
+.office-home #about summary {
+  display: inline-flex;
+  min-height: 44px;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
+  font-size: .95rem;
+  font-weight: 650;
+  list-style: none;
+}
+.office-home summary::-webkit-details-marker { display: none; }
+.office-home #about summary::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+              linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+}
+.office-home #about details[open] summary::before {
+  background-size: 100% 2px, 0;
+}
+.office-home #about .office-specs { margin: 10px 0; gap: 20px; }
+.office-home #about .office-specs div { border: 0; background: none; padding: 0; }
+.office-home .office-arrow {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  color: var(--accent);
+  background: linear-gradient(135deg, transparent 44%, currentColor 45% 55%, transparent 56%);
+}
+.office-home #projects { padding: var(--family-section-spacing) 0; }
+.office-home #project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 32px);
+}
+.office-home .office-project { display: block; min-width: 0; }
+.office-home .office-project img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.9;
+  object-fit: cover;
+  border-radius: var(--family-radius);
+}
+.office-home .office-project h3 { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.office-home .office-project p {
+  margin-top: 8px;
+  color: var(--ink-light);
+  font: 400 1rem/1.5 var(--font-body);
+}
+.office-home .office-feature {
+  display: grid;
+  overflow: hidden;
+  position: relative;
+  min-height: 200px;
+  aspect-ratio: 1.62;
+  border-radius: 12px;
+  isolation: isolate;
+  align-items: end;
+  background: #1c2226;
+}
+.office-home .office-feature img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  z-index: -1;
+}
+.office-home .office-feature div {
+  padding: 84px 24px 20px;
+  background: linear-gradient(transparent, rgb(8 13 17 / .84) 72%, rgb(8 13 17 / .94));
+}
+.office-home #main-content .office-feature h2 { color: white; font-size: clamp(1.6rem, 2.4vw, 2rem); }
+.office-home .office-feature p { color: white; margin-top: 6px; font: 500 .95rem/1.4 var(--font-body); }
+.office-home .office-feature span { margin-left: 6px; }
+body.office-home #main-content #blog { border-top: 1px solid var(--border); }
+.office-home .office-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
+.office-home .office-notes a { display: block; }
+.office-home .office-notes p, .office-home #locations p {
+  margin-top: 10px;
+  color: var(--ink-light);
+  font: 400 1rem/1.55 var(--font-body);
+}
+.office-home #main-content .office-notes .office-eyebrow { margin-bottom: 8px; }
+body.office-home #main-content #locations { border-bottom: 0; padding-block: 18px; flex-wrap: wrap; align-items: baseline; }
+.office-home #locations p { margin: 0; }
+.office-home #locations p a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 1100px) {
+  .office-home #about .office-specs { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 900px) {
+  .office-home #main-content { grid-template-columns: minmax(0, 1fr); }
+  body.office-home.site-family #home { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .office-home #home .office-heading { font-size: clamp(2.15rem, 5vw, 2.8rem); }
+  .office-home .office-feature { aspect-ratio: 1.35; }
+  .office-home .office-notes { gap: 20px; }
+}
+@media (max-width: 730px) {
+  body.office-home.site-family #home { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px 0 20px; }
+  .office-home #home .office-heading { font-size: clamp(2rem, 8.6vw, 3rem); max-width: none; margin-bottom: 14px; }
+  .office-home #home .office-summary { font-size: 1rem; margin-bottom: 18px; max-width: 54ch; }
+  .office-home #main-content .office-eyebrow { font-size: .69rem; margin-bottom: 10px; }
+  .office-home #home .site-button { padding: 10px 13px; gap: 10px; }
+  body.office-home #main-content #about { flex-wrap: wrap; align-items: start; gap: 0 8px; }
+  .office-home #about details[open] { flex-basis: 100%; }
+  .office-home #about summary, .office-home .office-text-link { font-size: .85rem; gap: 6px; }
+  .office-home .office-feature { aspect-ratio: 1.66; }
+  .office-home .office-feature div { padding: 64px 16px 16px; }
+  .office-home .office-feature p { font-size: .85rem; }
+  .office-home .office-line { gap: 2px 12px; margin-bottom: 12px; }
+  .office-home .office-notes, .office-home #project-grid { grid-template-columns: minmax(0, 1fr); }
+  .office-home .office-project { display: grid; grid-template-columns: 29% 1fr; gap: 6px 16px; }
+  .office-home .office-project img { grid-row: span 2; aspect-ratio: 1.1; align-self: center; }
+  .office-home .office-project h3 { margin: 0; align-self: end; }
+  .office-home .office-project p { margin: 0; font-size: .92rem; }
+  .office-home #projects .office-line { margin-bottom: 20px; }
+  .office-home #projects .office-line h2 { font-size: 1.5rem; }
+  .office-home .office-notes p { font-size: .95rem; margin-top: 6px; }
+  .office-home #main-content #blog .office-line { margin-bottom: 20px; }
+}
+@media (max-width: 480px) {
+  .office-home #about .office-specs { grid-template-columns: 1fr; }
+  .office-home .office-project { column-gap: 12px; }
+  .office-home #main-content .office-project h3 { font-size: 1.22rem; }
+}
+@media (max-width: 360px) {
+  .office-home #about summary, .office-home #about .office-text-link { font-size: .77rem; }
+}
+@media (prefers-reduced-motion: reduce) { html:has(.office-home) { scroll-behavior: auto; } }
