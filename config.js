@@ -109,7 +109,7 @@ const CONFIG = {
     },
     {
       title: "Limehouse",
-      description: "Watch the two animated musicals and explore the sets, lighting and props behind the films.",
+      description: "Meet Polly behind the scenes of The Hound and Hen and watch all three Limehouse films.",
       url: "/animation-studio/limehouse/",
       icon: "article",
       tags: ["Films", "Behind the scenes"],

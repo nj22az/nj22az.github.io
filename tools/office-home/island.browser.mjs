@@ -73,6 +73,26 @@ try {
   await page.getByText('Earlier island credits').click();
   await results.first().waitFor();
   console.log('Credit filters, island guide and voice links passed');
+
+  await page.goto(origin + film);
+  const watch = await page.locator('#films a[href^="https://youtu.be/"]').evaluateAll(
+    links => links.map(link => new URL(link.href).pathname)
+  );
+  assert.deepEqual(watch, ['/dHO7aAivim8', '/RNQ7FRAx0cI', '/f1OJ4aRVqks']);
+  assert.equal(await page.locator('.cover .film-link').getAttribute('href'),
+    await page.locator('#films li:last-child a[href^="https://youtu.be/"]').getAttribute('href'));
+  const samples = page.locator('.polly-audio');
+  assert.equal(await samples.count(), 2);
+  for (const sample of await samples.all()) {
+    const url = await sample.evaluate(link => link.href);
+    assert.equal((await page.request.head(url)).status(), 200, url);
+    await sample.click();
+    assert.equal(await sample.textContent(), 'Stop Polly');
+    assert.equal(await page.locator('.polly-audio[data-playing]').count(), 1);
+  }
+  await samples.last().click();
+  assert.equal(await page.locator('.polly-audio[data-playing]').count(), 0);
+  console.log('Limehouse film links and interview controls passed');
 } finally {
   await browser.close();
 }
