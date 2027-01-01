@@ -1,0 +1,65 @@
+# One island game and the making of Limehouse
+
+**Website audit and review build · 1 January 2027 · awaiting owner approval**
+
+A visitor can now [play After the Rain](/after-the-rain/), [hear the cast and find the shop](/animation-studio/after-the-rain/) or [go behind the Limehouse films](/animation-studio/limehouse/). These links describe the combined preview. All four revisions are local. Nothing has been pushed, merged, published or removed from GitHub Releases.
+
+## What was confusing
+
+| Finding | Change in this review |
+| --- | --- |
+| The Studio offered three ways into Minato with different names, casts and download paths. A visitor could miss the current game. | Give After the Rain the only island Play button. The guide explains the characters, first errand, keyboard and touch controls. Search metadata and the sitemap point to the current pages. |
+| The homepage showed a harbour from the earlier project beside work in engineering and teaching. It was hard to tell which experience the picture advertised. | Label the harbour as a studio model. Name the game, films and interactive ferry in the Studio introduction. Keep the engineering and teaching sections intact. |
+| The Limehouse Street link launched a 3D adventure. The two accounts of making the films lived in separate journal posts. | Give both films a shared production page, set photographs, four objects to inspect and links to the original screenings in order. Both journal posts lead back. |
+| Camera and character tools still promoted a retiring game. Removing their shared assets would break working features. | Keep Pocket Camera and Johansson Studio. Clarify local saves, replace the old promotional graphics and send visitors to the island guide. |
+
+## Keep, adapt or retire
+
+| Source | In the review build | Recommendation |
+| --- | --- | --- |
+| After the Rain | The sole playable island, with the existing village, shop, school, ferry quay, weather and realistic cast. Maggie replaces Ruta throughout the game. Six English voice clips give Thuan and Maggie distinct female voices. | Keep these sets, character names and geography consistent across game and film. Keep the approved model file names, including `ruta.glb`, for compatibility. |
+| Sakura Shōten | The warm buns from the original shop story now give Thuan a reason to send the player to Maggie. The shop on the actual sign remains Minato Shōten. | Test one small interaction next, such as a capsule toy by the till. Retire the separate Godot launcher, separate shop map and installer links from the public site. |
+| Johansson World / Town | Everyday island encounters inform the delivery. Keep the working harbour diorama, art, camera effects, cast designs, animation tools and attribution ledger. | Retire the separate island game, its menu, browser bundle, installation prompts and competing cast names. Keep the cartoon rigs available to the studio. Do not copy the old economy or assume saves and character rigs are interchangeable. |
+| Limehouse | The lantern, pocket watch, tankard and iron open in the 3D inspector without starting the street game. The photographs show the interactive reconstruction. | Try the sea bag, barometer and maritime lantern on the island quay after checking scale, texture cost and provenance. Keep the Victorian streets, costumes and story in London. No Limehouse prop was placed in Minato in this build. |
+| Pocket Isle | No project identified in the available repositories, site or connected Drive. The Development drive was unavailable. | Leave it out as agreed. Pocket Camera is a separate photo tool. |
+
+**Suggested first cartoon short.** Shoot the same counter and quay twice. A cartoon courier makes an elaborate dash to keep the buns warm, reaches Maggie and finds her patiently holding the ferry timetable upside down. Use the same road, weather and sight lines as the game. Test foot contact, hand positions and eyelines with one rig before adapting more of the cast. This is a production idea. No film or playable cast switch was added.
+
+## What to try
+
+1. Open the island guide. Select **Hear Thuan**, then **Hear Maggie**. The first stops when the second starts.
+2. Start the game, choose **1 Shop** and approach Thuan. Use **E** or tap the talk prompt. Try both answers, then take the buns. Voice can be silenced while the text stays visible. The preference persists.
+3. Choose **4 Quay**, walk towards Maggie near the vending machines and give her the parcel. Try rain to see her move towards the shelter. The errand has no timer and starts over on reload.
+4. Open Limehouse and turn the lantern with a drag or the arrow keys. Close it with Escape and follow either film link. The making-of text is based on [the first film post](../blog/jack-the-ripper-film/index.html) and [the sequel post](../blog/the-fog-never-gave-him-back/index.html).
+
+## Routing and preservation
+
+- `/johansson-town/`, the rain alley and the old loading report go to the game. Shared avatar codes still open the character editor. The replacement worker unregisters itself when updated. Existing saves remain in browser storage. Previously installed copies may need to reconnect before they update.
+- `/world/` and `/johansson-world/` go to the guide. Sakura pages lead to the delivery section. Play links go straight to After the Rain. The World Pages build publishes redirects and the searchable credits, omitting the old Godot download. The earlier guides, models, project history and release files remain available as source material.
+- `/animation-studio/limehouse-street/` goes to the film page. At the checked main revision, that address had become **The Last Bell**. Its entry file was preserved as unlisted `last-bell.html` beside existing development previews. It has no Studio game listing. Its own story characters were left alone.
+- Keep the Town asset paths in place. The Office diorama, scene tools and photo renderer import them. The editor uses the same storage keys and design formats, with current names for Sverker, Christina and Erik. Pocket Camera’s Strong eyebrow now matches the shared recipe. See the [camera checks](../camera/HANDOVER-FUN-2026-11-12.md).
+
+## Revisions for review
+
+Each local `development` branch began at the listed `main`. The Office content commit is followed by this handover. There is no new PR or deployment.
+
+| Repository | Main at checkout | Tested local content |
+| --- | --- | --- |
+| nj22az.github.io | `6a7442f6dafc55282045da2e29dbb6c3b3d6970f` | `cef2677682187a8d8069d9034c6a5d2d77424b57` |
+| after-the-rain | `250345c0bf371668e3a92d71b70f3e65099d038b` | `374077a481c251b7d291d0270b8a753597613d9b` |
+| johansson-town | `9fdf8304dbaf4f5d9dd036c176c99152ee6bbde6` | `52a30c5ed67a56d06062a5fcaddda04dab06b1dc` |
+| johansson-world | `c8cf856341511e68b5a3db749a5a840ef8617e9a` | `8e6c0e1bbb90ade442c76012f06674ea2ba35a6e` |
+
+The previous Office design and World Pages checks were green at inspection. The remote Office `development` branch at `6079d0e` contains separate work. Preserve it. Reconcile the sitemap with open Office PR #427 if still applicable. PR #441 concerns the ferry and is separate. Refresh branch and PR state before promotion.
+
+## Verification
+
+- **Game.** Three independent audits covered technical integrity, matched shop and quay screenshots, and interaction on desktop and emulated touch screens. All five locked model hashes matched. All six voice files decoded and played. The audits exercised interruption, muting, recovery from failed audio, scene changes and the complete delivery. On a tablet, the edge of the inactive joystick can show behind dialogue.
+- **Site.** Homepage and Studio review passed six profiles, including 200% zoom and script-disabled checks. The harbour controller and four diorama layouts passed. Both new pages passed at six widths from 320 to 1280 pixels. All four props, keyboard controls, focus return and switching voice samples passed in Chromium.
+- **Links.** 109 unique site destinations and assets checked, including the separately hosted StepBuddy page on the public site. The combined preview passed 18 old addresses with scripts enabled and disabled, plus avatar and credit query handling. Filtering and clearing the ledger restored all 37 entries. Repeat with [island.browser.mjs](../tools/office-home/island.browser.mjs) using the existing Office Playwright runtime and `OFFICE_SITE_URL` set to the combined origin.
+- **Tools.** Pocket Camera passed 23 Node suites, 11 branding checks, 13 face sticker checks and 13 offline checks covering 730 files. Studio passed 11 focused Node checks and browser checks at four sizes, including saved looks, home storage, library and menu access. External font loading was excluded.
+- **Build.** CSS bundle, changed scripts, XML, workflow YAML, staging shell syntax and whitespace checks passed. The preview mirrors all four public path layouts. No GitHub Actions run was triggered for these revisions.
+
+## Before going live
+
+Review the two voices, try touch and audio on physical iOS Safari and check the external film players. Device tests, third-party video playback and an upgrade from an installed legacy app remain unverified. Keep the R11b approval record separate. After Nils approves this revision, coordinate After the Rain and the Office first, verify the live guide and MP3s, then deploy the two retirement workflows. Recheck old paths, credits, camera offline use and avatar links. Preserve the existing release archives.

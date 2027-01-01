@@ -1,4 +1,8 @@
-# Website handover · 27 December 2026
+# Website handover · 1 January 2027
+
+## One island game and the making of Limehouse · 1 January 2027
+
+[Read the audit, asset decisions, exact revisions, checks and release order](docs/HANDOVER-AFTER-THE-RAIN-2027-01-01.md). Local review candidate only. After the Rain is the sole island game in this revision. The Studio now presents the Limehouse films, and the previous island addresses have redirects in the coordinated Pages builds. This supersedes the older Studio and Harbour Island navigation notes below. Publication awaits owner approval.
 
 ## Elektrisk felsökning, a presentation in two lessons · 27 December 2026
 
