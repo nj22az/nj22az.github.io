@@ -1,4 +1,4 @@
-/* Shared catalogue: English first; Swedish only where available. */
+/* Public Field Notes catalogue. Unlisted articles remain available at their own URLs. */
 window.OFFICE_BLOG_POSTS = [
   {
     "id": "the-fog-never-gave-him-back",
@@ -138,76 +138,6 @@ window.OFFICE_BLOG_POSTS = [
         "At reception"
       ]
     ]
-  },
-  {
-    "id": "lanternan-som-lyser-svagt",
-    "title": "The navigation light that glows dimly",
-    "excerpt": "Why does a lamp glow dimly when the battery reads 24 V? Cable resistance, a corroded terminal and the right way to measure.",
-    "url": "/blog/elteknik/lanternan-som-lyser-svagt/",
-    "date": "2026-09-23",
-    "topic": "Engineering",
-    "part": 1,
-    "svUrl": "/blog/elteknik/lanternan-som-lyser-svagt/sv/",
-    "stamp": {
-      "src": "/assets/images/blog/stamps/navigation-light-thumb.webp",
-      "alt": "The ferry Minato Maru at dusk, printed as a rubber stamp."
-    }
-  },
-  {
-    "id": "trefas-440-v-60-hz",
-    "title": "Three-phase power at 440 V and 60 Hz",
-    "excerpt": "Line and phase voltage, star and delta connections, and a worked example of three-phase power in a shipboard pump motor.",
-    "url": "/blog/elteknik/trefas-440-v-60-hz/",
-    "date": "2026-09-23",
-    "topic": "Engineering",
-    "part": 2,
-    "svUrl": "/blog/elteknik/trefas-440-v-60-hz/sv/",
-    "stamp": {
-      "src": "/assets/images/blog/stamps/three-phase-thumb.webp",
-      "alt": "The generator panels of a ship's main switchboard, with their meters, printed as a rubber stamp."
-    }
-  },
-  {
-    "id": "fem-sakerhetsregler",
-    "title": "Before you open the switchboard",
-    "excerpt": "The five basic rules for working dead, and why a shipboard switchboard can have more supply routes than you expect.",
-    "url": "/blog/elteknik/fem-sakerhetsregler/",
-    "date": "2026-09-23",
-    "topic": "Engineering",
-    "part": 3,
-    "svUrl": "/blog/elteknik/fem-sakerhetsregler/sv/",
-    "stamp": {
-      "src": "/assets/images/blog/stamps/switchboard-thumb.webp",
-      "alt": "A ship's engine control room with the main switchboard and the engine console, printed as a rubber stamp."
-    }
-  },
-  {
-    "id": "isolationslarmet",
-    "title": "The insulation alarm that will not clear",
-    "excerpt": "Why the first earth fault does not trip a shipboard IT supply, why the alarm returns, and how to locate the fault before a second occurs.",
-    "url": "/blog/elteknik/isolationslarmet/",
-    "date": "2026-09-23",
-    "topic": "Engineering",
-    "part": 4,
-    "svUrl": "/blog/elteknik/isolationslarmet/sv/",
-    "stamp": {
-      "src": "/assets/images/blog/stamps/insulation-alarm-thumb.webp",
-      "alt": "The synchronising and feeder panels of a main switchboard, with the three earth lamps, printed as a rubber stamp."
-    }
-  },
-  {
-    "id": "pumpen-som-inte-startar",
-    "title": "The pump that will not start",
-    "excerpt": "From symptom to cause in five steps: separate power and control circuits, narrow the search, measure safely and establish why the protection tripped.",
-    "url": "/blog/elteknik/pumpen-som-inte-startar/",
-    "date": "2026-09-23",
-    "topic": "Engineering",
-    "part": 5,
-    "svUrl": "/blog/elteknik/pumpen-som-inte-startar/sv/",
-    "stamp": {
-      "src": "/assets/images/blog/stamps/pump-thumb.webp",
-      "alt": "The fire pumps in a ship's engine room, printed as a rubber stamp."
-    }
   },
   {
     "id": "wp-81",

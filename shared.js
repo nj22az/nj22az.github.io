@@ -185,7 +185,7 @@
     var compactOffice = family || isHome || document.body.classList.contains("world-pages");
     var journalArticle = location.pathname.startsWith("/blog/");
     if (!nav.hasAttribute("data-static-nav")) {
-      var compactLinks = { projects: ["Tools &amp; Learning", "Tools", "tools"], studio: ["Animation Studio", "Studio", "studio"], blog: ["Field Notes", "Field Notes", "article"] };
+      var compactLinks = { projects: ["Projects", "Projects", "tools"], studio: ["Animation Studio", "Studio", "studio"], blog: ["Field Notes", "Field Notes", "article"] };
       var navLinks = CONFIG.navigation.filter(function (item) {
         return family ? compactLinks[item.id] : item.id !== "home" && !(journalArticle && item.id === "hotels");
       }).map(function (item) {
@@ -370,7 +370,7 @@
           ["GitHub", CONFIG.author.social.github]
         ] },
         { title: "Explore", links: [
-          ["Tools &amp; Learning", "/#projects"],
+          ["Projects", "/#projects"],
           ["Animation Studio", "/animation-studio/"],
           ["Field Notes", "/blog/"]
         ] },

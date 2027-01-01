@@ -2,11 +2,17 @@
 (function () {
   'use strict';
   var base = window.OFFICE_BLOG_POSTS || [];
+  // A cached catalogue or a dated WordPress permalink can still name an unlisted lesson.
+  var unlisted = new Set([
+    'elteknik', 'lanternan-som-lyser-svagt', 'trefas-440-v-60-hz',
+    'fem-sakerhetsregler', 'isolationslarmet', 'pumpen-som-inte-startar'
+  ]);
   function text(html) { var box = document.createElement('div'); box.innerHTML = html || ''; return (box.textContent || '').replace(/\s+/g, ' ').trim(); }
   function safeUrl(value) {
     if (typeof value !== 'string' || !value.trim()) return '';
     try {
       var u = new URL(value, location.origin);
+      if (decodeURIComponent(u.pathname).toLowerCase().split('/').some(function (part) { return unlisted.has(part); })) return '';
       var local = u.origin === location.origin && /^https?:$/.test(u.protocol);
       var wordpress = u.protocol === 'https:' && u.hostname === 'theofficeofnils.wordpress.com';
       return local || wordpress ? u.href : '';
@@ -14,9 +20,9 @@
   }
   function merge(local, remote) {
     var known = new Set(local.map(function (p) { return p.wpId; }).filter(Boolean));
-    var posts = local.slice();
+    var posts = local.filter(function (p) { return safeUrl(p.url); });
     (remote || []).forEach(function (p) {
-      if (known.has(p.id) || !safeUrl(p.link)) return;
+      if (known.has(p.id) || unlisted.has(p.slug) || !safeUrl(p.link)) return;
       known.add(p.id);
       posts.push({id:'wp-' + p.id, title:text(p.title && p.title.rendered) || 'Untitled', excerpt:text(p.excerpt && p.excerpt.rendered).slice(0,240), url:p.link, date:(p.date || '').slice(0,10), topic:'Reflections'});
     });

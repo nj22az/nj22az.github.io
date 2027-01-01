@@ -57,48 +57,6 @@ const CONFIG = {
 
   projects: [
     {
-      title: "Maintenance Desk",
-      description:
-        "An English maintenance programme for technical equipment, including StepWise for planning test points. It opens on the M/V Chisum: everything aboard, with its scheduled tasks, inspection checklists, risk assessments, service history, drawings and instructions. What you record stays in your browser.",
-      url: "/maintenance-demo/",
-      icon: "notebook",
-      tags: ["Maintenance", "Engineering", "Ship"],
-      bento: "wide",
-      featured: true,
-    },
-    {
-      title: "Sjöskolan – elteknik",
-      description:
-        "Svenskt elevmaterial för elteknik ombord: presentationer, bildövningar och metodstöd för vecka 37–45. Multimeter, SELV-rigg, trefas och felsökning.",
-      url: "/sjoskolan/",
-      icon: "notebook",
-      tags: ["Sjöfart", "Elteknik", "Elevmaterial"],
-      bento: "wide",
-      featured: true,
-    },
-    {
-      title: "Elektrisk felsökning",
-      description:
-        "Så hittar man ett elfel ombord, i två illustrerade lektioner: sex steg, rörliga kretsscheman, vanliga fel i en motorstartare, jordfel och en checklista att ta med.",
-      url: "/felsokning/",
-      icon: "zap",
-      image: "/felsokning/kort.webp",
-      tags: ["Sjöfart", "Elteknik", "Felsökning"],
-      bento: "wide",
-      featured: true,
-    },
-    {
-      title: "Elteknik och ell\u00e4ra",
-      description:
-        "A Swedish textbook on marine and industrial electrical engineering, still being written. Read a free sample chapter. The book is not finished and is not for sale.",
-      url: "/elteknik/",
-      icon: "notebook",
-      image: "/elteknik/files/omslag.jpg?v=20261112",
-      tags: ["Book", "Elteknik", "YH"],
-      bento: "wide",
-      featured: true,
-    },
-    {
       title: "After the Rain",
       description: "Explore Minato, meet Thuan and Maggie and take a delivery from the shop to the ferry quay.",
       url: "/after-the-rain/",
@@ -265,7 +223,7 @@ CONFIG.projectExplorer = [
     "category": "create",
     "title": "After the Rain",
     "eyebrow": "MINATO",
-    "summary": "Explore the shop, the harbour and the school on a Japanese island after a summer shower.",
+    "summary": "Explore Minato after a summer shower and meet Thuan and Maggie.",
     "url": "/after-the-rain/",
     "action": "Play After the Rain",
     "titleUrl": "/animation-studio/after-the-rain/",
@@ -278,7 +236,7 @@ CONFIG.projectExplorer = [
     "features": [
       "Talk with Thuan and Maggie",
       "Watch the rain move in over the quay",
-      "Visit the marine electrical school"
+      "Take a delivery from the shop to Maggie"
     ],
     "preview": "world"
   },
@@ -319,90 +277,5 @@ CONFIG.projectExplorer = [
       "Die-cut stickers of Thuan and Fuji, and a film camera’s date stamp"
     ],
     "preview": "camera"
-  },
-  {
-    "id": "maintenance",
-    "category": "tools",
-    "title": "Maintenance Desk",
-    "eyebrow": "FROM THE ENGINEER’S WORKBENCH",
-    "summary": "Turn equipment care into a clear programme: scheduled tasks, inspection checklists and follow-up for everything aboard the M/V Chisum, with her drawings and instructions. StepWise, for planning test points, is one of its tools.",
-    "url": "/maintenance-demo/",
-    "action": "Open Maintenance Desk",
-    "secondaryUrl": "/stepbuddy/",
-    "secondaryAction": "Open StepWise",
-    "format": "Maintenance programme",
-    "language": "English",
-    "status": "Browser app",
-    "firstTry": "Open the register, choose a department (deck, engine or galley), open an item and perform one of its jobs. What you record stays in your browser. For test points, open StepWise.",
-    "features": [
-      "Calendar and operating-hour maintenance schedules",
-      "Risk assessments, checklists and corrective actions",
-      "StepWise, for turning a measurement range into test points"
-    ],
-    "preview": "maintenance"
-  },
-  {
-    "id": "course",
-    "category": "learn",
-    "title": "Sjöskolan · Electrical engineering",
-    "eyebrow": "LEARNING THROUGH DOING",
-    "summary": "A practical course space for electrical work on board. Explore the lessons, practise measurements and work through guided exercises.",
-    "url": "/sjoskolan/",
-    "action": "Browse the course",
-    "format": "Course & simulators",
-    "language": "Swedish",
-    "status": "Learning resource",
-    "firstTry": "Open the multimeter simulator and work through a measurement exercise. Course material and instructions are in Swedish.",
-    "features": [
-      "Lessons connecting electrical theory to marine examples",
-      "Interactive simulators and measurement exercises",
-      "Guided laboratory material and formula support"
-    ],
-    "preview": "course",
-    "secondaryUrl": "/sjoskolan/multimetersimulator/",
-    "secondaryAction": "Try the multimeter"
-  },
-  {
-    "id": "fault",
-    "category": "learn",
-    "title": "Elektrisk felsökning",
-    "eyebrow": "FROM SYMPTOM TO PROVEN REPAIR",
-    "summary": "How to find an electrical fault on board, in two illustrated lessons. The same six steps every time, with circuit drawings that move and a checklist to keep.",
-    "url": "/felsokning/",
-    "action": "Open the presentation",
-    "format": "Presentation & checklist",
-    "language": "Swedish",
-    "status": "Learning resource",
-    "firstTry": "Open Monday’s lesson, then use the blue button or the right arrow key for each step. The answer is always one click away.",
-    "features": [
-      "See a motor starter work, then what eight common faults do to it",
-      "Choose one of twelve faults and measure your way to the cause",
-      "Follow an earth fault on an insulated ship’s network"
-    ],
-    "preview": "fault",
-    "secondaryUrl": "/felsokning/Checklista.pdf",
-    "secondaryAction": "Open the checklist"
-  },
-  {
-    "id": "book",
-    "category": "learn",
-    "title": "Elteknik och ellära",
-    "eyebrow": "THE BOOK BEHIND THE PRACTICE",
-    "summary": "Electrical engineering for marine and industrial work, in a Swedish textbook that is still being written.",
-    "url": "/elteknik/",
-    "action": "Read about the book",
-    "format": "Textbook in progress",
-    "language": "Swedish",
-    "status": "In progress",
-    "firstTry": "Read the free sample chapter. It is a preview of the book in progress, not a finished edition.",
-    "features": [
-      "A working plan from direct current through fault-finding",
-      "A free sample of chapter 1, with examples and exercises",
-      "Still being written, and not for sale"
-    ],
-    "preview": "book",
-    "secondaryUrl": "/elteknik/files/provkapitel.pdf",
-    "secondaryAction": "Read the free sample"
   }
 ];
-
