@@ -2,7 +2,7 @@ name: Office homepage design review
 on:
   push:
     branches: [development, main]
-    paths: ['index.html', 'animation-studio/**', 'blog/index.html', 'hotels/index.html', 'styles.css', 'css/**', 'assets/js/blog-*.js', 'sitemap.xml', 'assets/js/office-calendar.js', 'assets/js/office-appearance.js', 'shared.js', 'config.js', 'tools/office-home/**', '.github/workflows/office-home.yml']
+    paths: ['index.html', 'animation-studio/**', 'blog/index.html', 'hotels/index.html', 'styles.css', 'css/**', 'assets/js/blog-*.js', 'assets/js/project-explorer.js', 'sitemap.xml', 'assets/js/office-calendar.js', 'assets/js/office-appearance.js', 'shared.js', 'config.js', 'tools/office-home/**', '.github/workflows/office-home.yml']
 permissions:
   contents: read
 jobs:
@@ -26,6 +26,7 @@ jobs:
       - name: Syntax
         run: |
           node --check config.js
+          node --check assets/js/project-explorer.js
           python3 tools/office-home/build-css.py --check
       - name: Browser tools
         run: |
