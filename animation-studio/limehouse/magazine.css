@@ -122,3 +122,85 @@
   .screenings li { display:flex; flex-wrap:wrap; gap:10px 24px; }
   .screenings li div { flex-basis:100%; }
 }
+
+/* The set directory follows the street’s west-to-east axis. */
+.feature .tour-link {
+  display:inline-flex;
+  align-items:center;
+  gap:.6em;
+  min-height:44px;
+  margin-top:12px;
+  color:var(--red);
+  font:650 .96rem/1.35 system-ui,sans-serif;
+  text-underline-offset:.25em;
+}
+.tour-link span { font-size:1.35em; }
+.feature :is(.plan,.spread,.paired,.recorded)[id] { scroll-margin-top:calc(var(--family-header) + 22px); }
+.feature section[id] { scroll-margin-top:calc(var(--family-header) + 12px); }
+.feature .reverse { grid-template-columns:1fr 1.4fr; }
+.spread p + p { margin-top:.8em; }
+.feature .plan { border-block:1px solid var(--print); margin-top:clamp(28px,4vw,48px); padding:22px 0; }
+.plan-title { display:flex; flex-wrap:wrap; gap:5px 20px; align-items:baseline; justify-content:space-between; }
+.plan-title strong { font:700 clamp(1.45rem,2.4vw,1.9rem)/1.2 var(--serif); letter-spacing:-.03em; }
+.plan-title span { font:500 .9rem/1.5 system-ui,sans-serif; color:#655447; }
+.plan-grid {
+  display:grid;
+  grid-template-columns:repeat(24,minmax(0,1fr));
+  grid-template-rows:50px 50px 46px 50px;
+  gap:6px 0;
+  margin-top:18px;
+  isolation:isolate;
+}
+.plan-grid::before {
+  content:'';
+  grid-row:1;
+  grid-column:1/-1;
+  align-self:center;
+  height:8px;
+  border-block:1px solid #6c837f;
+  background:linear-gradient(transparent 46%,#6c837f 46% 54%,transparent 54%);
+  z-index:-1;
+}
+.plan-grid::after {
+  content:'';
+  grid-column:12;
+  grid-row:2;
+  justify-self:center;
+  border-left:2px dashed var(--red);
+}
+.plan-grid a {
+  justify-content:center;
+  text-align:center;
+  padding:2px 6px;
+  color:var(--red);
+  border:1px solid #b59783;
+  background:var(--paper);
+  font:700 clamp(.98rem,1.5vw,1.24rem)/1.1 var(--serif);
+  text-decoration:none;
+}
+.plan-grid a:is(:hover,:focus-visible) { color:var(--paper); background:var(--red); }
+.plan-wharf { grid-row:1; grid-column:9/15; }
+.plan-pub { grid-row:2; grid-column:13/17; }
+.plan-coffee { grid-row:2; grid-column:17/20; margin-left:6px; }
+.plan-hall { grid-row:4; grid-column:2/7; }
+.plan-concert { grid-row:4; grid-column:10/14; }
+.plan-dock { grid-row:4; grid-column:21/25; }
+.plan-road {
+  grid-column:1/-1;
+  grid-row:3;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-block:1px solid var(--line);
+  padding-inline:10px;
+  font:600 .85rem/1.25 system-ui,sans-serif;
+}
+.plan-road em { font:italic 1.2rem/1 var(--serif); letter-spacing:.03em; }
+@media (max-width:740px) {
+  .feature .reverse { grid-template-columns:1fr; }
+  .plan-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:none; gap:7px; }
+  .plan-grid a { grid-area:auto; min-height:54px; margin:0; }
+  .plan-grid::before,.plan-grid::after,.plan-road { display:none; }
+  .cover-links { gap:3px 20px; }
+  .feature .tour-link { margin-top:4px; font-size:.9rem; }
+}
