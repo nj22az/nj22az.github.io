@@ -1,5 +1,9 @@
 # Website handover · 1 January 2027
 
+## Polly, off duty · 1 January 2027
+
+[Read the Limehouse magazine handover](docs/HANDOVER-AFTER-THE-RAIN-2027-01-01.md#polly-off-duty). The owner confirmed the release of The Hound and Hen and supplied the YouTube link. The new article, voice excerpts and three-film screening room are in the local review build.
+
 ## One island game and the making of Limehouse · 1 January 2027
 
 [Read the audit, asset decisions, exact revisions, checks and release order](docs/HANDOVER-AFTER-THE-RAIN-2027-01-01.md). Local review candidate only. After the Rain is the sole island game in this revision. The Studio now presents the Limehouse films, and the previous island addresses have redirects in the coordinated Pages builds. This supersedes the older Studio and Harbour Island navigation notes below. Publication awaits owner approval.

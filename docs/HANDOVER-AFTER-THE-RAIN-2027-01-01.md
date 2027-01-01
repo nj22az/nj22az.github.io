@@ -4,13 +4,23 @@
 
 A visitor can now [play After the Rain](/after-the-rain/), [hear the cast and find the shop](/animation-studio/after-the-rain/) or [go behind the Limehouse films](/animation-studio/limehouse/). These links describe the combined preview. All four revisions are local. Nothing has been pushed, merged, published or removed from GitHub Releases.
 
+## Polly, off duty
+
+Nils confirmed [The Hound and Hen](https://youtu.be/f1OJ4aRVqks?is=KeTwnsbxSzfcMPdm) is out and supplied this link. The [cover and screening room](../animation-studio/limehouse/index.html) both use it. The screening room also links to the [studio channel](https://youtube.com/@johanssonanimationstudios) and the first two films. The Studio card, site search and two journal links now introduce the three-film feature. Preserve these links when editing the earlier posts.
+
+The Q&A is an imagined conversation with Polly. Two new AI voice clips read her answers about Maggie at the bar and timing the cancan. Both have printed transcripts and work as direct MP3 links with scripting off. There is no film soundtrack in these clips.
+
+The presenter portrait in the white studio T-shirt came from the studio’s Polly presenter render. The bar, passage and Sue images are development frames 6236, 0744 and 0030 from The Hound and Hen. The costume study and Thames lighting render also came from the studio’s Drive. The reaction and curtain call tests and the cancan rehearsal came from the Animation project’s B7 review of The Fog Never Gave Him Back. The gallery labels the rehearsal as an earlier cut. The site includes web copies only.
+
+The content revision in the table follows the initial site build `cef2677682187a8d8069d9034c6a5d2d77424b57` and audit `30ba3d088d7aa7d660eed738177c9d47b66bd841`. The magazine passed six Chromium viewport checks including 320px, portrait and landscape. Both excerpts started, stopped and switched without overlap. The seven images loaded, gallery captions advanced with the keyboard and Escape closed the viewer. The homepage, Studio, guide, props and old paths passed again. The tests compared both third-film links with the address supplied by Nils. YouTube playback could not be checked from the workspace.
+
 ## What was confusing
 
 | Finding | Change in this review |
 | --- | --- |
 | The Studio offered three ways into Minato with different names, casts and download paths. A visitor could miss the current game. | Give After the Rain the only island Play button. The guide explains the characters, first errand, keyboard and touch controls. Search metadata and the sitemap point to the current pages. |
 | The homepage showed a harbour from the earlier project beside work in engineering and teaching. It was hard to tell which experience the picture advertised. | Label the harbour as a studio model. Name the game, films and interactive ferry in the Studio introduction. Keep the engineering and teaching sections intact. |
-| The Limehouse Street link launched a 3D adventure. The two accounts of making the films lived in separate journal posts. | Give both films a shared production page, set photographs, four objects to inspect and links to the original screenings in order. Both journal posts lead back. |
+| The Limehouse Street link launched a 3D adventure. The two accounts of making the films lived in separate journal posts. | Give all three films a shared production page, set photographs, four objects to inspect and links to the screenings in order. Both journal posts lead back. |
 | Camera and character tools still promoted a retiring game. Removing their shared assets would break working features. | Keep Pocket Camera and Johansson Studio. Clarify local saves, replace the old promotional graphics and send visitors to the island guide. |
 
 ## Keep, adapt or retire
@@ -30,7 +40,7 @@ A visitor can now [play After the Rain](/after-the-rain/), [hear the cast and fi
 1. Open the island guide. Select **Hear Thuan**, then **Hear Maggie**. The first stops when the second starts.
 2. Start the game, choose **1 Shop** and approach Thuan. Use **E** or tap the talk prompt. Try both answers, then take the buns. Voice can be silenced while the text stays visible. The preference persists.
 3. Choose **4 Quay**, walk towards Maggie near the vending machines and give her the parcel. Try rain to see her move towards the shelter. The errand has no timer and starts over on reload.
-4. Open Limehouse and turn the lantern with a drag or the arrow keys. Close it with Escape and follow either film link. The making-of text is based on [the first film post](../blog/jack-the-ripper-film/index.html) and [the sequel post](../blog/the-fog-never-gave-him-back/index.html).
+4. Open Limehouse and turn the lantern with a drag or the arrow keys. Close it with Escape, play Polly’s answers and try the three film links. The making-of text is based on [the first film post](../blog/jack-the-ripper-film/index.html) and [the sequel post](../blog/the-fog-never-gave-him-back/index.html).
 
 ## Routing and preservation
 
@@ -45,7 +55,7 @@ Each local `development` branch began at the listed `main`. The Office content c
 
 | Repository | Main at checkout | Tested local content |
 | --- | --- | --- |
-| nj22az.github.io | `6a7442f6dafc55282045da2e29dbb6c3b3d6970f` | `cef2677682187a8d8069d9034c6a5d2d77424b57` |
+| nj22az.github.io | `6a7442f6dafc55282045da2e29dbb6c3b3d6970f` | `71307294e9261506d8ae64f31a00c90bbae58d05` |
 | after-the-rain | `250345c0bf371668e3a92d71b70f3e65099d038b` | `374077a481c251b7d291d0270b8a753597613d9b` |
 | johansson-town | `9fdf8304dbaf4f5d9dd036c176c99152ee6bbde6` | `52a30c5ed67a56d06062a5fcaddda04dab06b1dc` |
 | johansson-world | `c8cf856341511e68b5a3db749a5a840ef8617e9a` | `8e6c0e1bbb90ade442c76012f06674ea2ba35a6e` |
@@ -62,4 +72,4 @@ The previous Office design and World Pages checks were green at inspection. The 
 
 ## Before going live
 
-Review the two voices, try touch and audio on physical iOS Safari and check the external film players. Device tests, third-party video playback and an upgrade from an installed legacy app remain unverified. Keep the R11b approval record separate. After Nils approves this revision, coordinate After the Rain and the Office first, verify the live guide and MP3s, then deploy the two retirement workflows. Recheck old paths, credits, camera offline use and avatar links. Preserve the existing release archives.
+Review Thuan, Maggie and Polly’s voices, try touch and audio on physical iOS Safari and check the external film players. Device tests, third-party video playback and an upgrade from an installed legacy app remain unverified. Keep the R11b approval record separate. After Nils approves this revision, coordinate After the Rain and the Office first, verify the live guide and MP3s, then deploy the two retirement workflows. Recheck old paths, credits, camera offline use and avatar links. Preserve the existing release archives.
