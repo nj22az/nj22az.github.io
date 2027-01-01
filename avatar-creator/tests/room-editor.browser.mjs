@@ -17,7 +17,7 @@ try{
  for(const [width,height] of [[1280,900],[1024,1366],[390,844]]){
   const context=await browser.newContext({viewport:{width,height},acceptDownloads:true}),page=await context.newPage();page.setDefaultTimeout(120000);page.on('pageerror',e=>errors.push(e.message));
   const open=async p=>{await p.goto(server.url+'avatar-creator/');await p.getByRole('button',{name:'Edit room',exact:true}).click();await p.locator('.room-workspace').waitFor();};
-  await open(page);const w=page.locator('.room-workspace');await w.getByRole('button',{name:'World furniture starter',exact:true}).click();
+  await open(page);const w=page.locator('.room-workspace');await w.getByRole('button',{name:'Island furniture starter',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('.room-workspace [data-objects]').children.length===4);
   await page.waitForFunction(()=>document.querySelector('.room-workspace [data-status]').textContent.startsWith('Saved on this device'));
   // Reuse the exact embedded asset, preserving its shared identity, then undo the instance.

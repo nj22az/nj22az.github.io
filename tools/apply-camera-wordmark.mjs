@@ -1,4 +1,4 @@
-// Sets Johansson World's wordmark and the camera's Japanese stamp into camera/index.html, between its wordmark markers,
+// Sets the After the Rain wordmark and the camera's Japanese stamp into camera/index.html, between its wordmark markers,
 // from the outlines tools/draw-camera-wordmark.py wrote (camera/brand/wordmark.json).
 //   node tools/apply-camera-wordmark.mjs          write the block
 //   node tools/apply-camera-wordmark.mjs --check  fail when the page's block is not the outlines' (CI, the brand suite)
@@ -9,7 +9,7 @@ const START='<!-- wordmark:start (tools/apply-camera-wordmark.mjs writes this bl
 export async function wordmarkBlock(){
  const {wordmark:w,kana:k}=JSON.parse(await readFile(root+'camera/brand/wordmark.json','utf8'));
  return `${START}\n`
-  +`      <svg class="world-mark" viewBox="${w.viewBox}" role="img" aria-label="Johansson World"><path class="wm-main" d="${w.main}"/><path class="wm-town" d="${w.town}"/></svg>\n`
+  +`      <svg class="world-mark" viewBox="${w.viewBox}" role="img" aria-label="After the Rain"><path class="wm-main" d="${w.main}"/><path class="wm-town" d="${w.town}"/></svg>\n`
   +`      <span class="world-stamp" role="img" aria-label="ポケットカメラ" lang="ja"><svg viewBox="${k.viewBox}" aria-hidden="true"><path d="${k.d}"/></svg></span>\n`
   +`      ${END}`;
 }

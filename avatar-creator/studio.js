@@ -5,12 +5,12 @@ import {openCreator} from '../johansson-town/src/avatars/creator.js?v=20261024-v
 import {ORIGINAL_THUAN_RECIPE,recipeFor,RESIDENT_NAMES} from '../johansson-town/src/avatars/cast.js';
 import {STUDIO_CHARACTERS} from '../johansson-town/src/studio/characters-data.js';
 import {normalizeRecipe,decodeRecipe} from '../johansson-town/src/avatars/recipe.js';
-import {createSceneWorkspace} from './scene.js?v=20261027-free-camera';
-import {createWorldPanel} from './world-panel.js?v=20261011-1';
-import {createHomeWorkspace} from './home.js?v=20261011-1';
-import {createModelWorkspace} from './model.js?v=20261020-workshop';
-import {createWorldLibrary} from './world-library.js?v=20261020-2';
-import {createRoomWorkspace} from './room-editor.js?v=20261020-integrated';
+import {createSceneWorkspace} from './scene.js?v=island-1';
+import {createWorldPanel} from './world-panel.js?v=island-1';
+import {createHomeWorkspace} from './home.js?v=island-1';
+import {createModelWorkspace} from './model.js?v=island-1';
+import {createWorldLibrary} from './world-library.js?v=island-1';
+import {createRoomWorkspace} from './room-editor.js?v=island-1';
 import {loadHatModels} from '../johansson-town/src/catalog/hat-models.js';
 import {loadPixarBodies} from '../johansson-town/src/avatars/pixar.js';
 
@@ -21,8 +21,8 @@ await loadHatModels();
 // ?pixar=0 shows the cartoon). Her model is in hand before anyone is drawn.
 await loadPixarBodies();
 
-// Studio's own working copy of the character. What goes into Johansson World is sent with "Use in Johansson World",
-// which writes World's own keys (../johansson-town/src/studio-handoff.js): all customisation is Studio's.
+// Studio's own working copy of the character. Island cast uses separate keys for each look
+// so older saved designs remain available (../johansson-town/src/studio-handoff.js).
 const SAVE_KEY='nj-avatar-studio-v1';
 // The maker's two starting points (its Start step): Johansson as World draws him, and the original Thuận design.
 const templates=[['Johansson',recipeFor('Johansson')],['Thuận · original',ORIGINAL_THUAN_RECIPE]];
@@ -42,7 +42,7 @@ function save(recipe){
 
 let currentRecipe=shared||restored||recipeFor('Johansson'),editor=null,workspace=null,home=null,model=null,rooms=null,worldLibrary=null,switching=false,editingId=null;
 const modes=document.createElement('nav');modes.className='studio-modes';modes.setAttribute('aria-label','Johansson Studio modes');
-for(const [id,label] of [['character','Edit character'],['home','Decorate home'],['scene','Free camera'],['comic','Make comic'],['model','Make model'],['rooms','Edit room'],['library','World library']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.mode=id;b.onclick=()=>switchMode(id);modes.append(b);}
+for(const [id,label] of [['character','Edit character'],['home','Decorate home'],['scene','Free camera'],['comic','Make comic'],['model','Make model'],['rooms','Edit room'],['library','Studio library']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.mode=id;b.onclick=()=>switchMode(id);modes.append(b);}
 document.body.prepend(modes);
 function switchMode(mode,{focus=true,render=true}={}){
  if(mode!=='rooms')rooms?.hide();
@@ -72,7 +72,7 @@ const toolbar=document.createElement('div');toolbar.className='studio-tools';too
 const label=document.createElement('label');label.textContent='Template';
 const select=document.createElement('select');select.setAttribute('aria-label','Starting template');
 const group=(label,list,from)=>{const g=document.createElement('optgroup');g.label=label;g.append(...list.map(([name],i)=>new Option(name,String(from+i))));return g;};
-select.append(new Option('Choose…',''),...designs.map(([name],i)=>new Option(name,String(i))),group('Residents of Johansson World',residents,designs.length),...studioOnly.length?[group('Studio characters',studioOnly,designs.length+residents.length)]:[]);
+select.append(new Option('Choose…',''),...designs.map(([name],i)=>new Option(name,String(i))),group('Island cast',residents,designs.length),...studioOnly.length?[group('Studio characters',studioOnly,designs.length+residents.length)]:[]);
 select.onchange=()=>{if(select.value==='')return;creator.setRecipe(choices[Number(select.value)][1]);status.textContent='Template loaded. Edit it, then save your character.';select.value='';};label.append(select);toolbar.append(label);
 const files=document.createElement('details');files.className='studio-files';
 const fileLabel=document.createElement('summary');fileLabel.textContent='Files';files.append(fileLabel);

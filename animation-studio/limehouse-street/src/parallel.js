@@ -91,7 +91,7 @@ export const CHRONICLE = [
     name: 'Lizzie',
     role: 'Cabaret Singer · Limehouse Street',
     dot: '#e8c474',
-    echo: 'Parallel echo · Ruta (After the Rain & Johansson World)',
+    echo: 'Parallel echo · Maggie (After the Rain)',
     quote: '“Keep close to the gaslamps tonight — the river fog rolls straight up Narrow Street before the nine o’clock bell.”',
     bio: 'Standing outside The Hound & Hen in her 1888 boned corset and velvet ribbons, Lizzie knows every regular, barge captain, and piano cue along Narrow Street.',
     teleport: [4.8, -2.1, 0.35],
@@ -121,9 +121,9 @@ export const CHRONICLE = [
     name: "Rosie's Laundry",
     role: 'Steam Laundry & Mangle · North Row',
     dot: '#7ec4cf',
-    echo: 'Parallel echo · R-Wash (After the Rain) & Rosie’s (Johansson World)',
+    echo: 'Parallel echo · R-WASH (After the Rain)',
     quote: '“Steam rises from the copper boiler while fresh linen sways above the wet cobbles.”',
-    bio: 'The quiet anchor linking all three Johansson worlds: an 1888 Victorian steam laundry carrying a brass Johansson equipment plate on its brick wall.',
+    bio: 'A Victorian steam laundry carrying a brass Johansson equipment plate on its brick wall.',
     teleport: [-15.2, -8.4, Math.PI],
   },
   {
@@ -131,7 +131,7 @@ export const CHRONICLE = [
     name: 'The Hound & Hen',
     role: 'Saloon Bar & Hearth · Hero Block',
     dot: '#e8a848',
-    echo: 'Parallel echo · Evening Izakaya (Johansson World)',
+    echo: 'Parallel echo · An evening by the harbour',
     quote: '“Dark Porter 2d, Steak Pie & Mash 4d, and a coal fire that dries the Thames mist off your coat.”',
     bio: 'Modelled after old riverside London taverns with black-and-gold fascia, Georgian mullion windows, hanging oil-painted sign, and a glowing interior hearth.',
     teleport: [1.55, -7.25, Math.PI / 2],
@@ -501,7 +501,7 @@ export function createParallelUniverse({ onToast, onTeleport, onInspect3D }) {
     wrap.className = 'journal-section';
     const intro = document.createElement('p');
     intro.className = 'sheet-copy';
-    intro.textContent = 'Limehouse Street (1888) shares a parallel-universe thread with After the Rain and Johansson World — familiar faces, laundries, and harbour corners reimagined under Victorian gaslight.';
+    intro.textContent = 'Look for echoes of After the Rain in the faces, laundries and harbour corners of Limehouse in 1888.';
     wrap.appendChild(intro);
 
     const list = document.createElement('div');

@@ -1,7 +1,9 @@
 # Pocket Camera
 
-`/camera/`: a camera and photo editor for **every Look in Johansson World**, alone or mixed, with the residents'
-**die-cut stickers**. Asked for by the owner on 29 October 2026: "a fun mini app for the office of Johansson website,
+Pocket Camera at `/camera/` brings the island’s filters and character stickers to photos on your device.
+From Settings, **Island guide** takes you to the [After the Rain island guide](https://nj22az.github.io/animation-studio/after-the-rain/).
+
+Asked for by the owner on 29 October 2026: "a fun mini app for the office of Johansson website,
 photo editing app and a live camera app … use all the shaders from Johansson world on my photos maybe even a
 combination. Make it feel like a polished camera app playful like Gameboy camera, … I don't want to have a Gameboy on
 screen: use Apple design", then "Bring the die cut stickers to the camera app", "Audit yourself what's wrong pls fix it,
@@ -24,8 +26,7 @@ when saving ? I want memory with our own photos or with the stickers".
   `tools/draw-camera-cute-frames.py` into `frames/cute.json`: **Print**, **Panel**, **Film**, **Scallop**, **Hearts**,
   **Starry**, **Tape**, **Clouds**, **Stamp**, **Confetti**, **Peekaboo** (a cat over the edge), **Telly**, **Harbour**,
   **Blossom**, **Festival** and **Ticket**. Film keeps its edge print (MINATO 400 and the frame number on one edge,
-  the stock's maker JOHANSSON WORLD on the other, since the brand round of 9 November 2026): the one lettering on a
-  frame. A frame is a description in hundredths of the photo's shorter side (border
+  AFTER THE RAIN on the other). A frame is a description in hundredths of the photo's shorter side (border
   widths, a window's corners, shapes repeated along the sides, shapes set against a corner) that `frames.js` draws at
   the photo's own size, the same on a thumbnail and on sixteen megapixels, in the viewfinder and in the save alike.
   The date stays in the picture's own corner; stickers and balloons may cross the border. In the camera, **Frame** in
@@ -490,7 +491,7 @@ The owner (2 November 2026): "I also want fun effects like Manga eyes, evil eyeb
 eyebrows from the avatar creator". Adjust → **Face stickers** (`face-stamps.js`), on the same face guide as Makeup
 (the face found by the face pack as the photo opens; Not quite right? shows the handles):
 
-- **Brows**: the avatar creator's twelve brow styles, drawn by World's own face painter (`drawBrow` in
+- **Brows**: the avatar creator’s thirteen brow styles, including Strong, drawn by the shared face painter (`drawBrow` in
   `johansson-town/src/avatars/face.js`, imported, never copied, so a brow redrawn in the Studio is redrawn here), with
   **Mood** from Worried through Calm and Cross to **Evil** (face.js's own moods: angry 1.4, scheme 1.7, raging 1.9),
   Size, Height and five inks (Ink, Brown, Ginger, Blonde, Witch). A photographed brow is about twice a resident's length,
@@ -585,7 +586,16 @@ things went back into Johansson World: the bat and the sweets as Johansson Studi
 `johansson-town/assets/catalog/<id>/source/build-*.py`, checked, exported and published by Studio), hung on Sakura's
 lantern string and heaped on its crates; the cat ears as a Halloween costume (`storyProps(avatar).give('catEars')`).
 
-## Johansson World's brand on the camera — 9 November 2026
+## After the Rain on Pocket Camera
+
+The welcome screen spells AFTER THE above RAIN, drawn with the existing LINE Seed JP typeface.
+Run `tools/draw-camera-wordmark.py` with the unpacked fontsource package, then
+`node tools/apply-camera-wordmark.mjs` to update the page. Settings, Game Room, the Film frame and
+shared scores carry the same name. The camera still imports its filters and face drawings from the
+Town repository. Rebuild the offline bundle with `node tools/build-camera-offline.mjs` when either
+the app or those dependencies change.
+
+### Original branding and design history from November 2026
 
 The owner: "I would like the branding from Johansson World to be more clear and sophisticated." Later the same day, of
 the first cut: "How about the landing page it doesn't look quite right, I mean for the camera app."
@@ -605,11 +615,13 @@ to its green). On the landing page the toy mark sat on a grey slab, the greeter 
 empty navy band. The rule since: **look at the World's drawn screen (and ask the browser which rules win) before
 copying its look.**
 
-What is there now (`camera-brand.css`, the tokens in `camera.css`):
+### Current screen design
+
+The shared styles are in `camera-brand.css` and `camera.css`.
 
 - **The title card** (the welcome). The World's cream card, in both themes, as the World's own panels are cream over
-  its harbour by day and by night. On it, once: the World's wordmark **as outlines** (drawn from LINE Seed JP ExtraBold
-  at the World's own setting by `tools/draw-camera-wordmark.py`, set into the page by
+  its harbour by day and by night. It carries the After the Rain wordmark **as outlines** (drawn from LINE Seed JP
+  ExtraBold by `tools/draw-camera-wordmark.py`, set into the page by
   `tools/apply-camera-wordmark.mjs`; no font decides how it looks), and the camera's Japanese name ポケットカメラ as
   a stamp in the World's stamp form (signs in Japanese, words in English). The greeter dances at the right, in the room
   the wordmark leaves, clear of it whichever resident greets. Under the card, "Pocket Camera" in the World's typeface,
@@ -623,18 +635,17 @@ What is there now (`camera-brand.css`, the tokens in `camera.css`):
   room was two taps behind the album. The room's Back leaves
   by the door one came in through and says so: "Camera" from the title screen, "Album" from the album (`enterGames`
   in `app.js`).
-- **One lockup, everywhere else the app names itself.** A tracked eyebrow JOHANSSON WORLD in the World's green (a soft
+- **One lockup, everywhere else the app names itself.** A tracked eyebrow AFTER THE RAIN in the World's green (a soft
   one, `#7fcaa5`, on dark; a deep one, `#0e5f43`, for small type on light) over "Pocket Camera": the running camera's
-  bar, the settings foot ("Johansson World · Minato Machi", the version, "Visit the World ›" to `/johansson-town/`),
+  bar, the settings foot ("After the Rain · Minato Machi", the version, "Island guide ›" to `/animation-studio/after-the-rain/`),
   the Game Room's kicker (the bar there says "Minato Machi", the room "Game Room"), the share card
-  (`social-share.js`: the World's ink header, its green rules, its cream, the text signed "Pocket Camera · Johansson
-  World").
+  (`social-share.js`: the World's ink header, its green rules, its cream, the text signed "Pocket Camera · After the Rain").
 - **The typeface.** The brand's words are set in LINE Seed JP, the camera's own files (`fonts/line-seed-jp-latin-700`
   and `-800.woff2`, Basic Latin and a few marks, 7 KB each, SIL OFL 1.1 in `fonts/OFL-LINESeedJP.txt`), so the camera
   still loads nothing from another host and works offline.
 - **The bars** are the page's own dark again (`--bar:#0d0e10`, the browser's theme colour with it), as before the
   first cut's navy.
-- **On what leaves the app.** The Film frame's far edge prints JOHANSSON WORLD beside the stock's MINATO 400
+- **On what leaves the app.** The Film frame's far edge prints AFTER THE RAIN beside the stock's MINATO 400
   (`frames.js`); the instant print stays plain.
 - **The highlight is the World's green** (the owner, 10 November 2026: "Proceed according to your recommendation").
   What is chosen (a tab, a tile, a setting that is on, a slider's travel) and the one main button of a screen were the
@@ -816,7 +827,7 @@ node camera/tests/makeup.test.mjs              # the makeup recipe, a face from 
 node camera/tests/face-pack.browser.mjs        # the face found as the photo opens, the handles, the recipe, no face
 node camera/tests/auto.browser.mjs             # Auto's levels, on by default, off exact, Adjusted, the setting
 node camera/tests/theme.browser.mjs            # Appearance: Auto follows the device, Light and Dark pinned and remembered, no flash, 4.5:1 in both, the games' paper and black
-node camera/tests/brand.browser.mjs            # Johansson World's brand: page, manifest and status bar; the title card's wordmark (the World's outlines, ink and green on cream) once, the greeter clear of it; the lockup drawn by LINE Seed JP; the title screen's two doors (the album, the Game Room) and the room's Back by the door one came in through; the settings foot, the Game Room's kicker at 4.5:1 in both themes; the highlight in the World's green (tokens, contrasts, Hit, Play, the chosen deck and pairs); the Film edge print; the share card; the icon's ink and green
+node camera/tests/brand.browser.mjs            # After the Rain branding, page, manifest and status bar; the title card's wordmark (the World's outlines, ink and green on cream) once, the greeter clear of it; the lockup drawn by LINE Seed JP; the title screen's two doors (the album, the Game Room) and the room's Back by the door one came in through; the settings foot, the Game Room's kicker at 4.5:1 in both themes; the highlight in the World's green (tokens, contrasts, Hit, Play, the chosen deck and pairs); the Film edge print; the share card; the icon's ink and green
 node camera/tests/wordmark.test.mjs            # the page's wordmark block is the drawn outlines; the brand type's files and licence; nothing of the first cut left
 node camera/tests/defaults.browser.mjs         # no Look by default, the old default migrated, a chosen Look kept; the lip colour row
 node camera/tests/background.test.mjs          # Remove background's plain flood and person mask on synthetic pictures

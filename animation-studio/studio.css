@@ -82,7 +82,11 @@
 .studio-feature .studio-project-copy { justify-content: center; }
 .studio-feature h3 { font-size: clamp(1.85rem, 3.2vw, 2.65rem); }
 .studio-feature .studio-actions { margin-top: 0; }
-.studio-wip { margin-top: var(--studio-card-gap); }
+.studio-model { margin-top: var(--family-section-spacing); }
+.studio-project { scroll-margin-top: calc(var(--family-header) + 1rem); }
+.studio-pair .studio-kind { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; }
+.site-family .studio-pair .studio-project h3 { font: 400 clamp(2.2rem,4vw,3.8rem)/1.07 Georgia, serif; }
+.studio-pair .studio-project-copy > p { max-width: 53ch; }
 .studio-rights { color: var(--muted, inherit); font-size: 0.8rem; opacity: 0.75; margin: 0; }
 .studio-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--studio-card-gap); margin-top: var(--studio-card-gap); }
 .studio-pair .studio-project { display: grid; grid-template-rows: auto 1fr; }
@@ -159,7 +163,8 @@
 [data-office-mode="dark"] .studio-home-link img { filter: invert(1); }
 .studio-home-link h2 { font-size: clamp(1.2rem, 3vw, 2.1rem); line-height: 1.12; margin: 0 0 0.35rem; }
 .studio-home-link p { margin: 0; color: var(--ink-light); }
-.studio-home-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
+.studio-home-link .studio-home-content > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
+.studio-home-link p a { color: var(--ink); text-underline-offset: .2em; }
 .studio-home-link a span { margin-left: 0.45em; }
 
 @media (max-width: 690px) {
@@ -167,7 +172,7 @@
   .studio-porthole { width: clamp(84px, 25vw, 130px); }
   .studio-feature, .studio-pair { grid-template-columns: minmax(0, 1fr); }
   .studio-home-link .studio-home-content { grid-template-columns: auto minmax(0, 1fr); }
-  .studio-home-link a { grid-column: 2; }
+  .studio-home-link .studio-home-content > a { grid-column: 2; }
 }
 
 @media (max-width: 480px) {

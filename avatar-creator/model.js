@@ -10,7 +10,7 @@ import {recipeFor} from '../johansson-town/src/avatars/cast.js';
 import {catalogIds,catalogCard} from '../johansson-town/src/catalog/catalog-cards.js';
 import {poseSceneAvatar} from './scene-avatar.js?v=20261011-1';
 import {createReadyFile,bindSaveLink,touchFirst} from './studio-share.mjs';
-import {loadRules,libraryItems,madeItem,readMade,writeMade,checkAsset,stlOf,glbOf,buildMade,latheCard,handOff} from './model-assets.mjs?v=20261014-1';
+import {loadRules,libraryItems,madeItem,readMade,writeMade,checkAsset,stlOf,glbOf,buildMade,latheCard,handOff} from './model-assets.mjs?v=island-1';
 
 /**
  * "Make model": every asset of Johansson World in one library, each opened in World's look to turn round with a finger,
@@ -25,13 +25,13 @@ import {loadRules,libraryItems,madeItem,readMade,writeMade,checkAsset,stlOf,glbO
  */
 const RESIDENT='Miss Higa',HANG_AT=2.2;
 const KIND_WORDS={prop:'Props',furniture:'Furniture',fixture:'Fixtures',sign:'Signs',plant:'Plants','vehicle-part':'Vehicles and their parts','building-part':'Building parts'};
-const SOURCE_WORDS={catalogue:'Catalogue',registry:'World code',made:'Made in Studio'};
+const SOURCE_WORDS={catalogue:'Catalogue',registry:'Island code',made:'Made in Studio'};
 const cm=v=>Math.round(v*1000)/10,fmt=n=>n.toLocaleString('en-GB');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 export function createModelWorkspace(){
  const root=document.createElement('main');root.className='scene-workspace model-workspace';root.hidden=true;
- root.innerHTML=`<div class="scene-heading"><div><h1>Make model</h1><p>Every asset of Johansson World: open one to turn it round in World’s look, check it, and save it for World, for a 3D printer or as a picture.</p></div>
+ root.innerHTML=`<div class="scene-heading"><div><h1>Make model</h1><p>Turn an island prop around, check its dimensions and save it as a 3D model, a printable file or a picture.</p></div>
  <button type="button" class="scene-primary" data-action="lathe">New from a shape: Lathe</button></div>
  <section class="model-library" data-view="library" aria-label="Asset library">
   <div class="model-search"><label>Search the library<input type="search" data-search placeholder="Name, kind or tag" autocomplete="off"></label>
@@ -53,13 +53,13 @@ export function createModelWorkspace(){
    <h2>Save</h2>
    <p class="scene-save-note" data-save-note></p>
    <div class="model-exports">
-    <a class="scene-save scene-primary" data-save="glb">3D model for World (.glb)</a>
+    <a class="scene-save scene-primary" data-save="glb">3D model (.glb)</a>
     <a class="scene-save" data-save="stl">For 3D printing (.stl)</a>
     <a class="scene-save" data-save="png">Transparent picture (.png)</a>
     <a class="scene-save" data-save="card">Asset card (.json)</a>
    </div>
    <p class="model-print" data-print></p>
-   <div data-draft hidden><h2>World’s draft</h2><p data-draft-note></p><div class="scene-save-row"><a class="scene-save" data-save="package">Send to World’s draft</a></div></div>
+   <div data-draft hidden><h2>Model draft</h2><p data-draft-note></p><div class="scene-save-row"><a class="scene-save" data-save="package">Export draft</a></div></div>
    <p class="scene-export-status" role="status" aria-live="polite" data-status></p>
   </aside>
  </div>`;
@@ -144,7 +144,7 @@ export function createModelWorkspace(){
   resident.root.position.set(box.min.x-.42,0,0);resident.root.updateMatrixWorld(true);
  }
  $('[data-action="resident"]').onclick=e=>{showResident=!showResident;e.currentTarget.setAttribute('aria-pressed',String(showResident));standResident();orbit.zoom=1;request();
-  $('[data-hint]').textContent=showResident?`Beside ${RESIDENT}, as tall as World draws her${model?.userData.anchors?.hang?`; hung with its top ${HANG_AT} m up, as under Sakura’s awning`:''}.`:'Drag to turn it, pinch to come closer, double-tap to start again.';};
+  $('[data-hint]').textContent=showResident?`Beside ${RESIDENT}, at her usual scale${model?.userData.anchors?.hang?`; hung with its top ${HANG_AT} m up, as under Sakura’s awning`:''}.`:'Drag to turn it, pinch to come closer, double-tap to start again.';};
  $('[data-action="reset-view"]').onclick=resetView;
 
  // ---- The library: picture tiles grouped by kind, searchable.
@@ -194,7 +194,7 @@ export function createModelWorkspace(){
   if(!lastChecks.every(c=>c.ok))return null;
   const item=currentItem(),out=await resolved(),glb=await glbOf(item,card),hero=await renderHero(await item.build(),{size:1200,stage:stage??=createHeroStage()});
   return new Blob([JSON.stringify(handOff(out,glb,hero))],{type:'application/json'});},
-  words:{download:'Saved to your downloads: give the file to Claude, who keeps it in World’s draft until you say "update World".',shared:'Handed over: give the file to Claude, who keeps it in World’s draft until you say "update World".'}});
+  words:{download:'Model draft downloaded.',shared:'Model draft shared.'}});
  const currentItem=()=>current?.source==='made'||current?.source==='lathe'?{...current,build:async()=>buildMade(params,card)}:current;
  async function resolved(){
   const item=currentItem();if(item.source==='catalogue')return card;
@@ -208,7 +208,7 @@ export function createModelWorkspace(){
   lastChecks=r.checks;
   $('[data-checks]').innerHTML=r.checks.map(c=>`<li data-ok="${c.ok}"><b>${c.ok?'Pass':'Fail'}</b> <span><strong>${esc(c.label)}.</strong> ${esc(c.detail)}</span></li>`).join('');
   const draft=$('[data-draft]');draft.hidden=current.source==='catalogue';
-  $('[data-draft-note]').textContent=r.ok?'Every check passes. Send it, and Claude keeps it in World’s draft; World changes only when you say "update World".':'Every check must pass before it can go to World’s draft.';
+  $('[data-draft-note]').textContent=r.ok?'All checks passed. Export a copy for review.':'Resolve the checks before exporting the draft.';
   for(const f of Object.values(files))f.schedule?.(f===files.package?600:400);
  }
 
@@ -218,7 +218,7 @@ export function createModelWorkspace(){
   root.querySelector('[data-view="library"]').hidden=true;root.querySelector('[data-view="open"]').hidden=false;
   $('[data-checks]').innerHTML='<li>Checking…</li>';$('[data-print]').textContent='';say('');
   card=await item.card();
-  canvas.setAttribute('aria-label',`${card.name}, in World’s look. Drag to turn it.`);
+  canvas.setAttribute('aria-label',`${card.name}. Drag to turn it.`);
   if(item.source==='made'||item.source==='lathe'){openMaker();setModel(buildMade(params,card));}
   else{$('[data-maker]').hidden=true;setModel(await item.build());}
   showAbout();resetView();await runChecks();scheduleFiles();
@@ -230,7 +230,7 @@ export function createModelWorkspace(){
   const p=card.purpose||{};
   about.innerHTML=`<h2>${esc(card.name)}</h2><p class="model-from">${esc(current.from)} · ${esc(card.kind)} · version ${card.version}</p>
   <dl class="model-purpose"><dt>Who it is for</dt><dd>${esc(p.for||'')}</dd><dt>Why</dt><dd>${esc(p.why||'')}</dd><dt>Where</dt><dd>${esc(p.where||'')}</dd></dl>
-  ${current.source==='registry'?'<p class="scene-save-note">World builds this in its own code; the files here are made from that code, so they always match what World shows.</p>':''}`;
+  ${current.source==='registry'?'<p class="scene-save-note">Studio builds the preview and the exported files from the same model.</p>':''}`;
  }
  function backToLibrary(){
   current=null;card=null;++checkToken;for(const f of Object.values(files))f.invalidate();
@@ -276,7 +276,7 @@ export function createModelWorkspace(){
   <label>Name<input type="text" data-field="name" maxlength="60"></label><p class="model-id" data-id></p>
   <label>Who it is for<textarea data-field="for" rows="2" placeholder="The people who use it, by name where you can"></textarea></label>
   <label>Why they want it<textarea data-field="why" rows="2" placeholder="What it does for them"></textarea></label>
-  <label>Where it belongs<textarea data-field="where" rows="2" placeholder="The place in World, and why there"></textarea></label>
+  <label>Where it belongs<textarea data-field="where" rows="2" placeholder="Where it belongs on the island and why"></textarea></label>
   <label>Tags<input type="text" data-field="tags" placeholder="Words to find it by, with commas"></label>
   <label>What the player does<select data-field="action"><option value="look">Look at it</option><option value="use">Use it</option><option value="buy">Buy it</option><option value="none">Nothing (decoration)</option></select></label>
   <div class="scene-save-row"><button type="button" data-action="save-design">Save in this browser</button></div>`;

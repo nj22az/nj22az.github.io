@@ -34,11 +34,19 @@ try{
   await page.goto(base+'/avatar-creator/');
   await page.locator('.studio-tools').waitFor();
   await page.evaluate(()=>localStorage.setItem('johansson-player-recipe','game-sentinel'));
+  const island=page.locator('.studio-world');
+  await island.getByText('Island cast',{exact:true}).click();
+  assert.equal(await island.getByRole('link',{name:'After the Rain island guide'}).getAttribute('href'),'/animation-studio/after-the-rain/');
+  await island.getByRole('button',{name:'Save this look'}).click();
+  assert.match(await page.locator('.studio-status').textContent(),/Saved in this browser/);
+  await island.getByText('Island cast',{exact:true}).click();
+  await island.getByRole('button',{name:'Load saved look'}).click();
+  assert.match(await page.locator('.studio-status').textContent(),/look loaded/);
   // Templates live in the Files menu (a "new from template" action), keeping the phone toolbar to one row.
-  await page.locator('.studio-files summary').click();
+  await page.getByText('Files',{exact:true}).click();
   // Templates by name: the picker lists the original Thuận design, then World's residents (studio.js).
   await page.getByLabel('Starting template').selectOption({label:'Thuận · original'});
-  assert.equal(await page.locator('.studio-files').evaluate(e=>e.open),false,'choosing a template closes the menu');
+  assert.equal(await page.getByText('Files',{exact:true}).evaluate(e=>e.parentElement.open),false,'choosing a template closes the menu');
   await page.getByRole('textbox',{name:'Name',exact:true}).fill('My character');
   await page.locator('.studio-tools').getByRole('button',{name:'Save character',exact:true}).click();
   assert.match(await page.locator('.studio-status').innerText(),/saved/);
@@ -76,10 +84,10 @@ try{
   let opaque=0;for(let i=3;i<image.data.length;i+=4)if(image.data[i]>128)opaque++;
   assert.ok(opaque>10000&&opaque<1024*1024*.8,'PNG contains a visible character and transparent background');
   assert.equal(image.data[3],0); // transparent corner
-  await page.locator('.studio-files summary').click();
+  await page.getByText('Files',{exact:true}).click();
   const [design]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download design',exact:true}).click()]);
   const designPath=await design.path();const json=JSON.parse(await readFile(designPath,'utf8'));assert.equal(json.recipe.hair.style,'braids');
-  await page.locator('.studio-files summary').click();
+  await page.getByText('Files',{exact:true}).click();
   await page.getByLabel('Starting template').selectOption({label:'Johansson'});assert.equal(await page.getByRole('textbox',{name:'Name',exact:true}).inputValue(),'Johansson');
   await page.locator('input[type=file]').setInputFiles(designPath);await page.waitForFunction(()=>document.querySelector('.shm-name').value==='My character');
   assert.equal(await page.evaluate(()=>localStorage.getItem('johansson-player-recipe')),'game-sentinel');

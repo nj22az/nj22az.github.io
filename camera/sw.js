@@ -1,6 +1,9 @@
 // Atomic, verified offline bundle. Regenerate with node tools/build-camera-offline.mjs.
-const BUILD='f432c9e71c17017c58211975b75957be4f36d374cb0a268cb66ffee77da26ac2';
+const BUILD='d67c670a0a462ee34b94c26a9e7971cf98413c9c7e831b59460efb5b9a0da894';
 const CACHE='pocket-camera-'+BUILD.slice(0,20),META='/camera/offline.json';
+// Town's face painter now imports the head profiles, portraits and their sculpt data.
+// Installation and offline requests must accept the same verified modules.
+const assetPath=/^\/(camera\/|johansson-town\/src\/(render\/|avatars\/(face|head-profile|minato-faces|resident-portraits|sculpts\/[a-z]+-head)\.js$))/;
 const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 let manifest;
 const bundle=()=>manifest??=(async()=>{const c=await caches.open(CACHE),r=await c.match(META);if(!r)throw Error('Offline download is incomplete');return r.json();})().catch(error=>{manifest=null;throw error;});
@@ -13,7 +16,7 @@ async function download(m,cache,missingOnly=false){
  const queue=[...m.files];
  await Promise.all(Array.from({length:6},async()=>{
   while(queue.length){const file=queue.shift(),url=new URL(file.url,self.location.origin);
-   if(url.origin!==self.location.origin||url.search||url.hash||!/^\/(camera\/|johansson-town\/src\/render\/|johansson-town\/src\/avatars\/face\.js$)/.test(url.pathname))throw Error('Invalid offline asset');
+   if(url.origin!==self.location.origin||url.search||url.hash||!assetPath.test(url.pathname))throw Error('Invalid offline asset');
    if(missingOnly&&await cache.match(url))continue;
    const r=await fetch(url,{cache:'reload'});if(!r.ok||r.type==='opaque')throw Error('Offline asset unavailable: '+file.url);
    const data=await r.clone().arrayBuffer();if(await digest(data)!==file.sha256)throw Error('Offline asset is from another release: '+file.url);
@@ -46,7 +49,7 @@ self.addEventListener('message',event=>{
  })());
 });
 self.addEventListener('fetch',event=>{
- const r=event.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin||!/^\/(camera\/|johansson-town\/src\/render\/|johansson-town\/src\/avatars\/face\.js$)/.test(u.pathname))return;
+ const r=event.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin||!assetPath.test(u.pathname))return;
  event.respondWith((async()=>{
   const started=performance.now(),path=r.mode==='navigate'&&u.pathname==='/camera/'?'/camera/index.html':u.pathname;
   let expired=false,known=false,timer,manifestTime=0,cacheTime=0,networkTime=0;

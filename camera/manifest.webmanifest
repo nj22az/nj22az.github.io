@@ -1,8 +1,8 @@
 {
   "id": "/camera/",
-  "name": "Pocket Camera · Johansson World",
+  "name": "Pocket Camera · After the Rain",
   "short_name": "Pocket Camera",
-  "description": "A little camera from Minato Machi, Johansson World: every Look of the island, the residents as stickers, and games you play with your own face. Your photos stay on your device.",
+  "description": "Use the filters and character stickers from After the Rain to edit photos from your camera or album. Play games with your own face. Your photos stay on your device.",
   "start_url": "/camera/",
   "scope": "/camera/",
   "display": "standalone",

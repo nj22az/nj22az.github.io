@@ -2,6 +2,7 @@
 // Halloween headpieces, both finishes, the untouched original, save and re-edit, comparing, Reset and a phone's width.
 //   node camera/tests/face-stamps.browser.mjs        (CAMERA_SHOTS=<folder> also saves screenshots)
 import assert from 'node:assert/strict';
+import {PARTS} from '../../johansson-town/src/avatars/recipe.js';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ const root=fileURLToPath(new URL('../../',import.meta.url)),shots=process.env.CA
 const server=await serveGame({root,mounts:['camera','johansson-town','assets']});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 let checks=0;const check=async(name,fn)=>{await fn();checks++;console.log(`ok  ${name}`);};
-const STAMPS='/camera/face-stamps.js?v=20261104ui1',ALBUM='/camera/album.js?v=20261102fun1';
+const STAMPS='/camera/face-stamps.js?v=20270101rain1',ALBUM='/camera/album.js?v=20261102fun1';
 const seasonFile=join(root,'camera/stickers/halloween.json'),season=fs.existsSync(seasonFile)?JSON.parse(fs.readFileSync(seasonFile,'utf8')):{stickers:[]};
 const hats=season.stickers.filter(s=>s.hat);
 
@@ -76,7 +77,18 @@ try{
   assert.ok(await page.evaluate(()=>!!window.pocketCamera.state.edit.recipe.makeup.face),'a face is placed');
   assert.equal(await page.textContent('#funSummary'),'Off');
   await placeEyes(page);original=await sourceHash(page);base=await render(page);
-  assert.equal(await page.locator('#funTiles .fun-tile').count(),13,'None and the twelve brows of the avatar creator');
+  const styles=await page.locator('#funTiles .fun-tile').evaluateAll(tiles=>tiles.map(tile=>tile.dataset.id));
+  assert.deepEqual(styles,['none',...PARTS.brows.filter(id=>id!=='none')]);
+ });
+
+ await check('Strong brows render on the face without changing the original',async()=>{
+  const strong=page.locator('#funTiles .fun-tile[data-id="strong"]');
+  assert.equal(await strong.getAttribute('aria-label'),'Strong');
+  await strong.click();
+  const picture=await render(page);
+  assert.equal(await page.evaluate(()=>window.pocketCamera.state.edit.recipe.stamps.brows.style),'strong');
+  assert.ok(diff(base,picture).n>200,'the Strong style draws both brows');
+  assert.equal(await sourceHash(page),original);
  });
 
  await check('evil brows are drawn on the brow line, sharp and dark, and nothing outside the face changes',async()=>{

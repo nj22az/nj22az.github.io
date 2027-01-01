@@ -44,9 +44,9 @@ export function writeMade(models,storage=globalThis.localStorage){
 /** Ids already used, and by what (card-checks.js cardChecks `taken`), leaving out the asset itself. */
 export function takenIds(self=null,made=readMade()){
  const out={};
- for(const e of BUILD_CATALOGUE)out[e.id]='World’s build catalogue';
- for(const e of HOME_FURNITURE)out[e.id]='World’s home furniture';
- for(const e of PROP_REGISTRY)out[e.id]=`World’s code (${e.source})`;
+ for(const e of BUILD_CATALOGUE)out[e.id]='Island building catalogue';
+ for(const e of HOME_FURNITURE)out[e.id]='Island furniture';
+ for(const e of PROP_REGISTRY)out[e.id]=`Island code (${e.source})`;
  for(const id of catalogIds())out[id]='catalogue:johansson-studio';
  for(const id of Object.keys(made))if(!out[id])out[id]='Studio';
  if(self&&out[self.id]&&self.source!=='catalogue')delete out[self.id];
@@ -73,11 +73,11 @@ export function libraryItems({made=readMade()}={}){
  for(const id of catalogIds()){
   const c=catalogCard(id);
   items.push({key:'catalogue:'+id,source:'catalogue',id,name:c.name,kind:c.kind,tags:c.tags||[],version:c.version,picture:c.hero?assetURL('catalog/'+c.hero):null,
-   from:'World’s catalogue',async card(){const r=await fetch(assetURL(`catalog/${id}/asset.json`));if(!r.ok)throw Error(`${c.name}: its card could not be fetched.`);return r.json();},
+   from:'Island catalogue',async card(){const r=await fetch(assetURL(`catalog/${id}/asset.json`));if(!r.ok)throw Error(`${c.name}: its card could not be fetched.`);return r.json();},
    async build(){return (await catalogueModel(id)).root;},async glb(){return (await catalogueModel(id)).bytes;}});
  }
  for(const e of PROP_REGISTRY)items.push({key:'registry:'+e.id,source:'registry',id:e.id,name:e.name,kind:e.kind,tags:e.tags,version:1,picture:null,entry:e,
-  from:'World’s code: '+e.source,card:()=>registryCard(e),build:()=>buildRegistry(e)});
+  from:'Island code: '+e.source,card:()=>registryCard(e),build:()=>buildRegistry(e)});
  for(const [id,m] of Object.entries(made))items.push(madeItem(id,m));
  return items;
 }
@@ -94,7 +94,7 @@ export async function registryCard(e){
  return {format:1,id:e.id,name:e.name,kind:e.kind,version:1,purpose:await propPurpose(e.id),size:[...e.size],model:'model.glb',colours:{},colliders:'auto',
   seats:[],spots:[],action:e.action||{kind:'look',label:'Look at the '+e.name.toLowerCase()},anchors:{},keepClear:[],
   budget:{triangles:k.triangles,materials:k.materials},tags:[...e.tags],
-  notes:`Built in World’s own code (${e.source}); Studio stands it on the floor${e.hangs?' (World hangs it from the anchor "hang")':''}${e.turn?' and turns it upright':''}.`};
+  notes:`Built from ${e.source}. Studio stands it on the floor${e.turn?' and turns it upright':''}.${e.hangs?' The hanging point is "hang".':''}`};
 }
 
 /** A registry prop built fresh by World's builder, stood on the floor inside a root named as the asset. */

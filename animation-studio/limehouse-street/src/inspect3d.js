@@ -99,9 +99,10 @@ export function createPropInspector() {
   const loader = new GLTFLoader();
   const cache = new Map();
 
+  const canSpin = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let openState = false;
   let activeKey = null;
-  let yaw = 0.35, pitch = 0.2, dist = 0.96, autoSpin = true;
+  let yaw = 0.35, pitch = 0.2, dist = 0.96, autoSpin = canSpin;
   let dragId = null, lastX = 0, lastY = 0;
 
   function resize() {
@@ -113,6 +114,13 @@ export function createPropInspector() {
   }
   window.addEventListener('resize', resize);
 
+  canvas.addEventListener('keydown', (event) => {
+    const turn = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!turn) return;
+    event.preventDefault();
+    autoSpin = false;
+    yaw += turn * Math.PI / 8;
+  });
   canvas.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
     dragId = e.pointerId;
@@ -142,7 +150,7 @@ export function createPropInspector() {
     yaw = spec?.initYaw ?? 0.35;
     pitch = spec?.initPitch ?? 0.2;
     dist = 0.96;
-    autoSpin = true;
+    autoSpin = canSpin;
   });
   document.getElementById('btn-studio-close')?.addEventListener('click', (e) => { e.stopPropagation(); close(); });
 
@@ -175,7 +183,7 @@ export function createPropInspector() {
     yaw = spec.initYaw ?? 0.35;
     pitch = spec.initPitch ?? 0.2;
     dist = 0.96;
-    autoSpin = true;
+    autoSpin = canSpin;
     openState = true;
     layer.hidden = false;
     resize();
@@ -184,7 +192,9 @@ export function createPropInspector() {
       const model = await loadPropModel(keyId);
       if (activeKey === keyId && openState) holder.add(model);
     } catch (e) {
-      console.error('3D prop load failed:', e);
+      if (activeKey === keyId && openState && noteEl) {
+        noteEl.textContent = 'This model could not load. ' + spec.note;
+      }
     }
   }
 

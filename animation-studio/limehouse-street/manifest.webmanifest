@@ -1,8 +1,8 @@
 {
-  "name": "Limehouse Street — 1888 Walkable Preview",
+  "name": "The Last Bell — Limehouse 1888",
   "short_name": "Limehouse",
-  "description": "Walkable 1888 Victorian Limehouse Street in Three.js by Johansson Animation Studios.",
-  "start_url": "./index.html",
+  "description": "The Last Bell, a 3D adventure in Victorian Limehouse.",
+  "start_url": "./last-bell.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

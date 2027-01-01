@@ -23,9 +23,9 @@ test('the library has every catalogue asset and every registry prop, each once',
  assert.ok(items.filter(i=>i.source==='catalogue').every(i=>i.picture?.endsWith('/hero.png')),'catalogue tiles show their published hero');
 });
 
-test('ids are checked against World’s build catalogue, home furniture, code props, catalogue and Studio’s own',()=>{
+test('ids are checked against Island building catalogue, home furniture, code props, catalogue and Studio’s own',()=>{
  const taken=A.takenIds(null,{'my-lantern':{card:{}}});
- assert.equal(taken.bench,'World’s build catalogue');assert.match(taken['vending-machine'],/^World’s code/);
+ assert.equal(taken.bench,'Island building catalogue');assert.match(taken['vending-machine'],/^Island code/);
  assert.equal(taken['massage-chair'],'catalogue:johansson-studio');assert.equal(taken['my-lantern'],'Studio');
  assert.equal(A.takenIds({id:'vending-machine',source:'registry'})['vending-machine'],undefined,'an asset never clashes with itself');
  assert.equal(A.takenIds({id:'my-lantern',source:'lathe'},{'my-lantern':{card:{}}})['my-lantern'],undefined,'saving a design again updates it');

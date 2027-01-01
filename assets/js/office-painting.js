@@ -19,7 +19,7 @@
   var buttons = Array.prototype.slice.call(figure.querySelectorAll('.office-palette [data-look]'));
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-  var scene = 'The harbour road in Johansson World at half past six in the morning: Sakura Shōten under its striped awning, a small white car at the kerb and the blue quay warehouse beyond, as ';
+  var scene = 'The harbour road in Minato at half past six in the morning: Sakura Shōten under its striped awning, a small white car at the kerb and the blue quay warehouse beyond, as ';
   var look = 'print';
   var live = null;          // the live painter, once it runs
   var pictures = {};        // painted stills, loaded on demand

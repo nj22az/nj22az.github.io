@@ -30,13 +30,13 @@ const HOME_CENTRE=Object.freeze([-3.48,.4,0]);
 export function createHomeWorkspace(){
  const root=document.createElement('main');root.className='scene-workspace home-workspace';root.hidden=true;
  const choice=(name,label,items)=>`<p class="scene-label" id="home-${name}">${label}</p><div class="scene-choice" role="group" aria-labelledby="home-${name}" data-choice="${name}">${items.map(i=>`<button type="button" data-value="${i.id}" aria-pressed="false">${i.name}</button>`).join('')}</div>`;
- root.innerHTML=`<div class="scene-heading"><div><h1>Decorate your home</h1><p>Johansson’s house on Kitano-jima: the living room and the kitchen on the ground floor. Choose the colours and the keepsake, arrange the furniture, then send it to Johansson World.</p></div></div>
+ root.innerHTML=`<div class="scene-heading"><div><h1>Decorate your home</h1><p>Furnish Johansson’s living room and kitchen on Kitano-jima. Save your design in this browser to continue later.</p></div></div>
  <div class="scene-layout"><section class="scene-picture" aria-label="The mayor’s home"><div class="scene-frame"><canvas class="home-canvas" role="img" aria-label="The mayor’s home, seen from above."></canvas></div><p class="scene-hint" data-hint></p></section>
  <aside class="scene-controls" aria-label="Home controls"><p class="home-save" data-save></p>
  ${choice('wall','Wall colour',HOME_WALLS)}${choice('textile','Cushions and quilt',HOME_TEXTILES)}
  <p class="scene-label" id="home-keepsake">Keepsake shelf</p><div class="scene-choice home-keepsakes" role="group" aria-labelledby="home-keepsake" data-choice="keepsake">${KEEPSAKES.map(k=>`<button type="button" data-value="${k.id}" aria-pressed="false" title="Earned by ${k.how}">${k.name}</button>`).join('')}</div><p class="home-note" data-keepsake-note></p>
  <p class="scene-label">Furniture</p><p class="home-note" data-furniture></p><div class="scene-save-row"><button type="button" data-action="arrange">Arrange furniture</button></div>
- <div class="scene-save-row"><button type="button" class="scene-primary" data-action="send">Use in Johansson World</button><a class="scene-button home-play" href="/johansson-town/">Play Johansson World</a></div>
+ <div class="scene-save-row"><button type="button" class="scene-primary" data-action="send">Save home</button><a class="scene-button home-play" href="/animation-studio/after-the-rain/">After the Rain island guide</a></div>
  <p class="scene-export-status" role="status" aria-live="polite" data-status></p></aside></div>`;
  document.body.append(root);
  const $=s=>root.querySelector(s),canvas=$('canvas'),status=$('[data-status]');
@@ -86,22 +86,22 @@ export function createHomeWorkspace(){
    if(key==='keepsake')b.disabled=!earned.has(b.dataset.value);
   }
   const locked=KEEPSAKES.filter(k=>!earned.has(k.id));
-  $('[data-keepsake-note]').textContent=locked.length?'Still to earn in Johansson World: '+locked.map(k=>`${k.the} (${k.how})`).join(', ')+'.':'Every keepsake is earned.';
+  $('[data-keepsake-note]').textContent=locked.length?'Keepsakes from earlier island saves include '+locked.map(k=>`${k.the} (${k.how})`).join(', ')+'.':'Every keepsake is earned.';
   const items=arranging?.placements.list().length||0;
   $('[data-furniture]').textContent=items?`${items} ${items===1?'piece':'pieces'} placed. Arrange furniture to move, turn or remove them.`:'Nothing placed yet. Arrange furniture to add a tansu, a lamp, a palm, a rug and more.';
-  $('[data-save]').textContent=`For ${player()}’s saved game. `+(dirty?'Changed here: not in Johansson World yet.':'This is the home as Johansson World has it.');
-  $('[data-hint]').textContent=holding?'Drag to look around, click the floor to place, click a piece to move it.':'Your changes stay here until you use them in Johansson World.';
+  $('[data-save]').textContent=`${player()}’s home. `+(dirty?'Unsaved changes.':'Current design.');
+  $('[data-hint]').textContent=holding?'Drag to look around, click the floor to place, click a piece to move it.':'Choose Save home to keep your changes in this browser.';
  }
  root.addEventListener('click',event=>{
-  if(event.target.closest('.home-play')){if(dirty&&!confirm('Your home changes are not in Johansson World yet. Leave without sending them?'))event.preventDefault();else leaving=true;return;}
+  if(event.target.closest('.home-play')){if(dirty&&!confirm('Leave without saving your home changes?'))event.preventDefault();else leaving=true;return;}
   const b=event.target.closest('button');if(!b||!state)return;
   const group=b.closest('[data-choice]');
   if(group){state.homeDecor={...restoreHomeDecor(state.homeDecor),[group.dataset.choice]:b.dataset.value};changed();return;}
   if(b.dataset.action==='arrange'){arranging.open();refresh();}
   else if(b.dataset.action==='send'){
    const sent=writeStudioChoices({home:state.homeDecor},globalThis.localStorage);
-   if(sent){dirty=false;status.textContent='Your home is in Johansson World now. It shows when World opens, and at once in a World tab that is already open.';}
-   else status.textContent='Browser storage is unavailable, so Johansson World could not be updated.';
+   if(sent){dirty=false;status.textContent='Home saved in this browser.';}
+   else status.textContent='Browser storage is unavailable. Your home could not be saved.';
    refresh();
   }
  });

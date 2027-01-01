@@ -3,6 +3,24 @@
 Version **v2026.11.12.1**, release key `20261112fun1`. Branch `claude/laughing-brahmagupta-ybyndm`.
 Publication: see the last section.
 
+## After the Rain update, 1 January 2027
+
+The local candidate on `development` started from `6a7442f` with Town at `9fdf830`.
+It uses `v2027.01.01.1` and cache key `20270101rain1`. The Camera work created no PR or deployment.
+The [README](README.md#after-the-rain-on-pocket-camera) covers the new welcome mark, Film frame,
+share cards and Settings link to the island guide. The offline worker now recognises the modules that
+Town’s face renderer imports. Rebuild the offline manifest if those modules change.
+
+The face sticker picker now includes Town’s Strong brow. Tests compare all thirteen styles with the
+Town recipe and check that None appears once, first in the picker. They also verify that choosing
+Strong changes the preview while leaving the original photo untouched.
+
+All 23 Node suites and the inline mark check passed. Headless Chromium passed 11 branding checks,
+13 face sticker checks and 13 offline checks. The browser verified 730 cached files and recovered
+the album after a restart. The 19 shared dependencies and camera entry files also matched their
+expected content on the combined preview. The 390 × 844 welcome screen was visually reviewed.
+Testing on a physical phone remains open.
+
 ## State when this was last written (13 November 2026, after the second publication)
 
 - **Live**: **v2026.11.13.1**, main `e869d0153`, release key `20261113year1`: everything in this note that is marked

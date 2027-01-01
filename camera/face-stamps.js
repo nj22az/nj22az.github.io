@@ -40,9 +40,9 @@ export const FACE=Object.freeze(faceLayout({eyes:{height:.5,spacing:.5,size:.5,w
 const BROW_SCALE=1.8,MOOD_TURN=.55;
 
 /** World's brow styles (johansson-town/src/avatars/recipe.js PARTS.brows, without 'none'). */
-export const BROW_STYLES=Object.freeze(['straight','arched','thick','thin','worried','bushy','angled','short','rounded','tapered','feathered','maro']);
+export const BROW_STYLES=Object.freeze(['straight','arched','thick','thin','worried','bushy','angled','short','rounded','tapered','feathered','maro','strong']);
 export const BROW_LABELS=Object.freeze({straight:'Straight',arched:'Arched',thick:'Thick',thin:'Thin',worried:'Worried',bushy:'Bushy',angled:'Angled',
- short:'Short',rounded:'Rounded',tapered:'Tapered',feathered:'Feathered',maro:'Maro'});
+ short:'Short',rounded:'Rounded',tapered:'Tapered',feathered:'Feathered',maro:'Maro',strong:'Strong'});
 export const BROW_COLOURS=Object.freeze([
  Object.freeze({id:'ink',label:'Ink',colour:'#1c1714'}),Object.freeze({id:'brown',label:'Brown',colour:'#6b4429'}),
  Object.freeze({id:'ginger',label:'Ginger',colour:'#b4552a'}),Object.freeze({id:'blonde',label:'Blonde',colour:'#d9b86a'}),

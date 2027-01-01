@@ -1,17 +1,5 @@
-// Johansson World's brand on Pocket Camera (the owner, 9 November 2026: "I would like the branding from Johansson World
-// to be more clear and sophisticated", then, of a first cut drawn from stylesheets the World no longer shows, "the
-// landing page … doesn't look quite right"). The World's own look is read from its drawn title: JOHANSSON in its ink
-// (#263d39) over WORLD in its green (#16815e), LINE Seed JP ExtraBold, on its cream (#f5f5ec).
-// Held here: the page and the manifest name the World and the browser's theme colour is the bar's own; the title card
-// carries the World's wordmark as outlines in those colours on that cream, once, with the camera's Japanese name as a
-// stamp, the greeter clear of both whichever resident greets, the whole card on a phone's first screen, the bar quiet
-// above it; the running camera's bar carries the lockup in the World's typeface (loaded, not a fallback); the settings
-// foot says whose camera it is, its version and the way to the World; the Game Room's kicker is the same eyebrow on
-// one line; every brand word keeps 4.5:1 in both themes; the Film frame's edge print and the share card carry the
-// World's name and colours; the title screen has two doors, the album and the Game Room, and the room's Back leaves
-// by the door one came in through; what is chosen and the one main button are the World's green (the owner,
-// 10 November 2026: "Proceed according to your recommendation"); the Home Screen icon is the World's ink and green;
-// no page errors.
+// After the Rain on the title card, running camera, settings, Film frame and Game Room share card.
+// Exercise the same Pocket Camera controls in both themes and across phone sizes.
 //   node camera/tests/brand.browser.mjs
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -53,9 +41,9 @@ try{
    const link=document.querySelector('link[rel="manifest"]').href,manifest=await (await fetch(link)).json();
    return {title:document.title,og:document.querySelector('meta[property="og:title"]').content,description:document.querySelector('meta[name="description"]').content,manifest:{name:manifest.name,short:manifest.short_name,theme:manifest.theme_color},appTitle:document.querySelector('meta[name="apple-mobile-web-app-title"]').content};
   });
-  assert.equal(out.title,'Pocket Camera · Johansson World');assert.equal(out.og,'Pocket Camera · Johansson World');
-  assert.match(out.description,/Minato Machi, Johansson World/);
-  assert.deepEqual(out.manifest,{name:'Pocket Camera · Johansson World',short:'Pocket Camera',theme:'#0d0e10'});
+  assert.equal(out.title,'Pocket Camera · After the Rain');assert.equal(out.og,'Pocket Camera · After the Rain');
+  assert.match(out.description,/character stickers from After the Rain/);
+  assert.deepEqual(out.manifest,{name:'Pocket Camera · After the Rain',short:'Pocket Camera',theme:'#0d0e10'});
   assert.equal(out.appTitle,'Pocket Camera','the Home Screen keeps the short name');
   await bothThemes(page,async scheme=>{
    const {meta,bar}=await page.evaluate(()=>({meta:document.querySelector('meta[name="theme-color"]').content,bar:getComputedStyle(document.querySelector('.camera-bar')).backgroundColor}));
@@ -76,8 +64,8 @@ try{
     lockup:getComputedStyle(document.querySelector('.camera-mark')).visibility,barRule:getComputedStyle(bar).boxShadow,
     marks:document.querySelectorAll('#welcome svg.world-mark').length,old:document.querySelectorAll('.world-mark-main,.world-mark-town,.world-mark-jp').length};
   });
-  assert.equal(out.role,'img');assert.equal(out.label,'Johansson World');
-  assert.deepEqual(out.paths.map(p=>[p.cls,p.fill,p.stroke,p.long]),[['wm-main',WORLD.ink,'none',true],['wm-town',WORLD.green,'none',true]],'JOHANSSON in the World’s ink over WORLD in its green: outlines, unstroked');
+  assert.equal(out.role,'img');assert.equal(out.label,'After the Rain');
+  assert.deepEqual(out.paths.map(p=>[p.cls,p.fill,p.stroke,p.long]),[['wm-main',WORLD.ink,'none',true],['wm-town',WORLD.green,'none',true]],'AFTER THE in ink over RAIN in green, as unstroked outlines');
   assert.ok(Math.abs(out.ratio-out.view)<=.03,`the wordmark is drawn at its own proportions (${out.ratio} against ${out.view})`);assert.ok(out.width>=150,`large enough to read (${out.width} px)`);
   assert.equal(out.hero,WORLD.cream,'on the World’s cream, in dark as in light');
   assert.deepEqual([out.stamp.label,out.stamp.lang,out.stamp.role],['ポケットカメラ','ja','img']);assert.ok(out.stamp.under,'the stamp sits under the wordmark');assert.ok(out.stamp.height>=8,`the kana are legible (${out.stamp.height} px)`);
@@ -89,7 +77,7 @@ try{
   const lum=c=>{const [r,g,b]=c.match(/[\d.]+/g).map(Number).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;});return .2126*r+.7152*g+.0722*b;};
   const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return +((x+.05)/(y+.05)).toFixed(2);};
   assert.ok(ratio(out.stamp.fill,out.stamp.ground)>=4.5,`the stamp’s kana read (${ratio(out.stamp.fill,out.stamp.ground)})`);
-  assert.ok(ratio(WORLD.green,WORLD.cream)>=4,`WORLD on the cream (${ratio(WORLD.green,WORLD.cream)})`);
+  assert.ok(ratio(WORLD.green,WORLD.cream)>=4,`RAIN on the cream (${ratio(WORLD.green,WORLD.cream)})`);
   await bothThemes(page,async scheme=>{
    assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#welcome .welcome-hero')).backgroundColor),WORLD.cream,`${scheme}: the card is the World’s cream`);
    const copy=await contrast(page,'#welcome .welcome-copy p');assert.ok(copy>=4.5,`${scheme}: the tag line reads (${copy})`);
@@ -167,10 +155,10 @@ try{
 
  await check('the running camera’s bar carries the lockup, in the World’s type, readable in both themes',async()=>{
   const out=await cam.evaluate(()=>{const h=document.querySelector('h1.camera-mark');return {eyebrow:h.querySelector('.brand-eyebrow').textContent,name:h.querySelector('.brand-name').textContent,visible:getComputedStyle(h).visibility,font:getComputedStyle(h.querySelector('.brand-eyebrow')).fontFamily,caps:getComputedStyle(h.querySelector('.brand-eyebrow')).textTransform,height:h.getBoundingClientRect().height,bar:document.querySelector('.camera-bar').getBoundingClientRect().height};});
-  assert.equal(out.eyebrow,'Johansson World');assert.equal(out.name,'Pocket Camera');assert.equal(out.visible,'visible');
+  assert.equal(out.eyebrow,'After the Rain');assert.equal(out.name,'Pocket Camera');assert.equal(out.visible,'visible');
   assert.match(out.font,/^"?LINE Seed JP/,'the World’s typeface first');assert.equal(out.caps,'uppercase');
   // And it is that typeface that draws the words, not a fallback: the browser's own account of the glyphs.
-  await cam.evaluate(()=>Promise.all(['700','800'].map(w=>document.fonts.load(`${w} 16px "LINE Seed JP"`,'JOHANSSON WORLD Pocket Camera'))));
+  await cam.evaluate(()=>Promise.all(['700','800'].map(w=>document.fonts.load(`${w} 16px "LINE Seed JP"`,'AFTER THE RAIN Pocket Camera'))));
   const cdp=await granted.newCDPSession(cam);await cdp.send('DOM.enable');await cdp.send('CSS.enable');const {root:doc}=await cdp.send('DOM.getDocument');
   for(const sel of ['h1.camera-mark .brand-eyebrow','h1.camera-mark .brand-name']){
    const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:doc.nodeId,selector:sel}),{fonts}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});
@@ -186,8 +174,8 @@ try{
  await check('the settings foot: whose camera, its version, and a finger-sized way to the World',async()=>{
   await cam.evaluate(()=>document.getElementById('settingsToggle').click());await cam.waitForSelector('#settings:not([hidden])');
   const out=await cam.evaluate(()=>{const f=document.querySelector('.settings-footer');const a=f.querySelector('.settings-world');return {eyebrow:f.querySelector('.brand-eyebrow').textContent,version:f.querySelector('.camera-version').textContent,href:a.getAttribute('href'),text:a.textContent,height:a.getBoundingClientRect().height};});
-  assert.equal(out.eyebrow,'Johansson World · Minato Machi');assert.match(out.version,/^v\d{4}\.\d\d\.\d\d\.\d+$/,'the version stays a bare version (the backup and the update toast read it)');
-  assert.equal(out.href,'/johansson-town/');assert.match(out.text,/Visit the World/);assert.ok(out.height>=44,`a 44-point link (${out.height})`);
+  assert.equal(out.eyebrow,'After the Rain · Minato Machi');assert.match(out.version,/^v\d{4}\.\d\d\.\d\d\.\d+$/,'the version stays a bare version (the backup and the update toast read it)');
+  assert.equal(out.href,'/animation-studio/after-the-rain/');assert.match(out.text,/Island guide/);assert.ok(out.height>=44,`a 44-point link (${out.height})`);
   await bothThemes(cam,async scheme=>{
    for(const sel of ['.settings-footer .brand-eyebrow','.settings-footer .settings-world','.settings-footer .camera-version']){const c=await contrast(cam,sel);assert.ok(c>=4.5,`${scheme}: ${sel} reads (${c})`);}
   });
@@ -196,12 +184,12 @@ try{
 
  await check('the Film frame’s edge print carries the stock and the World’s name',async()=>{
   const texts=await cam.evaluate(async()=>{
-   const m=await import('./frames.js?v=20261113picks1');const c=document.createElement('canvas');c.width=1200;c.height=900;const g=c.getContext('2d');
+   const m=await import('./frames.js?v=20270101rain1');const c=document.createElement('canvas');c.width=1200;c.height=900;const g=c.getContext('2d');
    const seen=[];const orig=g.fillText.bind(g);g.fillText=(t,...a)=>{seen.push(t);return orig(t,...a);};
    m.drawFrame(g,'film',1200,900);return seen;
   });
-  assert.ok(texts.includes('MINATO 400')&&texts.includes('JOHANSSON WORLD'),JSON.stringify(texts));
-  const print=await cam.evaluate(async()=>{const m=await import('./frames.js?v=20261113picks1');const c=document.createElement('canvas');c.width=1200;c.height=900;const g=c.getContext('2d');const seen=[];g.fillText=t=>seen.push(t);m.drawFrame(g,'print',1200,900);return seen;});
+  assert.ok(texts.includes('MINATO 400')&&texts.includes('AFTER THE RAIN'),JSON.stringify(texts));
+  const print=await cam.evaluate(async()=>{const m=await import('./frames.js?v=20270101rain1');const c=document.createElement('canvas');c.width=1200;c.height=900;const g=c.getContext('2d');const seen=[];g.fillText=t=>seen.push(t);m.drawFrame(g,'print',1200,900);return seen;});
   assert.deepEqual(print,[],'the instant print stays plain');
  });
 
@@ -209,7 +197,7 @@ try{
   await cam.evaluate(()=>document.getElementById('roll').click());await cam.waitForSelector('#album:not([hidden])');
   await cam.evaluate(()=>document.getElementById('openGames').click());await cam.waitForSelector('#cardsHub:not([hidden])');
   const out=await cam.evaluate(()=>{const k=document.querySelector('.game-room-intro .cards-kicker');const r=k.getBoundingClientRect();return {text:k.textContent,lines:Math.round(r.height/parseFloat(getComputedStyle(k).lineHeight)),font:getComputedStyle(k).fontFamily,bar:document.querySelector('#cardsHub .bar h2').textContent,h1:document.querySelector('.game-room-intro h1').textContent};});
-  assert.equal(out.text,'Johansson World');assert.equal(out.lines,1,'one line beside the greeter');assert.match(out.font,/LINE Seed JP/);
+  assert.equal(out.text,'After the Rain');assert.equal(out.lines,1,'one line beside the greeter');assert.match(out.font,/LINE Seed JP/);
   assert.equal(out.bar,'Minato Machi');assert.equal(out.h1,'Game Room');
   await bothThemes(cam,async scheme=>{const c=await contrast(cam,'.game-room-intro .cards-kicker');assert.ok(c>=4.5,`${scheme}: the kicker reads (${c})`);});
  });
@@ -243,7 +231,7 @@ try{
 
  await check('the share card is the World’s: ink header with the lockup, the camera’s name at the foot, the text signed by both',async()=>{
   const out=await cam.evaluate(async()=>{
-   const m=await import('./social-share.js?v=20261113picks1');
+   const m=await import('./social-share.js?v=20270101rain1');
    let canvas=null;const orig=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(...a){canvas=this;return orig.apply(this,a);};
    const el=m.createResultShare({game:'Memory',headline:'All 8 pairs!',detail:'14 turns'});document.body.append(el);
    await new Promise(r=>{const t=setInterval(()=>{if(!el.querySelectorAll('button')[1].disabled){clearInterval(t);r();}},20);});
@@ -253,7 +241,7 @@ try{
    return {size:[canvas.width,canvas.height],header:px(100,100),paper:px(10,10),cream:px(540,1000),text:m.resultText({game:'Memory',headline:'All 8 pairs!',detail:'14 turns'})};
   });
   assert.deepEqual(out.size,[1080,1080]);assert.equal(out.header,'38,61,57','the header band is the World’s ink');assert.equal(out.paper,'245,245,236','the card sits on the World’s cream');
-  assert.equal(out.text,'Memory · All 8 pairs! · 14 turns — Pocket Camera · Johansson World');
+  assert.equal(out.text,'Memory · All 8 pairs! · 14 turns — Pocket Camera · After the Rain');
  });
 
  await check('the Home Screen icons: the World’s ink for a ground and its green for the lens ring',async()=>{

@@ -1,18 +1,5 @@
-/* Pocket Camera: Johansson World's mark on the camera (the owner, 9 November 2026: "I would like the branding from
-   Johansson World to be more clear and sophisticated").
-
-   The World's own look, read from its drawn title screen (johansson-town/title-screen.css, line-ui.css): one typeface,
-   LINE Seed JP; an ink, #263d39; a green, #16815e; a cream surface, #f5f5ec; a brighter green, #06c755, for a stamp's
-   edge. The wordmark is JOHANSSON in the ink over WORLD in the green, plain letters with air between them. The camera
-   carries that in two ways:
-   - the wordmark itself, once, on the title card (the welcome), as outlines (tools/draw-camera-wordmark.py), with the
-     camera's Japanese name as a stamp, the form the World stamps WORK IN PROGRESS in;
-   - one lockup wherever a screen names the app: a tracked eyebrow JOHANSSON WORLD in the World's green over the
-     product's name, in the World's typeface (the Latin the brand's words need, camera/fonts/, SIL OFL 1.1).
-   Signs in Japanese, words in English, as the World's rule goes. The field behind a photo stays neutral.
-
-   The first brand round (earlier the same day) took a yellow, red and green toy wordmark, a gold and a navy "ink" from
-   stylesheets the World no longer shows; the owner: "the landing page … doesn't look quite right". */
+/* The After the Rain wordmark uses LINE Seed JP outlines and a Japanese Pocket Camera stamp.
+   The camera bar, settings and Game Room use the same local font and island colours. */
 @font-face{font-family:"LINE Seed JP";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/line-seed-jp-latin-700.woff2") format("woff2")}
 @font-face{font-family:"LINE Seed JP";font-style:normal;font-weight:800;font-display:swap;src:url("fonts/line-seed-jp-latin-800.woff2") format("woff2")}
 

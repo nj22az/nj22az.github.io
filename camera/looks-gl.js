@@ -16,7 +16,7 @@ import {LOOKS as WORLD_LOOKS,lookFragment,lookUsesDepth} from '../johansson-town
 import {normalCrop} from './crop.js?v=20261030crop1';
 import {layerOptions,screenActive,normalScreen} from './look-settings.js?v=20261101screen1';
 import {normaliseMakeup} from './makeup.js?v=20261104ui1';
-import {normaliseStamps} from './face-stamps.js?v=20261104ui1';
+import {normaliseStamps} from './face-stamps.js?v=20270101rain1';
 import {normaliseFaces} from './face-pack.js?v=20261104ui1';
 
 // Camera-only original Looks. They build on World's shared sampling helpers, without adding World Looks. The five after

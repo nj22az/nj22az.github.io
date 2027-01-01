@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Pocket Camera's Johansson World wordmark and brand type, from the World's own typeface.
+"""Generate Pocket Camera's After the Rain wordmark in LINE Seed JP ExtraBold.
 
-The World's title screen (johansson-town/title-screen.css) sets JOHANSSON and WORLD in LINE Seed JP ExtraBold: 28 px
-with .035em between the letters, in the title's ink, over 24 px with .18em, in its green, 4 px apart. The camera's title
-card draws exactly that, as outlines (no font to load, the same on every device), and the camera's own brand words
-(the lockup, "Pocket Camera", the Game Room's heading) are set in the same face, cut down to the Latin they need.
+The welcome screen uses two lines of outlines so the mark looks the same offline and on every device.
+The camera, settings and Game Room use the Latin subsets of the same type family.
 
     python3 tools/draw-camera-wordmark.py <fontsource line-seed-jp package dir>
 
@@ -17,9 +15,6 @@ Needs fontTools, brotli and uharfbuzz (asset preparation only; nothing here ship
   camera/fonts/line-seed-jp-latin-700.woff2, -800.woff2   Basic Latin and the few marks the brand words use
   camera/fonts/OFL-LINESeedJP.txt      the typeface's licence (SIL OFL 1.1)
 
-History: on 9 November 2026 the first title card drew a yellow, red and green toy wordmark from landing.css rules that
-title-screen.css had long overridden, and the owner said the landing page "doesn't look quite right". Read the World's
-drawn title, not one of its stylesheets, before copying its look.
 """
 import io
 import json
@@ -36,12 +31,12 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
 CAMERA = ROOT / 'camera'
-# The World's title, in its own numbers (title-screen.css on a phone).
-MAIN = {'text': 'JOHANSSON', 'size': 28, 'spacing': .035, 'line': 1.12}
-TOWN = {'text': 'WORLD', 'size': 24, 'spacing': .18, 'line': 1.1}
+# Keep the two lines close to the original 3.8:1 title card proportions.
+MAIN = {'text': 'AFTER THE', 'size': 30, 'spacing': .08, 'line': 1.12}
+TOWN = {'text': 'RAIN', 'size': 24, 'spacing': .32, 'line': 1.1}
 GAP = 4
 KANA = {'text': 'ポケットカメラ', 'spacing': .14}
-# What the brand's own words are written with: Basic Latin, the middle dot, the arrow of "Visit the World ›", quotes.
+# What the brand's own words are written with: Basic Latin, the middle dot, the arrow of "Island guide ›", quotes.
 LATIN = ''.join(chr(c) for c in range(0x20, 0x7f)) + ' ·–’“”›…'
 
 
@@ -143,7 +138,7 @@ def main(package):
     data = {'source': 'LINE Seed JP ExtraBold and Bold (SIL OFL 1.1), from @fontsource/line-seed-jp ' + json.loads((package / 'package.json').read_text())['version'],
             'setting': {'main': MAIN, 'town': TOWN, 'gap': GAP, 'kana': KANA}, 'wordmark': mark, 'kana': stamp}
     (CAMERA / 'brand' / 'wordmark.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{mark["viewBox"]}" role="img" aria-label="Johansson World">'
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{mark["viewBox"]}" role="img" aria-label="After the Rain">'
            f'<path fill="#263d39" d="{mark["main"]}"/><path fill="#16815e" d="{mark["town"]}"/></svg>\n')
     (CAMERA / 'brand' / 'world-wordmark.svg').write_text(svg, encoding='utf-8')
     for weight in (700, 800):

@@ -54,18 +54,18 @@ try{
   assert.notEqual(goods.front,goods.back);assert.deepEqual(pngSize(goods.baked),[1024,512]);assert.equal(goods.baked,goods.again,'a design bakes to the same pixels every time');
   assert.notEqual(goods.designed,goods.front,'the can shows the baked label');assert.deepEqual(pngSize(goods.cut),[900,450]);
   // Templates: the original Thuận design, every resident of World (Johansson once), then the Studio characters.
-  await page.locator('.studio-files summary').click();
-  const templates=page.locator('select[aria-label="Starting template"]'),group=templates.locator('optgroup[label="Residents of Johansson World"] option');
+  await page.getByText('Files',{exact:true}).click();
+  const templates=page.locator('select[aria-label="Starting template"]'),group=templates.locator('optgroup[label="Island cast"] option');
   assert.deepEqual(await group.allTextContents(),[...RESIDENT_NAMES]);
   assert.deepEqual(await templates.locator('option').allTextContents(),['Choose…','Thuận · original',...RESIDENT_NAMES,'Sora']);
   assert.deepEqual(await templates.locator('optgroup[label="Studio characters"] option').allTextContents(),['Sora']);
   const fujita=await group.filter({hasText:/^Mr Fujita$/}).getAttribute('value');
   await page.getByLabel('Starting template').selectOption(fujita);
   assert.equal(await page.getByRole('textbox',{name:'Name',exact:true}).inputValue(),'Mr Fujita');
-  await page.locator('.studio-files summary').click();
+  await page.getByText('Files',{exact:true}).click();
   await page.getByLabel('Starting template').selectOption(await templates.locator('optgroup[label="Studio characters"] option').getAttribute('value'));
   assert.equal(await page.getByRole('textbox',{name:'Name',exact:true}).inputValue(),'Sora');
-  await page.locator('.studio-files summary').click();
+  await page.getByText('Files',{exact:true}).click();
   await page.getByLabel('Starting template').selectOption(fujita);
   // Build scene: every resident can be added, Mr Fujita among them.
   await page.getByRole('button',{name:'Use in scene',exact:true}).click();await page.locator('.scene-workspace').waitFor();
@@ -73,7 +73,7 @@ try{
   await page.getByRole('button',{name:'Sakura Shōten',exact:true}).click();
   await page.getByRole('button',{name:'Next: Add characters',exact:true}).click();
   const picker=page.getByLabel('Town resident',{exact:true});
-  assert.deepEqual(await picker.locator('optgroup[label="Residents of Johansson World"] option').evaluateAll(o=>o.map(x=>x.value)),[...RESIDENT_NAMES]);
+  assert.deepEqual(await picker.locator('optgroup[label="Island cast"] option').evaluateAll(o=>o.map(x=>x.value)),[...RESIDENT_NAMES]);
   assert.deepEqual(await picker.locator('optgroup[label="Studio characters"] option').evaluateAll(o=>o.map(x=>[x.value,x.textContent])),[['studio:sora','Sora']]);
   assert.deepEqual(await picker.locator('optgroup[label="Other designs"] option').evaluateAll(o=>o.map(x=>x.textContent)),['Thuận · original']);
   const actors=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('nj-studio-scene-v1')||'{}').actors||[]);

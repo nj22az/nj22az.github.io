@@ -1,5 +1,5 @@
 /** Share a compact result card through the device share sheet; no network call until the user chooses to share.
- * The card is Johansson World's: its ink, its green and its cream, in its typeface (camera-brand.css loads the Latin
+ * The card is After the Rain's: its ink, its green and its cream, in its typeface (camera-brand.css loads the Latin
  * of LINE Seed JP), the lockup over the Game Room's name, the camera's name at the foot. */
 export function shareMode(nav,file){
  if(typeof nav?.share!=='function')return 'download';
@@ -7,12 +7,12 @@ export function shareMode(nav,file){
  return 'text';
 }
 export function resultText({game,headline,detail}){
- return `${game} · ${headline}${detail?' · '+detail:''} — Pocket Camera · Johansson World`;
+ return `${game} · ${headline}${detail?' · '+detail:''} — Pocket Camera · After the Rain`;
 }
 const INK='#263d39',PAPER='#f5f5ec',CREAM='#fcfcf7',GREEN='#16815e',SOFT='#7fcaa5',MUTED='#5b706b';
 const BRAND='"LINE Seed JP","Avenir Next","Yu Gothic",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif';
 /** The World's typeface, when the page has it (a canvas draws a web font only once it is loaded). */
-const brandFont=()=>typeof document!=='undefined'&&document.fonts?.load?Promise.all(['700 26px "LINE Seed JP"','800 66px "LINE Seed JP"'].map(f=>document.fonts.load(f,'JOHANSSON WORLD Pocket Camera'))).catch(()=>{}):Promise.resolve();
+const brandFont=()=>typeof document!=='undefined'&&document.fonts?.load?Promise.all(['700 26px "LINE Seed JP"','800 66px "LINE Seed JP"'].map(f=>document.fonts.load(f,'AFTER THE RAIN Pocket Camera'))).catch(()=>{}):Promise.resolve();
 /** Tracked capitals, as the eyebrow on the screens is (letterSpacing where the canvas has it, else plain). */
 function tracked(g,text,x,y,spacing){
  if('letterSpacing' in g){g.letterSpacing=`${spacing}px`;g.fillText(text,x,y);g.letterSpacing='0px';}
@@ -29,7 +29,7 @@ function makeResultImage({game,headline,detail}){
    // The header: the World's ink, the lockup in its green (the soft one, on ink), the room's name in cream.
    g.fillStyle=INK;g.fillRect(91,91,898,214);
    g.textAlign='center';g.textBaseline='alphabetic';
-   g.fillStyle=SOFT;g.font=`700 26px ${BRAND}`;tracked(g,'JOHANSSON WORLD  ·  MINATO MACHI',540,152,6);
+   g.fillStyle=SOFT;g.font=`700 26px ${BRAND}`;tracked(g,'AFTER THE RAIN  ·  MINATO MACHI',540,152,6);
    g.fillStyle=CREAM;g.font=`800 66px ${BRAND}`;tracked(g,'GAME ROOM',540,246,4);
    g.fillStyle=GREEN;g.fillRect(153,367,774,5);
    g.fillStyle=INK;g.font=`800 68px ${BRAND}`;g.fillText(game.toUpperCase(),540,470,800);
